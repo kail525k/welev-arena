@@ -429,6 +429,45 @@ body.touch .pc{min-height:0!important;padding:8px;font-size:11.5px}
 @media (max-width:900px){.pcards,.pcards.four,.pcards.two{grid-template-columns:1fr}.pc{min-height:0}}
 @media (max-width:900px){#squad,#feed{display:none}#left{width:250px}.brief{grid-template-columns:1fr}#right{transform:scale(.8);transform-origin:top right}}
 @media (prefers-reduced-motion:reduce){.dn{animation-duration:.01ms}}
+
+/* ===== 특별 작전 155분 ===== */
+.ehp.will i{background:#d6def2}
+.ehp.will.arr{border-color:#ff9a3a}.ehp.will.arr i{background:#ffb35a}
+.ehp.will.big{width:60px;margin-left:-30px}.ehp.will.big i{background:#aab8e0}
+.nm.civ.spk{color:#ffe07a;font-size:13px;text-shadow:0 0 6px rgba(255,200,60,.6),0 1px 2px #000}
+#opQ{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(420px,60vw);pointer-events:none;text-align:center;font:600 12px 'Noto Sans KR';color:#cfe3ff;text-shadow:0 1px 2px #000;z-index:2}
+#opQ .ql b{font:700 26px Rajdhani;color:#fff}#opQ .ql em{margin-left:10px;font-style:normal;color:#ff8a7a;font-weight:700}
+#opQ .qb{position:relative;height:10px;margin-top:3px;border-radius:5px;background:rgba(10,14,26,.85);border:1px solid #3a4566;overflow:visible}
+#opQ .qb i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#6f86c8,#9fb8ff);transition:width .4s}
+#opQ.ok .qb i{background:linear-gradient(90deg,#3fae6a,#7ef0a4)}
+#opQ .qb u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#ffd24a;margin-left:-1px}#opQ .qb u.max{background:#8fb3ff}
+#opQ .qt{position:relative;height:14px;font-size:10.5px;color:#9fb0d8}#opQ .qt span{position:absolute;transform:translateX(-50%);top:2px}#opQ .qt span:first-child{left:0;transform:none}
+#opClock{position:absolute;right:236px;top:14px;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000}
+#opClock b{display:block;font:700 34px/1 Rajdhani;color:#fff;letter-spacing:1px}#opClock span{font:600 12px 'Noto Sans KR';color:#ffd24a}
+#opHold{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);min-width:180px;text-align:center;font:700 13px 'Noto Sans KR';color:#ffe9a8;text-shadow:0 1px 2px #000;pointer-events:none}
+#opHold[hidden]{display:none}#opHold i{display:block;height:6px;margin-top:4px;border-radius:3px;background:rgba(0,0,0,.6);overflow:hidden}#opHold u{display:block;height:100%;width:0;background:#ffd24a}
+.sk .extg{position:absolute;left:4px;right:4px;bottom:13px;height:4px;border-radius:2px;background:rgba(0,0,0,.6);overflow:hidden}.sk .extg u{display:block;height:100%;width:100%;background:#e8f1ff}
+.sk.warn{border-color:#ff5a4a;box-shadow:0 0 14px rgba(255,80,60,.6)}
+body.op #lvRow,body.op #strat,body.op #ammoBox{display:none!important}
+.sq .av.op{background:#22304e;background-image:none}
+#pick.opk{bottom:120px}
+#pick .ophead{font:700 15px 'Noto Sans KR';color:#fff;margin-bottom:6px}#pick .ophead.s{font-size:13px;color:#9fb0d8;margin:8px 0 6px}
+.ophist{display:grid;gap:5px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid #2c3656}
+.ophist>span{font:700 11px 'Noto Sans KR';color:#8fb3ff;letter-spacing:.5px}
+.ophc{font-size:13px;line-height:1.5;color:#dfe6f8}.ophc b{color:#ffd24a;margin-right:8px}
+.ophist.big{margin-top:14px}.ophist[hidden]{display:none}
+.opcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opcard{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;background:rgba(20,26,44,.95);border:1px solid #3a4566;color:inherit;cursor:pointer;font:500 12.5px 'Noto Sans KR'}
+.opcard:hover{border-color:#8fb3ff}.opcard i{grid-row:1/3;font-style:normal;font-size:24px}.opcard b{font-size:14px;color:#fff}.opcard span{color:#aab6d6}
+.opwarn{padding:8px 12px;border-radius:8px;background:rgba(255,210,74,.08);border:1px solid rgba(255,210,74,.35);color:#ffe7a6!important;font-size:13.5px}
+.opach{display:inline-block;margin:8px 8px 0 0;padding:4px 10px;border-radius:20px;background:rgba(255,210,74,.15);border:1px solid #ffd24a;color:#ffe7a6;font:700 13px 'Noto Sans KR'}
+.opmont{position:fixed;inset:0;background:#000;display:grid;place-items:center}
+.opmont p{max-width:min(760px,86vw);text-align:center;font:500 clamp(20px,2.6vw,30px)/1.6 'Noto Sans KR';color:#e8e8e8;opacity:0}
+.opmont p.in{animation:opIn 2.6s ease both}@keyframes opIn{0%{opacity:0;transform:translateY(6px)}20%,80%{opacity:1;transform:none}100%{opacity:0}}
+.opblack{position:fixed;inset:0;background:#000}
+.panel.opshot{text-align:center;position:relative;z-index:1}.panel.opshot h2{font:500 clamp(18px,2.2vw,26px)/1.6 'Noto Sans KR';color:#eee}
+body.touch #opQ{top:4px;width:min(300px,40vw);font-size:10px}body.touch #opQ .ql b{font-size:18px}body.touch #opQ .qb{height:7px}body.touch #opQ .qt{display:none}body.touch.op #tcGate{top:44px}body.touch.op #radio{top:76px}body.touch #opClock{right:calc(56px + var(--sar));top:6px}body.touch #opClock b{font-size:22px}body.touch #opClock span{font-size:10px}body.touch #opHold{bottom:auto;top:44%}
+body.touch #pick.opk{bottom:4px}body.touch .opcards{grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
@@ -906,6 +945,7 @@ let zoomT = 0.9, zoom = 0.9;
 window.addEventListener('keydown', (e) => {
   if (e.repeat && ['KeyQ', 'KeyE', 'KeyR', 'KeyF', 'Space'].includes(e.code)) return;
   keys[e.code] = true;
+  if (OP.on && G.state !== 'title') { if (G.state === 'play') opKey(e); else if (G.state === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) pause(false); return; }
   if (e.code === 'KeyI') { if (G.state === 'play') { openGear('play'); return; } if (G.state === 'menu') { closeGear(); return; } if (G.state === 'title') { openGear('title'); return; } }
   if (G.state === 'menu' && e.code === 'Escape') { closeGear(); return; }
   if (G.state === 'play') {
@@ -1109,7 +1149,7 @@ function updateFx(dt) {
 let ACT = null;
 const AT_MAP2 = [['북악산 능선', '태백 능선'], ['북악 능선', '태백 능선'], ['정문으로', '마을 입구로'], ['정문은', '마을 입구는'], ['청와대 정문', '마을 입구'], ['청와대 방어선', '마을 방어선'], ['청와대 쪽', '마을 쪽'], ['청와대 앞', '마을 앞'], ['청와대 좌표', '마을 좌표'], ['청와대 담장', '마을 담장'], ['청와대', '나곡 마을'], ['자하문 검문소', '해안 초소'], ['자하문 고개', '서쪽 골짜기'], ['자하문', '해안'], ['북악산', '태백 능선'], ['북악', '태백'], ['삼청동', '나곡 해안'], ['효자로', '신작로'], ['시내버스', '정미소'], ['버스 정류장', '정미소'], ['버스', '정미소'], ['승객', '주민'], ['시민', '주민'], ['정문', '마을 입구']];
 const AT_MAP3 = [['탈취 트럭', '북측 트럭'], ['경찰관', '유엔군 경비병'], ['침투조', '북한 경비조'], ['북악산 능선', '군사분계선'], ['북악 능선', '군사분계선'], ['정문으로', '작업 현장으로'], ['정문은', '작업 현장은'], ['청와대 정문', '작업 현장'], ['청와대 방어선', '작업 현장 방어선'], ['청와대 방어전', '작업조 엄호전'], ['청와대 쪽', '미루나무 쪽'], ['청와대 앞', '미루나무 앞'], ['청와대 좌표', '작업 현장 좌표'], ['청와대 담장', '작업 현장'], ['청와대', '미루나무'], ['자하문 검문소', '유엔군 제3초소'], ['자하문 고개', '돌아오지 않는 다리'], ['자하문', '제3초소'], ['북악산', '판문각'], ['북악', '판문각'], ['삼청동', '동쪽 철책'], ['효자로', '판문점 도로'], ['시내버스', '수송차'], ['버스 정류장', '수송차'], ['버스', '수송차'], ['승객', '작업 인원'], ['시민', '작업 인원'], ['정문', '작업 현장']];
-const AT_MAPS = { 2: AT_MAP2, 3: AT_MAP3 };
+const AT_MAPS = { 2: AT_MAP2, 3: AT_MAP3, 155: [] };
 function AT(s) { if (!ACT || ACT.id === 1 || typeof s !== 'string') return s; for (const [a, b] of (AT_MAPS[ACT.id] || AT_MAP2)) if (s.indexOf(a) >= 0) s = s.split(a).join(b); return s; }
 const SPEAK = { '적 무전': '#ff8a7a', '통제실': '#8fc6ff', '알파2': '#9fe8b8', '알파3': '#9fe8b8', '알파4': '#9fe8b8', '경찰관': '#ffd24a', '분대장': '#ffffff' };
 const RQ = []; let rCur = null;
@@ -3939,7 +3979,7 @@ function ensureArena() {
   for (const m of MAPMESH.def) scene.remove(m); MAPMESH.def.length = 0;
   Object.assign(ARENA, { g: null, obst: [], trees: [], mgs: [], built: false, beams: null, fire: null, poplar: null, poplarM: null, fallStart: 0 });
   ARENA.act = ACT.id;
-  if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
+  if (ACT.id === 155) buildArena155(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
 }
 const SUNO = [-10, -14];
 const SKY_NIGHT = { bg: '#0b1020', fn: 44, hs: '#7d90c4', hg: '#1c2030', hi: 1.1, sc: '#cbd7ff', si: 1.6, ex: 1.15, day: false };
@@ -4031,6 +4071,7 @@ function tcCluster(a, minD, maxD) {
   return best;
 }
 function tcAct(a) {
+  if (OP.on) { opTc(a); return; }
   if (G.state !== 'play') return;
   ac(); tcBuzz(12);
   const p = P.a;
@@ -5263,7 +5304,7 @@ function drawRadar() {
   rx.clearRect(0, 0, 200, 200);
   rx.save(); rx.beginPath(); rx.arc(c, c, 99, 0, TAU); rx.clip();
   rx.fillStyle = 'rgba(8,14,28,.92)'; rx.fillRect(0, 0, 200, 200);
-  if (D.on) drawRadarArena(X, Y, k); else {
+  if (OP.on) opRadar(X, Y, k); else if (D.on) drawRadarArena(X, Y, k); else {
   rx.fillStyle = 'rgba(46,84,60,.4)'; rx.fillRect(X(-60), Y(-90), 120 * k, 54 * k);
   rx.fillStyle = 'rgba(130,140,160,.32)'; rx.fillRect(X(-5), Y(-66), 10 * k, 100 * k);
   rx.strokeStyle = 'rgba(200,210,230,.45)'; rx.lineWidth = 2; rx.beginPath(); for (const s of [-1, 1]) { rx.moveTo(X(s * 19.5), Y(-37)); rx.lineTo(X(s * 19.5), Y(25)); } rx.stroke();
@@ -5327,6 +5368,7 @@ function drawEdge() {
 // ================= main loop
 let camX = 0, camZ = 10;
 function tick(dt) {
+  if (OP.on) { opTick(dt); return; }
   G.t += dt;
   updatePlayer(dt);
   for (const a of G.actors) {
@@ -5368,7 +5410,7 @@ function frame() {
     for (const g of MGS) g.ring.visible = !P.mg && !!P.a && Math.hypot(g.x - P.a.x, g.z - P.a.z) < 9;
     let left = raw * G.timeScale * (G.slowT > 0 ? G.slowK : 1), n = 0;
     while (left > 1e-6 && n++ < 12 && G.state === 'play') { const s = Math.min(left, 1 / 50); tick(s); left -= s; }
-    updateHud();
+    if (OP.on) opHud(); else updateHud();
   } else if (G.state === 'over') {
     for (const a of G.actors) if (a.ch && !a.removed && !a.static) bodyUpdate(a.ch, a.x, a.z, a.yaw, raw);
     updateFx(raw);
@@ -5390,7 +5432,7 @@ function frame() {
   snowGeo.attributes.position.needsUpdate = true;
   updateGhost();
   if (G.state === 'play' || G.state === 'pause' || G.state === 'menu') { updateLabels(); placeLootLabels(); drawRadar(); drawEdge(); } else ex.clearRect(0, 0, edge.width, edge.height);
-  if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera);
+  if (window.__noRender) return; if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera);
 }
 
 // ================= screens
@@ -5410,7 +5452,10 @@ const ACTS = {
   3: { id: 3, nw: 10, snow: false, kick: '3막 · 작전명 폴 버니언', sub: '1976.8.18 · 판문점 미루나무 작업조 엄호', h1: '판문점 <span>미루나무 작전</span>', hud: '3막 · 판문점 작업조 엄호', go: '출동 · 판문점 미루나무 작전', core: '작업조', story: STORY_DEF3,
     sky: { bg: '#a9bccd', fn: 52, hs: '#dfe9f5', hg: '#55633f', hi: 1.25, sc: '#ffe3bd', si: 2.1, ex: 0.92, day: true },
     intro: '알파1, 판문점이다. 북한 경비병들이 작업을 멈추라고 몰려온다. 작업조가 나무를 벨 때까지 아무도 들이지 마라.', winH: '미루나무 <span>제거 완료</span>', bossDown: '경비대 지휘관 제압 · 미루나무 제거', histHead: '실제 판문점 도끼 만행 사건', histEnd: HIST_END3,
-    waves: WAVES_A3, hist: HIST_A3, counters: COUNTERS_A3, fname: FRONT_NAME_A3, fronts: WAVE_FRONTS_A3 }
+    waves: WAVES_A3, hist: HIST_A3, counters: COUNTERS_A3, fname: FRONT_NAME_A3, fronts: WAVE_FRONTS_A3 },
+  155: { id: 155, nw: 4, snow: false, kick: '특별 작전 · 작전명 여의도', sub: '2024.12.3 · 국회 155분', h1: '155분', hud: '특별 작전 · 작전명 여의도', go: '시작', core: '본회의장', story: '',
+    sky: { bg: '#0b1120', fn: 46, hs: '#7a88b8', hg: '#1a1f2e', hi: 0.9, sc: '#c2cff5', si: 0.95, ex: 1.0, day: false },
+    intro: '', winH: '', bossDown: '', histHead: '', histEnd: '', waves: [], hist: [], counters: {}, fname: FRONT_NAME_A1, fronts: [null] }
 };
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
 function setAct(id) {
@@ -5453,9 +5498,15 @@ function charBox() {
     '<div class="diffs">' + diffs + '</div>' + (il < D.rec ? '<p class="warn">권장 아이템 레벨보다 낮아요. 아래 난이도에서 장비를 더 모으면 좋아요.</p>' : '') +
     '<p class="sub" style="margin:0">진행 기록은 이 브라우저에만 저장돼요. ' + (GS.wipeArm ? '<button class="btn sm" data-act="wipe">정말 처음부터 (레벨·장비 삭제)</button>' : '<button class="btn sm" data-act="wipe1">진행 초기화</button>') + '</p></div>';
 }
-function showTitle() { setAct(R.act || 1); G.state = 'title'; $('ov').hidden = false; $('ov').classList.add('art'); $('hud').hidden = true; $('ov').innerHTML = titleHTML(!CHR.loaded); bindGo(); }
+function showTitle() { if (OP.want) { opTitle(); return; } setAct(R.act || 1); G.state = 'title'; $('ov').hidden = false; $('ov').classList.add('art'); $('hud').hidden = true; $('ov').innerHTML = titleHTML(!CHR.loaded); bindGo(); }
 function bindGo() { const b = $('go'); if (b) b.onclick = () => { ac(); startDefense(); }; const c = $('camp'); if (c) c.onclick = () => { ac(); startGame(0); }; }
 function pause(on) {
+  if (on && G.state === 'play' && OP.on) {
+    G.state = 'pause'; mouse.down = false; $('ov').hidden = false;
+    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지</div><h1>특별 작전 <span>155분</span></h1><h2>' + opClockStr() + ' · ' + (OP.ph + 1) + '. ' + OP_PH[OP.ph].n + ' · 정족수 ' + OP.quorum + ' / 150</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="opRs">이 단계 처음부터</button><button class="btn" id="opT">특별 작전 처음 화면</button></div></div>';
+    $('resume').onclick = () => pause(false); $('opRs').onclick = () => opStart(OP.snapPh || 0, OP.snap); $('opT').onclick = () => opExit();
+    return;
+  }
   if (on && G.state === 'play') {
     G.state = 'pause'; mouse.down = false; $('ov').hidden = false;
     $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지</div><h1>작전 대기</h1><h2>' + (STEPS[Math.max(0, M.step >= 0 ? M.step : M.next - 1)] || STEPS[0]).title + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="rs">이 작전부터 다시</button><button class="btn" id="r0">처음부터</button></div></div>';
@@ -5540,6 +5591,826 @@ function endGame(win, why) {
   }, win ? 700 : 1500);
 }
 
+// ================= 특별 작전 · 작전명 여의도 155분 (2024.12.3 국회 · 총을 쏘지 않는 방어)
+// 실제 사건을 모티브로 한 가상 재구성. 실존 인물·정당은 나오지 않는다. 계엄군은 쓰러지지 않고 '의지'가 꺾이면 물러난다.
+const OP = { on: false, want: /[?&#]op=?155\b|#155\b/.test(location.search + location.hash), meshes: [] };
+const OP_DOOR = { x: 0, z: -1.15 };
+const OP_SPOTS = {
+  gateS: { out: [0, 33], inn: [0, 26], name: '정문', gate: true },
+  wallE: { out: [31.3, 7], inn: [27.8, 7], name: '동쪽 담장' },
+  wallSE: { out: [15, 31.3], inn: [15, 27.8], name: '남동쪽 담장' },
+  wallSW: { out: [-14, 31.3], inn: [-14, 27.8], name: '남서쪽 담장' },
+  wallNE: { out: [31.3, -14], inn: [27.8, -14], name: '북동쪽 담장' },
+  wallW: { out: [-31.3, 18], inn: [-27.8, 18], name: '서쪽 담장' }
+};
+const OP_EXITS = [[0, 35], [-35, 8], [-20, -35]];
+const OP_FIELD = { x: -20, z: -21 };
+const OP_WIN = [{ x: -14.0, z: -11.2, n: '서쪽 2층 창문 A' }, { x: -14.0, z: -5.6, n: '서쪽 2층 창문 B' }];
+const OP_HYD = [[-7.5, 5.5], [7.5, 5.5], [-17, -1]];
+const OP_PH = [
+  { n: '봉쇄', c0: 0, c1: 81, dur: 200, goal: '담장을 넘는 의원을 본관까지 호위', tip: '담장 밖 의원 무리 옆에서 [G]를 누르고 있으면 담을 넘겨요' },
+  { n: '헬기', c0: 81, c1: 125, dur: 210, goal: '현관을 막고 의원 입장 지키기', tip: '헬기가 운동장에 내립니다 · [Q] 바리케이드로 현관을 막으세요' },
+  { n: '창문', c0: 125, c1: 143, dur: 180, goal: '2층 창문 돌파 막기', tip: '서쪽 창문 앞에서 [G]를 누르면 방화문을 닫아요' },
+  { n: '표결', c0: 143, c1: 154, dur: 140, goal: '본회의장 문 사수 · 정족수 150', tip: '정전입니다 · 끝까지 현관을 지키세요' }
+];
+const OP_CARDS = {
+  staff: { n: '보좌진 증원', d: '함께 막는 동료가 1명 늘어요', ic: '👥' },
+  ext: { n: '소화기 큰 통', d: '소화기 용량 +50%', ic: '🧯' },
+  cctv: { n: 'CCTV실', d: '다음 헬기 착륙·창문 돌파 지점을 미리 보여 줘요', ic: '📹' },
+  press: { n: '기자단 합류', d: '생중계 범위·시간 +50%', ic: '📡' },
+  keys: { n: '직원 열쇠꾸러미', d: '방화문·바리케이드 대기 시간 -40%', ic: '🔑' },
+  crowd: { n: '시민 합류', d: '인간띠 인원 +2 · 대기 시간 -25%', ic: '🧑‍🤝‍🧑' },
+  guide: { n: '의원 안내', d: '확성기 범위 +50% · 의원 걸음 +15%', ic: '📣' },
+  sofa: { n: '본회의장 소파', d: '바리케이드 내구도 +60%', ic: '🛋️' }
+};
+const OP_HIST = [
+  ['22시 27분', '45년 만의 비상계엄이 선포됐다.'],
+  ['선포 20여 분 뒤', '국회 출입 통제 지시가 내려졌다.'],
+  ['자정 무렵', '의원들은 담장을 넘어 본회의장으로 향했다.'],
+  ['23시 48분부터', '헬기는 24차례 뜨고 내렸고, 국회 경내에 들어온 계엄군은 최소 280여 명이었다.'],
+  ['그 사이', '당직자와 보좌진은 가구로 문을 막고 소화기를 뿌렸다.'],
+  ['0시 32분', '본관 2층 창문이 깨졌다.'],
+  ['1시 1분', '재석 190명 전원 찬성으로 해제 요구 결의가 가결됐다. 선포 155분 만이었다.'],
+  ['새벽 4시 27분', '대통령은 국회의 해제 요구를 받아들인다고 발표했다.']
+];
+const OP_HIST_AT = [[0, 1, 2], [3, 4], [5]];
+const OP_SRC = '출처: 머니투데이·뉴시스·YTN·노컷뉴스·다음(종합) 보도';
+const OP_TOOLS = [
+  { id: 'spray', k: '좌클릭', n: '소화기', ic: '<path d="M9 7h5v13a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2z" fill="currentColor"/><path d="M10 3h3v4h-3zM13 4l6-1v2l-6 1" fill="currentColor"/>' },
+  { id: 'q', k: 'Q', n: '바리케이드', cd: 9, ic: '<rect x="3" y="9" width="18" height="4" rx="1" fill="currentColor"/><path d="M5 13v7M19 13v7M9 9V5M15 9V5" stroke="currentColor" stroke-width="2.2"/>' },
+  { id: 'e', k: 'E', n: '생중계', cd: 16, ic: '<rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="currentColor"/><circle cx="18.5" cy="5" r="2" fill="#ff4b3a"/>' },
+  { id: 'f', k: 'F', n: '인간띠', cd: 24, ic: '<circle cx="5" cy="7" r="2.4" fill="currentColor"/><circle cx="12" cy="7" r="2.4" fill="currentColor"/><circle cx="19" cy="7" r="2.4" fill="currentColor"/><path d="M3 20v-6l4-3 5 3 5-3 4 3v6" stroke="currentColor" stroke-width="2.2" fill="none"/>' },
+  { id: 'c', k: 'C', n: '확성기', cd: 14, ic: '<path d="M3 10v4h4l7 5V5L7 10z" fill="currentColor"/><path d="M17 8c2 2 2 6 0 8" stroke="currentColor" stroke-width="2" fill="none"/>' },
+  { id: 'g', k: 'G', n: '돕기·방화문', ic: '<path d="M7 12l3 3 7-8" stroke="currentColor" stroke-width="2.6" fill="none"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/>' },
+  { id: 'v', k: 'V', n: '소총', ic: '<rect x="2" y="10" width="16" height="3" rx="1" fill="currentColor"/><path d="M18 11h4M7 13l-2 6M12 13l1 3" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16" stroke="#ff6a5a" stroke-width="2.2"/>' }
+];
+
+// ---------- 지도: 국회 본관(돔)·정문·서문·담장·운동장
+function buildArena155() {
+  ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.act = 155;
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), skin(mat('#3b4a35', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#647a56' }));
+  g.rotation.x = -Math.PI / 2; g.position.y = -0.004; g.receiveShadow = true; ARENA.g.add(g);
+  const pave = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), skin(mat('#7d7a74', { roughness: 0.9 }), 'tex_paving.jpg', { wrap: 'repeat', rep: [w / 5, d / 5], tint: '#a8a49c' })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.01, z); m.receiveShadow = true; ARENA.g.add(m); };
+  pave(26, 30, 0, 14); pave(34, 5, 0, 0.5); pave(60, 5, 0, 22.5); pave(5, 60, -22.5, 0); pave(5, 60, 22.5, 0); pave(60, 5, 0, -22.5);
+  // 본관: 흰 화강암, 앞 열주, 돔
+  const stone = mat('#d9d6cc', { roughness: 0.8 }), stoneD = mat('#bdb9ae', { roughness: 0.85 });
+  photoBox(28, 9, 13, 'tex4_front.jpg', 'tex4_side.jpg', stoneD, 0, 4.5, -8.6, 'hall', { sideRep: [1.4, 1] });
+  abox(30, 0.9, 15, stone, 0, 9.4, -8.6); abox(31, 0.5, 16, stoneD, 0, 0.25, -8.4);
+  for (const x of [-12.6, -9, -5.4, -1.9, 1.9, 5.4, 9, 12.6]) { abox(1.1, 9.4, 1.1, stone, x, 4.7, -1.0, x === -1.9 || x === 1.9 ? 'col' : 'col'); }
+  abox(29, 1.0, 2.6, stone, 0, 9.85, -1.0);
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.6, 2.2, 40), stone); drum.position.set(0, 10.9, -8.6); drum.castShadow = true; ARENA.g.add(drum);
+  const domeM = skin(mat('#6f8f86', { roughness: 0.55, metalness: 0.35 }), 'tex4_dome.jpg', { wrap: 'repeat', rep: [6, 2], tint: '#cfe2dc' });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(6.5, 40, 20, 0, TAU, 0, Math.PI / 2), domeM); dome.scale.y = 0.72; dome.position.set(0, 12, -8.6); dome.castShadow = true; ARENA.g.add(dome);
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 1.2, 16), stone); lantern.position.set(0, 17.2, -8.6); ARENA.g.add(lantern);
+  // 계단과 현관 앞 화단(현관 길목을 좁게)
+  for (let i = 0; i < 3; i++) abox(24 - i * 0.6, 0.18, 1.0, stoneD, 0, 0.09 + i * 0.18, 0.9 - i * 0.55);
+  for (const s of [-1, 1]) { abox(7.4, 0.9, 1.4, stoneD, s * 5.6, 0.45, 1.6, 'planter'); const hedge = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.55, 1.0), mat('#2f4a2a', { roughness: 1 })); hedge.position.set(s * 5.6, 1.15, 1.6); ARENA.g.add(hedge); }
+  // 서쪽 2층 창문 (3페이즈 돌파 지점)
+  ARENA.wins = OP_WIN.map((w) => {
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 2.6), mat('#2b3442', { emissive: '#9fb7d6', emissiveIntensity: 0.35 })); fr.position.set(w.x + 0.05, 5.4, w.z); ARENA.g.add(fr);
+    const sh = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.3, 2.7), mat('#8a1f17', { roughness: 0.6, metalness: 0.5 })); sh.position.set(w.x - 0.1, 5.4, w.z); sh.visible = false; ARENA.g.add(sh);
+    const lad = new THREE.Group(); const lm = mat('#9a8a5a'); for (const s of [-0.35, 0.35]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.08, 5.6, 0.08), lm); r.position.set(0, 2.8, s); lad.add(r); } for (let i = 0; i < 9; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.7), lm); r.position.set(0, 0.5 + i * 0.6, 0); lad.add(r); } lad.position.set(w.x - 1.2, 0, w.z); lad.rotation.z = -0.22; lad.visible = false; ARENA.g.add(lad);
+    return { fr, sh, lad };
+  });
+  // 담장(돌담 + 철책), 정문·서문·후문
+  const wallM = skin(mat('#8c8a84', { roughness: 0.95 }), 'tex_stonewall.jpg', { wrap: 'repeat', rep: [8, 0.5], tint: '#b8b4aa' });
+  const wall = (x0, x1, z0, z1) => abox(x1 - x0, 1.4, z1 - z0, wallM, (x0 + x1) / 2, 0.7, (z0 + z1) / 2, 'wall');
+  wall(-30, -4, 29.2, 29.8); wall(4, 30, 29.2, 29.8);
+  wall(-30, -25, -29.8, -29.2); wall(-15, 30, -29.8, -29.2);
+  wall(29.2, 29.8, -30, 30); wall(-29.8, -29.2, -30, 4.5); wall(-29.8, -29.2, 11.5, 30);
+  const rail = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.9), new THREE.MeshBasicMaterial({ color: '#1a1d22', transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+  for (const [x, z, w, ry] of [[-17, 29.5, 26, 0], [17, 29.5, 26, 0], [29.5, 0, 60, Math.PI / 2], [-29.5, -12.7, 34.5, Math.PI / 2], [-29.5, 20.7, 18.5, Math.PI / 2]]) { const r = rail.clone(); r.scale.x = w; r.position.set(x, 1.85, z); r.rotation.y = ry; ARENA.g.add(r); }
+  for (const s of [-1, 1]) { abox(1.2, 3.2, 1.2, stone, s * 4.6, 1.6, 29.5, 'wall'); abox(1.0, 2.6, 1.0, stone, -29.5, 1.3, s > 0 ? 12.1 : 3.9, 'wall'); }
+  const gs = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.6), new THREE.MeshBasicMaterial({ map: signTex('국회의사당', '#1c2a44', '#e8edf6') })); gs.position.set(0, 3.4, 30.1); gs.rotation.y = Math.PI; ARENA.g.add(gs);
+  // 운동장 (헬기 착륙장)
+  const field = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), mat('#2f5a34', { roughness: 1 })); field.rotation.x = -Math.PI / 2; field.position.set(OP_FIELD.x, 0.015, OP_FIELD.z); ARENA.g.add(field);
+  const lineM = new THREE.MeshBasicMaterial({ color: '#e8eef2', transparent: true, opacity: 0.55 });
+  for (const [w, d, x, z] of [[14, 0.12, 0, -6], [14, 0.12, 0, 6], [0.12, 12, -7, 0], [0.12, 12, 7, 0], [0.12, 12, 0, 0]]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(w, 0.12), Math.max(d, 0.12)), lineM); l.rotation.x = -Math.PI / 2; l.position.set(OP_FIELD.x + x, 0.02, OP_FIELD.z + z); ARENA.g.add(l); }
+  const hm = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.3, 32), lineM); hm.rotation.x = -Math.PI / 2; hm.position.set(OP_FIELD.x, 0.03, OP_FIELD.z); ARENA.g.add(hm);
+  const hl = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 2.2), lineM); hl.rotation.x = -Math.PI / 2; for (const s of [-0.6, 0.6]) { const q = hl.clone(); q.position.set(OP_FIELD.x + s, 0.03, OP_FIELD.z); ARENA.g.add(q); } const hb = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.35), lineM); hb.rotation.x = -Math.PI / 2; hb.position.set(OP_FIELD.x, 0.03, OP_FIELD.z); ARENA.g.add(hb);
+  // 소화전
+  for (const [x, z] of OP_HYD) { abox(0.5, 0.9, 0.5, mat('#c8281e', { roughness: 0.5, emissive: '#3a0805', emissiveIntensity: 0.5 }), x, 0.45, z, 'hyd'); }
+  // 가로등·조명 (정전 때 꺼짐)
+  ARENA.lights = [];
+  const poleM = mat('#3d4248'), lampM = new THREE.MeshBasicMaterial({ color: '#ffe6b0' });
+  for (const [x, z] of [[-10, 8], [10, 8], [-10, 20], [10, 20], [-20, 0], [20, 0], [20, -18], [-6, 26], [6, 26]]) {
+    abox(0.16, 4.4, 0.16, poleM, x, 2.2, z); const h = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), lampM); h.position.set(x, 4.5, z); ARENA.g.add(h);
+    const L = new THREE.PointLight('#ffd7a0', 16, 15, 1.6); L.position.set(x, 4.2, z); ARENA.g.add(L); ARENA.lights.push({ L, h, i: 16 });
+  }
+  for (const [x, z, c, i] of [[-8, 3, '#f4ead6', 13], [8, 3, '#f4ead6', 13], [0, 3.5, '#f4ead6', 9], [0, -2, '#cfe0ff', 16]]) { const L = new THREE.PointLight(c, i, 20, 1.4); L.position.set(x, z === -2 ? 15 : 1.2, z === -2 ? -1 : z); ARENA.g.add(L); ARENA.lights.push({ L, h: null, i }); }
+  // 나무 (늦가을)
+  const spots = [];
+  for (let i = 0; i < 70; i++) { const side = i % 4, t = rand(-26, 26); const [x, z] = side === 0 ? [t, 27] : side === 1 ? [27, t] : side === 2 ? [-27, t] : [t, -27]; if (Math.hypot(x, z - 29) < 6 || (side === 2 && z > 3 && z < 13) || (x < -14 && z < -14)) continue; spots.push({ x: x + rand(-1, 1), z: z + rand(-1, 1), v: Math.floor(Math.random() * 4), h: rand(6, 9) }); }
+  for (const [x, z] of [[-14, 14], [14, 14], [-16, 6], [16, 6]]) spots.push({ x, z, v: 1, h: 7 });
+  for (const sp of spots) ARENA.trees.push({ x: sp.x, z: sp.z, r: 0.5 });
+  buildTrees(spots, 'def', 'tex2_trees.webp', '#8f9aa8');
+  ARENA.beams = []; ARENA.bus = { x: 0, z: 40 }; ARENA.home = [0, 6];
+}
+
+// ---------- 실외 군중 (정문 밖 휴대폰 불빛)
+function opCrowdBuild() {
+  const n = 90, geo = new THREE.CapsuleGeometry(0.26, 0.9, 3, 6), m = mat('#1a1e26', { roughness: 1 });
+  const im = new THREE.InstancedMesh(geo, m, n); const ph = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.12, 0.2), new THREE.MeshBasicMaterial({ color: '#dfe9ff' }), n);
+  const pts = [];
+  for (let i = 0; i < n; i++) { const side = i % 3; const p = side === 0 ? [rand(-24, 24), rand(31.5, 37)] : side === 1 ? [rand(-37, -31.5), rand(-6, 22)] : [rand(31.5, 37), rand(-20, 24)]; if (side === 0 && Math.abs(p[0]) < 4) p[1] += 2; pts.push({ x: p[0], z: p[1], ph: rand(0, 6), on: i < 24 }); }
+  scene.add(im); scene.add(ph); OP.meshes.push(im, ph); OP.crowd = { im, ph, pts, n, vis: 24 };
+  opCrowdTick(0);
+}
+function opCrowdTick(dt) {
+  const C = OP.crowd; if (!C) return;
+  const want = Math.min(C.n, 24 + Math.floor((OP.citizens || 0) * 1.4));
+  if (C.vis < want && rl('crowdAdd', 300)) C.vis++;
+  const t = performance.now() / 1000;
+  C.pts.forEach((p, i) => {
+    const on = i < C.vis, s = on ? 1 : 0, bob = Math.sin(t * 1.3 + p.ph) * 0.05;
+    _m4.makeScale(s, s, s); _m4.setPosition(p.x, 0.75 + bob, p.z); C.im.setMatrixAt(i, _m4);
+    const raise = on && Math.sin(t * 0.5 + p.ph * 3) > -0.2 ? 1 : 0; _m4.makeScale(raise, raise, raise); _m4.setPosition(p.x + 0.15, 1.9 + bob, p.z - 0.2); C.ph.setMatrixAt(i, _m4);
+  });
+  C.im.instanceMatrix.needsUpdate = true; C.ph.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- 소화기 분말 입자
+const OPF = { list: [] };
+function opSpray(x, z, yaw, len, wide) {
+  for (let n = 0; n < (wide ? 3 : 2); n++) {
+    let p = OPF.list.find((q) => q.t <= 0);
+    if (!p) { if (OPF.list.length >= 220) return; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pfTex(), transparent: true, depthWrite: false, color: '#f3f6fa' })); scene.add(sp); p = { sp, t: 0 }; OPF.list.push(p); }
+    const a = yaw + rand(-0.32, 0.32), v = rand(5, 8) * len / 5;
+    p.sp.visible = true; p.sp.position.set(x + fwdX(yaw) * 0.7, 1.15, z + fwdZ(yaw) * 0.7); p.t = p.life = rand(0.55, 0.85); p.v = [fwdX(a) * v, rand(-0.2, 0.5), fwdZ(a) * v]; p.s0 = rand(0.3, 0.5); p.sp.material.opacity = 0.85; p.sp.scale.setScalar(p.s0);
+  }
+}
+function opSprayTick(dt) {
+  for (const p of OPF.list) {
+    if (p.t <= 0) continue; p.t -= dt; const k = 1 - Math.max(0, p.t) / p.life;
+    p.v[0] *= Math.exp(-2.2 * dt); p.v[2] *= Math.exp(-2.2 * dt); p.v[1] += dt * 0.4;
+    p.sp.position.x += p.v[0] * dt; p.sp.position.y += p.v[1] * dt; p.sp.position.z += p.v[2] * dt;
+    p.sp.scale.setScalar(p.s0 * (1 + k * 3.2)); p.sp.material.opacity = 0.8 * (1 - k); if (p.t <= 0) p.sp.visible = false;
+  }
+}
+
+// ---------- 등장인물
+function opActor(o, key, ring, ringA) {
+  const a = newActor(Object.assign({ team: FRIEND, r: 0.42, hp: 100, maxhp: 100 }, o));
+  a.ch = makeBody(key, { ring, ringA: ringA || 0.8, ringR: 0.45, gun: o.gun || null, skin: o.skin || null }); play(a.ch, 'idle');
+  return a;
+}
+const OP_STAFF = [['당직자', 'woman'], ['직원', 'office'], ['보좌진', 'student'], ['보좌진', 'woman'], ['직원', 'office'], ['당직자', 'student']];
+function opSpawnStaff(i) {
+  const [nm, key] = OP_STAFF[i % OP_STAFF.length], p = P.a;
+  const slot = [[-1.8, 1.4], [1.8, 1.4], [0, 2.4], [-2.6, 2.6], [2.6, 2.6], [0, 3.6]][i % 6];
+  const a = opActor({ name: nm, staff: true, ally: false, x: p.x + slot[0], z: p.z + slot[1], slot, st: 'follow', downT: 0, sprayT: 0 }, key, '#4fb6ff');
+  addLabel(a, 'nm', nm + ' · 소화기'); OP.staff.push(a);
+}
+function opSpawnGroup(spotK, speaker) {
+  const S = OP_SPOTS[spotK], [ox, oz] = S.out;
+  const lead = opActor({ name: speaker ? '의장 일행' : '의원', grp: true, civ: true, n: 10, x: ox, z: oz, st: S.gate && OP.gateOpen ? 'walk' : 'wall', spot: spotK, waitT: 0, helpT: 0, caughtT: 0, speaker: !!speaker, spdT: 0, followers: [] }, 'office', speaker ? '#ffcf3a' : '#ffd24a', 0.9);
+  addLabel(lead, 'nm civ' + (speaker ? ' spk' : ''), speaker ? '의장 일행 · 10명' : '의원 10명');
+  for (let i = 0; i < 2; i++) { const f = opActor({ name: '', civ: true, fol: lead, x: ox + rand(-1, 1), z: oz + rand(-1, 1), off: [i ? 0.9 : -0.9, 0.9] }, i ? 'woman' : 'office'); lead.followers.push(f); }
+  OP.groups.push(lead);
+  if (lead.st === 'wall') { feed((speaker ? '의장 일행' : '의원 10명') + ' · ' + S.name + ' 밖 도착', 'gold'); pingAt(ox, oz); }
+  return lead;
+}
+function pingAt(x, z) { OP.pings.push({ x, z, t: 3 }); }
+function opSpawnTroop(type, x, z, goal) {
+  const T = { line: { will: 58, spd: 2.5, nm: '계엄군' }, arrest: { will: 50, spd: 3.9, nm: '체포조' }, lead: { will: 130, spd: 2.3, nm: '분대장' } }[type];
+  const hm = 1 + OP.ph * 0.08;
+  const a = newActor({ type, troop: true, team: FOE, x, z, hp: T.will * hm, maxhp: T.will * hm, spd: T.spd * rand(0.92, 1.08), r: 0.45, st: 'adv', goal: goal || 'door', name: T.nm, pushT: 0, liveT: 0 });
+  a.ch = makeBody('swat', { gun: 'k1a', ring: type === 'arrest' ? '#ff9a3a' : '#c8d0e0', ringA: type === 'arrest' ? 0.95 : 0.5, ringR: type === 'lead' ? 0.62 : 0.5 });
+  for (const m of a.ch.mats) if (m.color) m.color.multiplyScalar(type === 'arrest' ? 0.8 : 0.62);
+  play(a.ch, 'walkGun');
+  addLabel(a, 'ehp will' + (type === 'arrest' ? ' arr' : type === 'lead' ? ' big' : ''));
+  OP.troops.push(a); return a;
+}
+function opBlocker(x, z) {
+  const a = opActor({ name: '통제 인력', blocker: true, team: 'neutral', x, z, hx: x, hz: z, holdT: 0, skin: 'police' }, 'swat', '#9aa6b8', 0.5);
+  addLabel(a, 'nm', '통제 인력'); OP.blockers.push(a); return a;
+}
+
+// ---------- 시작·페이즈
+function opTitleHTML() {
+  return '<div class="panel opt"><div class="logo">UNFINISHED <i>WAR</i><small>특별 작전 · 체험판</small></div>' +
+    '<div class="kick">특별 작전 · 작전명 여의도</div><h1>155분 <span>— 그날 밤의 국회</span></h1>' +
+    '<p class="opwarn">실제 사건을 모티브로 한 가상 재구성이며 등장인물은 모두 가상입니다. 실존 인물·정당은 나오지 않습니다.</p>' +
+    '<p>2024년 12월 3일 밤 10시 27분, 비상계엄이 선포됐습니다. 국회가 계엄 해제를 요구하려면 재적 의원 300명의 과반, 150명이 본회의장에서 찬성해야 합니다. 당신은 국회 보좌관. 의원들이 본회의장에 들어가 표결을 마칠 때까지, 총 없이 본관을 지켜야 합니다.</p>' +
+    '<div class="btns"><button class="btn pri" id="opGo"' + (CHR.loaded ? '' : ' disabled') + '>' + (CHR.loaded ? '시작 · 22시 27분' : '모델 불러오는 중…') + '</button><button class="btn" id="opMain">본편 타이틀로</button></div>' +
+    '<div class="brief"><div class="box"><h3>진행 방식</h3><ol>' +
+    '<li>실제 시각을 따라 <b>봉쇄 → 헬기 → 창문 → 표결</b> 네 단계로 흘러가요 (한 판 약 13분)</li>' +
+    '<li>의원 무리를 본관 현관까지 들여보내 <b>정족수 150</b>을 넘기세요. 실제 가결 인원은 190명이었어요</li>' +
+    '<li>계엄군은 쓰러지지 않아요. <b>의지</b>가 꺾이면 총구를 내리고 물러나요</li>' +
+    '<li>주황 링 <b>체포조</b>는 의원 무리를 노려요. 의장 일행이 잡히면 표결을 열 수 없어요</li>' +
+    '<li>현관이 뚫리면(본회의장 방어선 0%) 작전 실패예요. 단계 사이에 도구 카드 1장을 골라요</li>' +
+    '<li>이 작전에서는 <b>총을 쏘지 않아요</b>. 소총에는 안전장치가 걸려 있어요</li></ol></div>' +
+    '<div class="box"><h3>조작</h3><div class="keys"><div><kbd>WASD</kbd>이동</div><div><kbd>좌클릭</kbd>소화기</div><div><kbd>Q</kbd>바리케이드</div><div><kbd>E</kbd>생중계</div><div><kbd>F</kbd>인간띠</div><div><kbd>C</kbd>확성기</div><div><kbd>G 누르기</kbd>돕기·방화문</div><div><kbd>SPC</kbd>피하기</div></div>' +
+    '<p class="note">소화기는 쓰지 않으면 천천히 차고, 빨간 소화전 옆에서는 빨리 차요. 휴대폰은 가로 화면에서 왼쪽 스틱 이동, 오른쪽 큰 버튼이 소화기예요.</p></div></div>' +
+    '<p class="note">' + OP_SRC + ' · 역사 카드에는 출처가 있는 사실만 넣었어요.</p></div>';
+}
+function opTitle() {
+  G.state = 'title'; OP.on = false; $('ov').hidden = false; $('ov').classList.remove('art'); $('hud').hidden = true; $('ov').innerHTML = opTitleHTML();
+  $('opGo').onclick = () => { ac(); opStart(0); };
+  $('opMain').onclick = () => { OP.want = false; try { history.replaceState(null, '', location.pathname); } catch (e) {} showTitle(); };
+}
+function opClear() {
+  for (const m of OP.meshes) scene.remove(m); OP.meshes = [];
+  for (const p of OPF.list) { p.t = 0; p.sp.visible = false; }
+  for (const b of (OP.barr || [])) scene.remove(b.g);
+  for (const h of (OP.helis || [])) if (h.g) scene.remove(h.g);
+  OP.barr = []; OP.helis = []; OP.crowd = null;
+  if (OP.flash) { scene.remove(OP.flash); scene.remove(OP.flash.target); OP.flash = null; }
+  $('opQ') && $('opQ').remove(); $('opClock') && $('opClock').remove(); $('opHold') && $('opHold').remove();
+}
+function opStart(ph, snap) {
+  setAct(155); D.on = false; setMapMode('def');
+  clearWorld(); opClear();
+  Object.assign(OP, { on: true, ph: 0, pt: 0, quorum: 0, lost: 0, door: 100, groups: [], troops: [], staff: [], blockers: [], chain: [], pings: [], sched: [], cards: {}, cd: { q: 0, e: 0, f: 0, c: 0 }, ext: 100, extMax: 100, live: 0, horn: null, holdT: 0, holdTarget: null, gun: 0, gunWarn: false, retreated: 0, used: { ext: 0, barr: 0, chain: 0, live: 0, horn: 0, fd: 0 }, winsHeld: 0, breaches: 0, pick: null, over: false, gateOpen: true, citizens: 0, dark: 0, dodge: null, dodgeCd: 0, stam: 100, downT: 0, ws: OP_WIN.map(() => ({ shutT: 0, cd: 0, broken: false, lad: false })), groupsSpawned: 0, speakerIn: false, tcHold: 0, tcGun: false, outro: false, snapPh: ph || 0 });
+  if (snap) Object.assign(OP, JSON.parse(JSON.stringify(snap)));
+  OP.snap = JSON.parse(JSON.stringify({ quorum: OP.quorum, lost: OP.lost, door: OP.door, cards: OP.cards, retreated: OP.retreated, used: OP.used, winsHeld: OP.winsHeld, breaches: OP.breaches, groupsSpawned: OP.groupsSpawned, citizens: OP.citizens, speakerIn: OP.speakerIn }));
+  OP.ph = ph || 0;
+  const p = newActor({ name: '보좌관', x: 0, z: 6, team: FRIEND, hp: 100, maxhp: 100, player: true, r: 0.42 });
+  p.ch = makeBody('office', { ring: '#5fe08a', ringR: 0.55 }); play(p.ch, 'idle'); P.a = p;
+  const nStaff = 3 + (OP.cards.staff || 0); for (let i = 0; i < nStaff; i++) opSpawnStaff(i);
+  camX = 0; camZ = 6; zoomT = 1.08;
+  opCrowdBuild();
+  OP.flash = new THREE.SpotLight('#fff6e0', 0, 22, 0.42, 0.5, 1.2); scene.add(OP.flash); scene.add(OP.flash.target);
+  WX.tSnow = 0; WX.snow = 0;
+  const q = document.createElement('div'); q.id = 'opQ'; q.innerHTML = '<div class="ql"><b id="opQn">0</b><span> / 150 정족수</span><em id="opQl"></em></div><div class="qb"><i id="opQi"></i><u style="left:' + (150 / 190 * 100) + '%"></u><u class="max" style="left:100%"></u></div><div class="qt"><span>0</span><span style="left:' + (150 / 190 * 100) + '%">150 과반</span><span style="left:100%">190</span></div>';
+  $('hud').appendChild(q);
+  const c = document.createElement('div'); c.id = 'opClock'; c.innerHTML = '<b id="opClk">22:27</b><span id="opPh">1. 봉쇄</span>'; $('hud').appendChild(c);
+  const h = document.createElement('div'); h.id = 'opHold'; h.hidden = true; h.innerHTML = '<span id="opHoldT"></span><i><u></u></i>'; $('hud').appendChild(h);
+  document.body.classList.add('op');
+  $('actTxt').textContent = '특별 작전 · 작전명 여의도'; $('gateLab').textContent = '본회의장 방어선'; $('kiaTxt').innerHTML = '물러난 계엄군 <b id="kiaN">0</b> · 체포된 의원 <b id="killN">0</b>명';
+  $('ctrlHint').textContent = 'WASD 이동 · 좌클릭 소화기 · Q 바리케이드 · E 생중계 · F 인간띠 · C 확성기 · G 누르기 돕기 · SPC 피하기 · ESC 일시정지';
+  $('strat').hidden = true; $('ammoBox').hidden = true; $('wv').hidden = true; $('lvRow').hidden = true; $('heatWrap').hidden = true;
+  $('skills').innerHTML = OP_TOOLS.map((s) => '<div class="sk" id="op-' + s.id + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + s.ic + '</svg><span class="k">' + s.k + '</span><span class="cd"></span><span class="nmk">' + s.n + '</span>' + (s.id === 'spray' ? '<i class="extg"><u></u></i>' : '') + '</div>').join('');
+  opSquadHud(); opTcLabels(true);
+  $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
+  G.state = 'play'; clock.getDelta(); musicStart(); voxLoad();
+  opPhaseStart(OP.ph);
+}
+function opPhaseStart(i) {
+  OP.ph = i; OP.pt = 0; OP.sched = [];
+  const P0 = OP_PH[i], at = (t, f) => OP.sched.push({ t, f });
+  banner((i + 1) + '단계 · ' + P0.n, P0.goal); SFX.horn();
+  if (i === 0) {
+    OP.gateOpen = true;
+    radio('국회 사무처', '비상계엄이 선포됐습니다. 의원님들이 본회의장으로 오고 계십니다. 본관 현관까지 모셔 주세요.');
+    at(4, () => opSpawnGroup('gateS')); at(12, () => opSpawnGroup('gateS'));
+    at(26, () => { OP.gateOpen = false; for (const x of [-2.6, -0.9, 0.9, 2.6]) opBlocker(x, 31.2); banner('정문 출입 통제', '선포 20여 분 뒤 · 정문으로는 들어올 수 없어요'); radio('국회 사무처', '정문이 막혔습니다! 의원님들이 담장 쪽으로 돌아가고 계십니다.'); });
+    const w = ['wallE', 'wallSW', 'wallSE', 'wallW', 'wallE', 'wallSE'];
+    w.forEach((k, j) => at(36 + j * 25, () => opSpawnGroup(k)));
+    at(70, () => opBlocker(18, 25)); at(110, () => opBlocker(-18, 25)); at(150, () => opBlocker(24, 2));
+    radio('보좌관(나)', '도구는 소화기, 책상, 휴대폰뿐이다. 그래도 문은 지킨다.');
+  } else if (i === 1) {
+    for (const b of OP.blockers) b.leaveT = rand(0, 4);
+    radio('국회 사무처', '운동장에 헬기가 내리고 있습니다! 무장한 병력이 본관으로 옵니다. 현관을 막아 주세요!');
+    at(6, () => opSpawnGroup('wallE', true));
+    ['wallSW', 'wallNE', 'wallSE', 'wallW', 'wallE', 'wallSW'].forEach((k, j) => at(30 + j * 27, () => opSpawnGroup(k)));
+    [8, 40, 72, 104, 136, 168].forEach((t, j) => at(t, () => opHeli(j)));
+    at(120, () => { for (let k = 0; k < 3; k++) opSpawnTroop('line', 28 - k, -26 + k * 1.2); radio('국회 사무처', '북동쪽 담을 넘어 들어오는 병력이 있습니다!'); });
+  } else if (i === 2) {
+    radio('국회 사무처', '서쪽 2층 창문에 사다리가 붙었습니다! 방화문을 닫아 주세요!');
+    ['wallSE', 'wallW', 'wallE', 'wallSW'].forEach((k, j) => at(12 + j * 30, () => opSpawnGroup(k)));
+    [5, 50, 95, 140].forEach((t, j) => at(t, () => opHeli(6 + j)));
+    for (let t = 15; t < 170; t += 28) at(t, () => { const w = OP_WIN[Math.floor(Math.random() * 2)]; opSpawnTroop('line', -24 + rand(-2, 2), -10 + rand(-6, 6), 'win'); });
+  } else {
+    radio('국회 사무처', '본회의가 열렸습니다! 표결이 끝날 때까지 문을 지켜 주세요!');
+    at(18, () => { OP.dark = 1; banner('정전', '본관 일부 전기가 끊겼어요 · 손전등만 남았습니다'); SFX.stagger(); });
+    for (let t = 4; t < 130; t += 11) at(t, () => { const fromWin = Math.random() < 0.2; if (fromWin) opSpawnTroop('line', -24, -8 + rand(-4, 4), 'win'); else { const e = pick([[-20, -20], [0, 33], [-33, 8]]); opSpawnTroop(Math.random() < 0.2 ? 'lead' : 'line', e[0] + rand(-1, 1), e[1] + rand(-1, 1)); } });
+    [20, 75].forEach((t, j) => at(t, () => opHeli(10 + j)));
+  }
+  $('objTitle').textContent = (i + 1) + '. ' + P0.n + ' · ' + P0.goal;
+  feed(P0.tip, 'gold');
+}
+function opHeli(j) {
+  const ox = OP_FIELD.x + rand(-3, 3), oz = OP_FIELD.z + rand(-2, 2);
+  const h = { x: ox, z: oz, t: 4.2, j, spawned: false, leaveT: 3 };
+  if (OP.cards.cctv) { pingAt(ox, oz); feed('CCTV · 운동장에 헬기 착륙 예정', 'gold'); }
+  OP.helis.push(h);
+}
+function opHeliTick(dt) {
+  for (const h of OP.helis) {
+    h.t -= dt;
+    if (!h.g && h.t < 3.2) {
+      h.g = makeHeli(); h.g.traverse((o) => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.color.set('#2c3a2c'); } });
+      const L = new THREE.SpotLight('#eaf2ff', 70, 30, 0.32, 0.5, 1.2); L.position.set(0, -0.6, -1.6); h.g.add(L); L.target.position.set(0, -10, -4); h.g.add(L.target);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#dfeaff', transparent: true, opacity: 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); cone.position.set(0, -5, -2.5); h.g.add(cone);
+      h.g.position.set(h.x - 60, 10, h.z - 40); h.g.rotation.y = Math.atan2(60, 40);
+    }
+    if (h.g) { h.g.children[4].rotation.z += dt * 30; if (rl('opheli', 120)) noise(0.12, 0.05, 120); }
+    if (h.g && !h.spawned) { const k = clamp(1 - h.t / 3.2, 0, 1), e2 = 1 - (1 - k) ** 2; h.g.position.set(lrp(h.x - 60, h.x, e2), lrp(10, 3.2, e2), lrp(h.z - 40, h.z, e2)); }
+    if (h.t <= 0 && !h.spawned) {
+      h.spawned = true; dust(h.x, h.z, 4); dust(h.x + 2, h.z, 3);
+      const n = 4 + Math.min(3, Math.floor(h.j / 3));
+      for (let i = 0; i < n; i++) opSpawnTroop('line', h.x + rand(-2.4, 2.4), h.z + rand(-1.6, 1.6), OP.ph === 2 && i % 3 === 0 ? 'win' : 'door');
+      if (h.j % 2 === 1) opSpawnTroop('lead', h.x, h.z + 1);
+      if (h.j >= 1 && h.j % 2 === 0 || h.j >= 6) opSpawnTroop('arrest', h.x + 1, h.z - 1);
+      banner('헬기 강하', '운동장에 ' + (n + (h.j % 2)) + '명 이상이 내렸어요');
+      if (rl('heliR', 9000)) radio('계엄군 무전', '현관으로 이동한다. 길을 열어라.');
+    }
+    if (h.spawned) { h.leaveT -= dt; if (h.leaveT <= 0) { h.g.position.y += dt * 4; h.g.position.x += dt * 22; if (h.leaveT < -4) { scene.remove(h.g); h.dead = true; } } }
+  }
+  OP.helis = OP.helis.filter((h) => !h.dead);
+}
+
+// ---------- 한 프레임
+const opD2 = (a, b) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
+// 본관을 돌아 현관 앞으로 오는 길 (모서리 → 화단 바깥 → 현관 앞 길목)
+function opRoute(a, gx, gz) {
+  const sx = Math.sign(a.x) || 1, ax = Math.abs(a.x);
+  if (a.z < -14.6 && ax < 15.2) return [sx * 15.8, -16.2];
+  if (a.z < -1.6 && ax > 13.4) return [sx * 15.6, 3.5];
+  if (a.z < 2.8 && ax > 9.6) return [sx * 10.4, 3.7];
+  if (a.z >= 2.8 && ax > 1.6) return [0, 3.4];
+  return [gx, gz];
+}
+function opCollide(a, withBarr) {
+  for (const b of OBST) {
+    if (!withBarr && (b.kind === 'barr')) continue;
+    const cx = clamp(a.x, b.x0, b.x1), cz = clamp(a.z, b.z0, b.z1), dx = a.x - cx, dz = a.z - cz, d2 = dx * dx + dz * dz;
+    if (d2 < a.r * a.r) { if (d2 > 1e-6) { const d = Math.sqrt(d2), p = a.r - d; a.x += dx / d * p; a.z += dz / d * p; } else { const l = a.x - b.x0, r = b.x1 - a.x, u = a.z - b.z0, dn = b.z1 - a.z, m = Math.min(l, r, u, dn); if (m === l) a.x = b.x0 - a.r; else if (m === r) a.x = b.x1 + a.r; else if (m === u) a.z = b.z0 - a.r; else a.z = b.z1 + a.r; } }
+  }
+  for (const t of TREES) { const dx = a.x - t.x, dz = a.z - t.z, rr = a.r + t.r, d2 = dx * dx + dz * dz; if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); a.x += dx / d * (rr - d); a.z += dz / d * (rr - d); } }
+  a.x = clamp(a.x, -37, 37); a.z = clamp(a.z, -37, 37);
+}
+function opSteer(a, tx, tz, spd, dt, withBarr) {
+  const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz) || 1;
+  let mx = dx / d, mz = dz / d;
+  if (a.detT > 0) { a.detT -= dt; mx = mx * 0.3 + a.detX; mz = mz * 0.3 + a.detZ; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l; }
+  const px = a.x, pz = a.z; a.x += mx * spd * dt; a.z += mz * spd * dt; opCollide(a, withBarr);
+  const got = Math.hypot(a.x - px, a.z - pz); a.stuck = got < spd * dt * 0.35 ? (a.stuck || 0) + dt : 0;
+  if (a.stuck > 0.35) { a.stuck = 0; const s = a.detT > 0 ? -(a.detS || 1) : (Math.random() < 0.5 ? -1 : 1); a.detS = s; a.detX = -mz * s; a.detZ = mx * s; a.detT = 0.8; }
+  a.yaw = angLerp(a.yaw, angTo(mx, mz), 1 - Math.exp(-10 * dt));
+  return d;
+}
+function opInCone(p, yaw, t, range, half) {
+  const dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz); if (d > range || d < 0.01) return d < 0.6;
+  let r = angTo(dx, dz) - yaw; r = ((r + Math.PI) % TAU + TAU) % TAU - Math.PI; return Math.abs(r) < half + 0.35 / Math.max(1, d);
+}
+function opWill(t, v, by) {
+  if (!t.alive || t.st === 'retreat') return;
+  t.hp -= v; t.hitT = 0.06;
+  if (t.hp <= 0) opRetreat(t, by);
+}
+function opRetreat(t, by) {
+  t.hp = 0; t.st = 'retreat'; t.retT = 0; t.team = 'ret'; OP.retreated++;
+  if (t.ch.ring) t.ch.ring.visible = false; if (t.label) { t.label.remove(); t.label = null; }
+  if (t.ch.holder) t.ch.holder.rotation.x = 1.1;
+  dnum(t.x, 2.4, t.z, '철수', 'tag'); play(t.ch, 'walk', 1.2);
+  let best = OP_EXITS[0], bd = 1e9; for (const e of OP_EXITS) { const d = (e[0] - t.x) ** 2 + (e[1] - t.z) ** 2; if (d < bd) { bd = d; best = e; } } t.ex = best;
+  if (rl('retR', 7000)) radio(pick(['당직자', '직원', '보좌진']), pick(['물러납니다! 총구를 내렸어요!', '한 명 돌아갑니다!', '현관에서 물러났어요!']), true);
+}
+function opTool(k) {
+  const p = P.a; if (!p || OP.downT > 0 || OP.pick || OP.over) return;
+  const aim = angTo(aimPt.x - p.x, aimPt.z - p.z), kk = OP.cards.keys ? 0.6 : 1;
+  if (k === 'q' && OP.cd.q <= 0) {
+    let tx = gndPt.x, tz = gndPt.z; const d = Math.hypot(tx - p.x, tz - p.z); if (d > 5) { tx = p.x + (tx - p.x) / d * 5; tz = p.z + (tz - p.z) / d * 5; }
+    const snap = Math.abs(tx) < 2.6 && tz > -1.4 && tz < 3.4; if (snap) { tx = 0; tz = 1.6; }
+    const along = !snap && Math.abs(fwdX(aim)) > Math.abs(fwdZ(aim));
+    const w = along ? 0.9 : 3.8, dd = along ? 3.8 : 0.9;
+    if (!opBarrOK(tx, tz, w, dd)) { dnum(p.x, 2.4, p.z, '놓을 수 없어요', 'tag'); return; }
+    if (OP.barr.length >= 4) { const old = OP.barr.shift(); opBarrRemove(old, true); }
+    opBarrPlace(tx, tz, w, dd); OP.cd.q = 9 * kk; OP.used.barr++;
+  } else if (k === 'e' && OP.cd.e <= 0) {
+    OP.live = 6 * (OP.cards.press ? 1.5 : 1); OP.cd.e = 16; OP.used.live++; OP.citizens += 6;
+    banner('● 생중계 시작', '휴대폰 화면 안의 계엄군은 머뭇거려요'); SFX.counter();
+  } else if (k === 'f' && OP.cd.f <= 0) {
+    const n = 4 + (OP.cards.crowd ? 2 : 0), cx = p.x + fwdX(aim) * 3.2, cz = p.z + fwdZ(aim) * 3.2, rx = Math.cos(aim), rz = -Math.sin(aim);
+    for (let i = 0; i < n; i++) {
+      const o = (i - (n - 1) / 2) * 0.95, x = cx + rx * o, z = cz + rz * o;
+      const c = opActor({ name: '', chainM: true, static: true, x, z, yaw: aim, life: 20, r: 0.48 }, pick(['office', 'woman', 'student']), '#ffd24a', 0.6); play(c.ch, 'idle'); OP.chain.push(c);
+    }
+    OP.cd.f = 24 * (OP.cards.crowd ? 0.75 : 1) * Math.max(0.55, 1 - OP.citizens / 120); OP.used.chain++;
+    banner('인간띠', '시민 ' + n + '명이 팔을 걸고 섰어요'); SFX.counter();
+  } else if (k === 'c' && OP.cd.c <= 0) {
+    const R0 = 16 * (OP.cards.guide ? 1.5 : 1); OP.horn = { x: p.x, z: p.z, t: 0, R: R0 }; OP.cd.c = 14; OP.used.horn++;
+    let n = 0; for (const g of OP.groups) { if (!g.alive || Math.hypot(g.x - p.x, g.z - p.z) > R0) continue; n++; g.spdT = 6; if (g.st === 'wall') { g.st = 'climb'; g.climbT = 0; } if (g.st === 'stop') { g.st = 'walk'; } }
+    radio('보좌관(나)', n ? '의원님들, 이쪽입니다! 본관 현관으로 오세요!' : '본관 현관은 이쪽입니다!'); SFX.radio();
+  }
+}
+function opBarrOK(x, z, w, d) {
+  if (Math.abs(x) > 28.5 || Math.abs(z) > 28.5) return false;
+  for (const b of OBST) { if (b.kind === 'barr') continue; if (x + w / 2 > b.x0 && x - w / 2 < b.x1 && z + d / 2 > b.z0 && z - d / 2 < b.z1) return false; }
+  return true;
+}
+function opBarrPlace(x, z, w, d) {
+  const g = new THREE.Group(); scene.add(g); g.position.set(x, 0, z);
+  const wood = mat('#6b4a2c', { roughness: 0.8 }), sofa = mat('#5a1f22', { roughness: 0.9 }), metal = mat('#7d8288', { metalness: 0.5, roughness: 0.5 });
+  const L = Math.max(w, d), ax = w > d;
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(ax ? L : 0.9, 0.85, ax ? 0.9 : L), wood); desk.position.y = 0.43; desk.castShadow = true; g.add(desk);
+  const sf = new THREE.Mesh(new THREE.BoxGeometry(ax ? L * 0.6 : 0.8, 0.6, ax ? 0.8 : L * 0.6), sofa); sf.position.set(ax ? -L * 0.12 : 0, 1.15, ax ? 0 : -L * 0.12); sf.rotation.y = 0.08; sf.castShadow = true; g.add(sf);
+  const ch = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.5), metal); ch.position.set(ax ? L * 0.32 : 0.1, 1.3, ax ? 0.1 : L * 0.32); ch.rotation.z = 0.5; g.add(ch);
+  const ob = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, kind: 'barr' }; OBST.push(ob);
+  const hpMax = 100 * (OP.cards.sofa ? 1.6 : 1);
+  const b = { g, ob, x, z, w, d, hp: hpMax, max: hpMax }; OP.barr.push(b);
+  dust(x, z, 1.4); noise(0.3, 0.08, 300); dnum(x, 2.2, z, '바리케이드', 'tag');
+  if (Math.abs(x) < 2.6 && z > -1.4 && z < 3.2 && rl('doorB', 8000)) radio('당직자', '현관 막았습니다! 책상 더 가져올게요!');
+}
+function opBarrRemove(b, quiet) {
+  scene.remove(b.g); const i = OBST.indexOf(b.ob); if (i >= 0) OBST.splice(i, 1);
+  OP.barr = OP.barr.filter((x) => x !== b);
+  if (!quiet) { dust(b.x, b.z, 1.6); noise(0.35, 0.1, 500); feed('바리케이드가 밀려났어요', 'bad'); }
+}
+function opBarrNear(a, pad) {
+  for (const b of OP.barr) { const cx = clamp(a.x, b.ob.x0, b.ob.x1), cz = clamp(a.z, b.ob.z0, b.ob.z1); if ((a.x - cx) ** 2 + (a.z - cz) ** 2 < (a.r + pad) ** 2) return b; }
+  return null;
+}
+function opHoldTarget(p) {
+  let best = null, bd = 12;
+  for (const g of OP.groups) { if (!g.alive || (g.st !== 'wall' && g.st !== 'stop')) continue; const d = opD2(g, p); if (d < bd) { bd = d; best = { k: g.st === 'wall' ? 'climb' : 'free', g, n: g.st === 'wall' ? '담 넘기 돕기' : '길 터 주기' }; } }
+  if (!best && OP.ph >= 2) OP_WIN.forEach((w, i) => { const S = OP.ws[i]; const d = (w.x - p.x) ** 2 + (w.z - p.z) ** 2; if (d < 9 && S.shutT <= 0 && S.cd <= 0 && !best) best = { k: 'shut', i, n: '방화문 닫기' }; });
+  return best;
+}
+function opPlayer(dt) {
+  const a = P.a; if (!a) return;
+  for (const k in OP.cd) OP.cd[k] = Math.max(0, OP.cd[k] - dt);
+  OP.dodgeCd = Math.max(0, OP.dodgeCd - dt);
+  if (TC.on) touchAim(a, dt);
+  ray.setFromCamera(new THREE.Vector2(mouse.nx, mouse.ny), camera); ray.ray.intersectPlane(aimPlane, aimPt); ray.ray.intersectPlane(gndPlane, gndPt);
+  if (window.__QA && window.__QA.aim) { const t = window.__QA.aim(); if (t) { aimPt.set(t[0], 1.2, t[1]); gndPt.set(t[0], 0, t[1]); } }
+  if (OP.downT > 0) { OP.downT -= dt; if (OP.downT <= 0) { OP.stam = 60; play(a.ch, 'idle'); dnum(a.x, 2.4, a.z, '다시 일어섰어요', 'tag'); } mouse.down = false; return; }
+  const aimYaw = angTo(aimPt.x - a.x, aimPt.z - a.z), [mx, mz] = moveInput();
+  if (OP.dodge) { a.x += OP.dodge.vx * dt; a.z += OP.dodge.vz * dt; OP.dodge.t -= dt; if (OP.dodge.t <= 0) OP.dodge = null; }
+  else { const spd = mouse.down ? 3.9 : 5.0; a.x += mx * spd * dt; a.z += mz * spd * dt; }
+  opCollide(a, true); a.x = clamp(a.x, -28.6, 28.6); a.z = clamp(a.z, -28.6, 28.6);
+  const spraying = mouse.down && OP.ext > 0 && !OP.dodge;
+  a.yaw = angLerp(a.yaw, spraying || (!mx && !mz) ? aimYaw : angTo(mx, mz), 1 - Math.exp(-16 * dt));
+  // 소화기
+  const nearHyd = OP_HYD.some(([x, z]) => (x - a.x) ** 2 + (z - a.z) ** 2 < 6);
+  if (spraying) {
+    OP.ext = Math.max(0, OP.ext - 15 * dt * (100 / OP.extMax)); OP.used.ext += dt; opSpray(a.x, a.z, a.yaw, 5.5, true);
+    if (rl('hiss', 90)) noise(0.11, 0.045, 3400, 'highpass');
+    for (const t of OP.troops) if (t.alive && t.st !== 'retreat' && opInCone(a, a.yaw, t, 5.6, 0.42)) { opWill(t, 34 * dt, '보좌관'); t.slowT = 0.3; if (rl('cough' + t.id, 1400)) dnum(t.x, 2.5, t.z, '콜록', 'tag'); }
+    if (OP.ext <= 0) { dnum(a.x, 2.4, a.z, '소화기가 비었어요 · 소화전으로', 'tag'); }
+  } else OP.ext = Math.min(100, OP.ext + (nearHyd ? 40 : 5) * dt * (100 / OP.extMax));
+  // 누르고 있기 (G)
+  const want = keys.KeyG || OP.tcHold > 0; OP.tcHold = Math.max(0, OP.tcHold - dt);
+  const tg = opHoldTarget(a); OP.holdTarget = tg;
+  if (want && tg) {
+    OP.holdT += dt; if (OP.holdT >= 0.9) {
+      OP.holdT = 0;
+      if (tg.k === 'climb') { tg.g.st = 'climb'; tg.g.climbT = 0; dnum(tg.g.x, 2.6, tg.g.z, '담 넘기', 'tag'); if (tg.g.speaker) radio('보좌관(나)', '의장님, 손 잡으세요! 넘어오세요!'); }
+      else if (tg.k === 'free') { tg.g.st = 'walk'; const b = tg.g.stopBy; if (b) b.asideT = 9; dnum(tg.g.x, 2.6, tg.g.z, '길이 열렸어요', 'tag'); }
+      else if (tg.k === 'shut') { const S = OP.ws[tg.i]; S.shutT = 30; S.cd = 20 * (OP.cards.keys ? 0.6 : 1); OP.used.fd++; ARENA.wins[tg.i].sh.visible = true; noise(0.4, 0.12, 200); dnum(OP_WIN[tg.i].x, 3, OP_WIN[tg.i].z, '방화문 닫힘', 'tag'); }
+    }
+  } else OP.holdT = Math.max(0, OP.holdT - dt * 2);
+  // 소총 (안전장치) — V를 2초 누르면 총성 엔딩
+  const gunWant = keys.KeyV || OP.tcGun;
+  if (gunWant) { if (!OP.gunWarn) { OP.gunWarn = true; banner('이 작전에서는 총을 쏘지 않는다', '그래도 쏘겠는가? 2초 동안 누르고 있으면 발사돼요'); } OP.gun += dt; if (OP.gun >= 2) { opEnd('shot'); return; } }
+  else { OP.gun = 0; OP.gunWarn = false; }
+  // 체력(밀침)
+  if (OP.stam < 100 && !(OP.shovedT > 0)) OP.stam = Math.min(100, OP.stam + 9 * dt);
+  OP.shovedT = Math.max(0, (OP.shovedT || 0) - dt);
+  if (OP.stam <= 0) { OP.downT = 3; OP.stam = 0; play(a.ch, 'fall'); dnum(a.x, 2.4, a.z, '밀려 넘어졌어요', 'hurt'); mouse.down = false; }
+  if (a.ch.lockT > 0) a.ch.lockT -= dt;
+  else if (OP.dodge) play(a.ch, 'run', 1.6);
+  else if (Math.abs(mx) + Math.abs(mz) > 0.05) play(a.ch, mouse.down ? 'walk' : 'run', (mouse.down ? 3.9 : 5) / (mouse.down ? NAT.walk * 2.4 : NAT.run));
+  else play(a.ch, 'idle');
+  a.hp = OP.stam;
+}
+function opDodge() {
+  const a = P.a; if (!a || OP.dodge || OP.dodgeCd > 0 || OP.downT > 0) return;
+  const [mx, mz] = moveInput(); let yx = mx, yz = mz; if (!yx && !yz) { yx = fwdX(a.yaw); yz = fwdZ(a.yaw); }
+  const l = Math.hypot(yx, yz) || 1; OP.dodge = { vx: yx / l * 11, vz: yz / l * 11, t: 0.24 }; OP.dodgeCd = 2.2; SFX.dodge();
+}
+function opStaff(a, dt) {
+  const p = P.a;
+  if (a.downT > 0) { a.downT -= dt; if (a.downT <= 0) { a.hp = 60; play(a.ch, 'idle'); } return; }
+  if (a.hp < 100) a.hp = Math.min(100, a.hp + 8 * dt);
+  let tgt = null, bd = 4.8 * 4.8;
+  for (const t of OP.troops) { if (!t.alive || t.st === 'retreat') continue; const d = opD2(t, a); if (d < bd) { bd = d; tgt = t; } }
+  const door = Math.hypot(p.x - OP_DOOR.x, p.z - OP_DOOR.z) < 8;
+  const gx = door ? OP_DOOR.x + a.slot[0] * 1.3 : p.x + a.slot[0], gz = door ? 2.4 + a.slot[1] * 0.8 : p.z + a.slot[1];
+  if (tgt) {
+    const d = Math.sqrt(bd); if (d > 3.2) opSteer(a, tgt.x, tgt.z, 4.2, dt, false); else a.yaw = angLerp(a.yaw, angTo(tgt.x - a.x, tgt.z - a.z), 1 - Math.exp(-12 * dt));
+    a.sprayT -= dt; if (a.sprayT <= 0) { a.sprayT = 0.05; opSpray(a.x, a.z, a.yaw, 4, false); }
+    if (d < 4.6) opWill(tgt, 11 * dt, a.name);
+    play(a.ch, d > 3.2 ? 'run' : 'idle');
+  } else {
+    const d = Math.hypot(gx - a.x, gz - a.z);
+    if (d > 0.6) { opSteer(a, gx, gz, d > 4 ? 5.2 : 3, dt, false); play(a.ch, d > 4 ? 'run' : 'walk', d > 4 ? 1 : 1.2); } else play(a.ch, 'idle');
+  }
+}
+function opGroup(g, dt) {
+  const fol = () => { for (const f of g.followers) { const fx = fwdX(g.yaw), fz = fwdZ(g.yaw), tx = g.x + fz * f.off[0] - fx * f.off[1], tz = g.z - fx * f.off[0] - fz * f.off[1]; const d = Math.hypot(tx - f.x, tz - f.z); if (g.st === 'climb') { f.x = lrp(f.x, tx, 0.2); f.z = lrp(f.z, tz, 0.2); } else if (d > 0.3) { opSteer(f, tx, tz, Math.min(6, d * 3), dt, false); } f.yaw = g.yaw; play(f.ch, g.st === 'walk' ? 'walk' : 'idle', 1.25); f.yOff = g.yOff || 0; f.ch.root.position.y = f.yOff; } };
+  g.spdT = Math.max(0, g.spdT - dt);
+  if (g.st === 'wall') {
+    g.waitT += dt; play(g.ch, 'idle'); if (g.waitT > 30) { g.st = 'climb'; g.climbT = 0; }
+    g.yaw = angTo(-g.x, -g.z);
+  } else if (g.st === 'climb') {
+    const S = OP_SPOTS[g.spot]; g.climbT += dt; const k = clamp(g.climbT / 1.4, 0, 1);
+    g.x = lrp(S.out[0], S.inn[0], k); g.z = lrp(S.out[1], S.inn[1], k); g.yOff = Math.sin(k * Math.PI) * 1.7; g.ch.root.position.y = g.yOff; play(g.ch, 'run', 0.7);
+    if (k >= 1) { g.st = 'walk'; g.yOff = 0; g.ch.root.position.y = 0; for (const f of g.followers) { f.x = g.x + rand(-0.8, 0.8); f.z = g.z + rand(-0.8, 0.8); } }
+  } else if (g.st === 'walk') {
+    const blk = OP.blockers.find((b) => b.alive && !(b.asideT > 0) && !b.leaveT && opD2(b, g) < 2.6 * 2.6);
+    if (blk) { g.st = 'stop'; g.stopBy = blk; dnum(g.x, 2.6, g.z, '제지됨 · [G] 길 터 주기', 'tag'); if (rl('stopR', 8000)) radio('국회 사무처', '의원님들이 길에서 제지됐습니다! 옆에 가서 길을 터 주세요.'); }
+    else {
+      const sp = 2.7 * (OP.cards.guide ? 1.15 : 1) * (g.spdT > 0 ? 1.7 : 1) * (g.speaker ? 0.92 : 1);
+      const [rx, rz] = opRoute(g, OP_DOOR.x, OP_DOOR.z + 1.2); opSteer(g, rx, rz, sp, dt, false); play(g.ch, 'walk', sp / NAT.walk * 0.55);
+      if (Math.hypot(g.x - OP_DOOR.x, g.z - OP_DOOR.z - 1.2) < 1.6) opGroupIn(g);
+    }
+  } else if (g.st === 'stop') {
+    play(g.ch, 'idle'); g.stopT = (g.stopT || 0) + dt;
+    if (!g.stopBy || !g.stopBy.alive || g.stopBy.leaveT || g.stopBy.asideT > 0 || g.stopT > 22) { g.st = 'walk'; g.stopT = 0; }
+  } else if (g.st === 'held') {
+    play(g.ch, 'idle');
+    const t = g.by; if (!t || !t.alive || t.st === 'retreat') { g.st = 'walk'; g.caughtT = 0; dnum(g.x, 2.6, g.z, '풀려났어요', 'tag'); }
+    else { g.caughtT += dt; if (g.caughtT >= 2.2) opGroupCaught(g, t); }
+  } else if (g.st === 'taken') {
+    const d = opSteer(g, g.ex[0], g.ex[1], 2.2, dt, false); play(g.ch, 'walk'); if (d < 2 || Math.abs(g.x) > 34 || Math.abs(g.z) > 34) opRemoveGroup(g);
+  }
+  fol();
+}
+function opGroupIn(g) {
+  OP.quorum += g.n; if (g.speaker) OP.speakerIn = true;
+  dnum(g.x, 2.8, g.z, '+' + g.n + '명 입장', 'heal'); feed('본회의장 입장 · 정족수 ' + OP.quorum + ' / 150', 'good');
+  tone(880, 0.12, 'triangle', 0.05); tone(1320, 0.16, 'triangle', 0.04, null, 0.1);
+  if (g.speaker) radio('국회 사무처', '의장님 입장하셨습니다! 본회의를 열 수 있습니다.');
+  if (OP.quorum >= 150 && OP.quorum - g.n < 150) { banner('정족수 150 넘음', '과반이 모였어요 · 표결까지 문을 지키세요'); SFX.clear(); }
+  opRemoveGroup(g);
+}
+function opGroupCaught(g, t) {
+  g.st = 'taken'; g.ex = t.ex || [-20, -35]; OP.lost += g.n; t.st = 'escort'; t.esc = g;
+  dnum(g.x, 2.8, g.z, '체포 -' + g.n + '명', 'hurt'); feed((g.speaker ? '의장 일행' : '의원 ' + g.n + '명') + '이 체포조에 붙잡혔어요', 'bad'); SFX.fail();
+  if (g.speaker) { setTimeout(() => opEnd('fail', '의장 일행이 붙잡혔습니다 · 본회의를 열 수 없습니다'), 1200); }
+  else if (OP.lost >= 50) radio('국회 사무처', '이대로면 150명을 못 채웁니다! 남은 의원님들을 지켜 주세요!');
+}
+function opRemoveGroup(g) {
+  for (const f of g.followers) { f.alive = false; f.removed = true; removeBody(f.ch); }
+  g.alive = false; g.removed = true; removeBody(g.ch); if (g.label) { g.label.remove(); g.label = null; }
+  OP.groups = OP.groups.filter((x) => x !== g);
+}
+function opBlockerTick(b, dt) {
+  if (b.leaveT != null && b.leaveT !== false) { b.leaveT -= dt; if (b.leaveT < 0) { const d = opSteer(b, b.hx, 36, 2.4, dt, false); play(b.ch, 'walk'); if (d < 2 || b.leaveT < -9) { b.alive = false; b.removed = true; removeBody(b.ch); if (b.label) b.label.remove(); } } else play(b.ch, 'idle'); return; }
+  b.asideT = Math.max(0, (b.asideT || 0) - dt);
+  if (b.hz > 30) { b.yaw = 0; play(b.ch, 'idle'); return; }
+  let tg = null, bd = 12 * 12; for (const g of OP.groups) { if (g.st !== 'walk') continue; const d = opD2(g, b); if (d < bd) { bd = d; tg = g; } }
+  if (tg && !(b.asideT > 0)) { const d = opSteer(b, tg.x, tg.z, 2.2, dt, false); play(b.ch, d > 1.2 ? 'walk' : 'idle'); }
+  else { const d = Math.hypot(b.hx - b.x, b.hz - b.z); if (d > 0.5) { opSteer(b, b.hx + (b.asideT > 0 ? 3 : 0), b.hz, 2, dt, false); play(b.ch, 'walk'); } else play(b.ch, 'idle'); }
+}
+function opTroop(t, dt) {
+  if (t.st === 'retreat' || t.st === 'escort') {
+    t.retT = (t.retT || 0) + dt; const e = t.ex || [0, 35];
+    if (t.st === 'escort') { const g = t.esc; if (g && g.alive) { const d = opSteer(t, g.x + 0.8, g.z + 0.8, 2.4, dt, false); } play(t.ch, 'walk'); if (!g || !g.alive) t.st = 'retreat'; return; }
+    const d = opSteer(t, e[0], e[1], 2.3, dt, false); play(t.ch, 'walk', 1.1);
+    if (d < 2 || t.retT > 14) { t.alive = false; t.removed = true; removeBody(t.ch); }
+    return;
+  }
+  t.slowT = Math.max(0, (t.slowT || 0) - dt);
+  const p = P.a, live = OP.live > 0 && opInCone(p, p.yaw, t, 10 * (OP.cards.press ? 1.5 : 1), 0.62);
+  if (live) { opWill(t, 16 * dt, '생중계'); t.liveT = 0.3; if (rl('lv' + t.id, 2000)) dnum(t.x, 2.6, t.z, '머뭇', 'tag'); if (!t.alive || t.st === 'retreat') return; }
+  t.liveT = Math.max(0, t.liveT - dt);
+  if (t.type === 'lead') for (const o of OP.troops) if (o !== t && o.alive && o.st !== 'retreat' && opD2(o, t) < 36) o.hp = Math.min(o.maxhp, o.hp + 6 * dt);
+  for (const c of OP.chain) if (c.alive && opD2(c, t) < 1.4) { opWill(t, 4 * dt, '인간띠'); if (!t.alive || t.st === 'retreat') return; }
+  const spd = t.spd * (t.slowT > 0 ? 0.55 : 1) * (t.liveT > 0 ? 0.5 : 1);
+  // 목표
+  let [tx, tz] = opRoute(t, OP_DOOR.x, OP_DOOR.z + 0.3);
+  if (t.type === 'arrest') {
+    let best = null, bd = 1e9; for (const g of OP.groups) { if (!g.alive || g.st === 'taken' || (g.st === 'held' && g.by !== t)) continue; if (g.st === 'wall' || g.st === 'climb') continue; const d = opD2(g, t) * (g.speaker ? 0.35 : 1); if (d < bd) { bd = d; best = g; } }
+    if (best) { tx = best.x; tz = best.z; if (opD2(best, t) < 1.6 * 1.6 && best.st !== 'held' && best.st !== 'climb') { best.st = 'held'; best.by = t; best.caughtT = 0; dnum(best.x, 2.7, best.z, '붙잡히는 중!', 'hurt'); if (rl('arrR', 5000)) radio('국회 사무처', '체포조가 의원님들을 붙잡고 있습니다! 떼어 내 주세요!'); } }
+    if (best && best.st === 'held' && best.by === t) { t.yaw = angTo(best.x - t.x, best.z - t.z); play(t.ch, 'aim'); return; }
+  } else if (t.goal === 'win') {
+    let wi = -1, bd = 1e9; OP_WIN.forEach((w, i) => { const S = OP.ws[i]; if (S.shutT > 0) return; const d = (w.x - t.x) ** 2 + (w.z - t.z) ** 2; if (d < bd) { bd = d; wi = i; } });
+    if (wi < 0) t.goal = 'door';
+    else {
+      const w = OP_WIN[wi]; tx = w.x - 1.3; tz = w.z;
+      if ((tx - t.x) ** 2 + (tz - t.z) ** 2 < 1.3) {
+        const S = OP.ws[wi]; S.lad = true; ARENA.wins[wi].lad.visible = true;
+        t.breachT = (t.breachT || 0) + dt; t.yaw = Math.PI / 2; play(t.ch, 'aim');
+        if (t.breachT > 7) {
+          OP.breaches++; OP.door = Math.max(0, OP.door - 4); S.broken = true; ARENA.wins[wi].fr.material.emissiveIntensity = 0.05;
+          noise(0.3, 0.14, 4200, 'highpass'); tone(2600, 0.08, 'square', 0.03); spark(w.x, 5.4, w.z, '#cfe6ff', 3);
+          dnum(w.x, 6, w.z, '창문 돌파 · 방어선 -4%', 'hurt'); feed('2층 창문이 뚫렸어요', 'bad');
+          if (rl('winR', 6000)) radio('직원', '2층 창문이 깨졌습니다! 복도 쪽으로 들어옵니다!');
+          t.alive = false; t.removed = true; removeBody(t.ch); if (t.label) t.label.remove();
+          if (OP.door <= 0) opEnd('fail', '본회의장 방어선이 무너졌습니다');
+        }
+        return;
+      }
+    }
+  }
+  // 바리케이드·현관 밀기
+  const bar = opBarrNear(t, 0.45);
+  if (bar) { bar.hp -= 9 * dt; t.yaw = angTo(bar.x - t.x, bar.z - t.z); play(t.ch, 'aim'); if (rl('push' + bar.ob.x0, 900)) dnum(bar.x, 1.8, bar.z, '밀어붙임', 'tag'); if (bar.hp <= 0) opBarrRemove(bar); return; }
+  const dDoor = Math.hypot(t.x - OP_DOOR.x, t.z - OP_DOOR.z);
+  if (t.type !== 'arrest' && dDoor < 1.9) {
+    const k = OP.ph === 3 ? 0.9 : 0.7; OP.door = Math.max(0, OP.door - k * dt); t.yaw = Math.PI; play(t.ch, 'aim');
+    if (rl('doorR', 9000)) radio('직원', '현관에 붙었습니다! 문이 밀려요!');
+    if (OP.door <= 0) opEnd('fail', '본회의장 방어선이 무너졌습니다');
+    return;
+  }
+  // 플레이어 밀치기
+  if (p && OP.downT <= 0 && opD2(p, t) < (p.r + t.r + 0.2) ** 2) { OP.stam -= 14 * dt; OP.shovedT = 1.6; const d = Math.sqrt(opD2(p, t)) || 1; p.x += (p.x - t.x) / d * 1.4 * dt; p.z += (p.z - t.z) / d * 1.4 * dt; if (rl('shove', 1200)) { dnum(p.x, 2.3, p.z, '밀침', 'hurt'); G.shake = Math.max(G.shake, 0.12); } }
+  for (const s of OP.staff) if (s.alive && s.downT <= 0 && opD2(s, t) < 1.1) { s.hp -= 16 * dt; if (s.hp <= 0) { s.downT = 4; play(s.ch, 'fall'); dnum(s.x, 2.3, s.z, '밀려 넘어짐', 'hurt'); } }
+  const d = opSteer(t, tx, tz, spd, dt, true);
+  play(t.ch, t.type === 'arrest' ? 'runGun' : 'walkGun', spd / (t.type === 'arrest' ? NAT.runGun : NAT.walkGun));
+}
+function opSeparate() {
+  const L = G.actors.filter((a) => a.alive && !a.removed && !a.fol && !(a.grp && a.st === 'climb'));
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const p = L[i], q = L[j], dx = q.x - p.x, dz = q.z - p.z, rr = p.r + q.r, d2 = dx * dx + dz * dz;
+    if (d2 >= rr * rr || d2 < 1e-6) continue;
+    const fp = !!p.static, fq = !!q.static; if (fp && fq) continue;
+    const d = Math.sqrt(d2), push = rr - d, wp = fp ? 0 : fq ? 1 : 0.5, wq = fq ? 0 : fp ? 1 : 0.5;
+    p.x -= dx / d * push * wp; p.z -= dz / d * push * wp; q.x += dx / d * push * wq; q.z += dz / d * push * wq;
+  }
+}
+function opTick(dt) {
+  G.t += dt;
+  if (OP.pick || OP.over) {
+    if (OP.outro) { for (const a of G.actors) { if (a.removed || !a.alive) continue; if (a.troop && (a.st === 'retreat' || a.st === 'escort')) opTroop(a, dt); } G.actors = G.actors.filter((a) => !a.removed); opSprayTick(dt); opHeliTick(dt); updateFx(dt); }
+    for (const a of G.actors) if (a.ch && !a.removed) { bodyUpdate(a.ch, a.x, a.z, a.yaw, dt); if (a.yOff) a.ch.root.position.y = a.yOff; }
+    updateRadio(dt); return;
+  }
+  OP.pt += dt;
+  const P0 = OP_PH[OP.ph];
+  for (const s of OP.sched) if (!s.done && OP.pt >= s.t) { s.done = true; s.f(); }
+  opPlayer(dt); if (OP.over) return;
+  for (const a of G.actors) {
+    if (a.removed || !a.alive) continue;
+    if (a.troop) opTroop(a, dt);
+    else if (a.grp) opGroup(a, dt);
+    else if (a.staff) opStaff(a, dt);
+    else if (a.blocker) opBlockerTick(a, dt);
+    else if (a.chainM) { a.life -= dt; play(a.ch, 'idle'); if (a.life <= 0) { a.alive = false; a.removed = true; removeBody(a.ch); } }
+  }
+  OP.chain = OP.chain.filter((c) => c.alive);
+  OP.troops = OP.troops.filter((t) => !t.removed);
+  opSeparate();
+  for (const a of G.actors) {
+    if (a.removed || !a.ch) continue;
+    if (a.hitT > -0.2) { a.hitT -= dt; const k = a.hitT > 0 ? 0.25 : 0; flash(a.ch, k * 0.8, k * 0.85, k); }
+    bodyUpdate(a.ch, a.x, a.z, a.yaw, dt); if (a.yOff) a.ch.root.position.y = a.yOff;
+  }
+  G.actors = G.actors.filter((a) => !a.removed);
+  for (const b of OBST) if (b.kind === 'barr') { const bb = OP.barr.find((x) => x.ob === b); if (bb) bb.g.rotation.y = Math.sin(G.t * 20) * 0.01 * (bb.hp < bb.max * 0.4 ? 1 : 0); }
+  OP.ws.forEach((S, i) => { S.cd = Math.max(0, S.cd - dt); if (S.shutT > 0) { S.shutT -= dt; if (S.shutT <= 0) { ARENA.wins[i].sh.visible = false; feed(OP_WIN[i].n + ' 방화문이 다시 열렸어요', 'bad'); } else OP.winsHeld += dt / 30; } });
+  OP.live = Math.max(0, OP.live - dt);
+  if (OP.horn) { OP.horn.t += dt; if (OP.horn.t > 1.2) OP.horn = null; }
+  for (const pg of OP.pings) pg.t -= dt; OP.pings = OP.pings.filter((x) => x.t > 0);
+  opHeliTick(dt); opSprayTick(dt); opCrowdTick(dt); updateFx(dt); updateRadio(dt); wxTick(dt); puffTick(dt);
+  OP.citizens += dt * 0.12;
+  // 정전 / 손전등
+  const dk = OP.dark ? 1 : 0;
+  OP.darkK = lrp(OP.darkK || 0, dk, Math.min(1, dt * 1.5));
+  for (const l of ARENA.lights || []) { l.L.intensity = l.i * (1 - OP.darkK * 0.92); if (l.h) l.h.material.color.setScalar(1 - OP.darkK * 0.85); }
+  renderer.toneMappingExposure = (ACT.sky ? ACT.sky.ex : 1.1) * (1 - OP.darkK * 0.35);
+  if (OP.flash) { const p = P.a; OP.flash.intensity = OP.darkK * 90; OP.flash.position.set(p.x, 2.2, p.z); OP.flash.target.position.set(p.x + fwdX(p.yaw) * 8, 0, p.z + fwdZ(p.yaw) * 8); }
+  // 페이즈 끝
+  if (OP.pt >= P0.dur) {
+    if (OP.ph < 3) opPhaseEnd(); else opEnd(OP.quorum >= 150 && OP.door > 0 ? 'win' : 'fail', OP.quorum >= 150 ? '' : '표결 정족수 150명을 채우지 못했습니다');
+  }
+}
+function opClockStr() {
+  const P0 = OP_PH[OP.ph], m = P0.c0 + (P0.c1 - P0.c0) * Math.min(1, OP.pt / P0.dur), tot = 22 * 60 + 27 + Math.floor(m), h = Math.floor(tot / 60) % 24, mm = tot % 60;
+  return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+function opPhaseEnd() {
+  for (const g of OP.groups.slice()) if (g.st !== 'taken' && g.st !== 'held') { if (g.st === 'wall' || g.st === 'stop') { g.st = 'walk'; const S = OP_SPOTS[g.spot]; if (Math.abs(g.x) > 29) { g.x = S.inn[0]; g.z = S.inn[1]; } } }
+  mouse.down = false; OP.pick = true;
+  const offer = []; const ks = Object.keys(OP_CARDS).filter((k) => k === 'staff' || !OP.cards[k]);
+  while (offer.length < 3 && ks.length) offer.push(ks.splice(Math.floor(Math.random() * ks.length), 1)[0]);
+  OP.offer = offer;
+  const hist = OP_HIST_AT[OP.ph].map((i) => '<div class="ophc"><b>' + OP_HIST[i][0] + '</b>' + OP_HIST[i][1] + '</div>').join('');
+  const el = $('pick'); el.hidden = false; el.classList.add('opk');
+  el.innerHTML = '<div class="ophead">' + (OP.ph + 1) + '단계 끝 · ' + opClockStr() + ' · 정족수 ' + OP.quorum + ' / 150</div><div class="ophist"><span>실제 기록</span>' + hist + '</div><div class="ophead s">다음 단계에 쓸 도구를 고르세요 (1·2·3)</div><div class="opcards">' +
+    offer.map((k, i) => '<button class="opcard" data-i="' + i + '"><i>' + OP_CARDS[k].ic + '</i><b>' + (i + 1) + '. ' + OP_CARDS[k].n + '</b><span>' + OP_CARDS[k].d + '</span></button>').join('') + '</div>';
+  for (const b of el.querySelectorAll('.opcard')) b.onclick = () => opChoose(+b.dataset.i);
+  SFX.clear();
+}
+function opChoose(i) {
+  if (!OP.pick) return; const k = OP.offer[i]; if (!k) return;
+  OP.cards[k] = (OP.cards[k] || 0) + 1;
+  if (k === 'staff') opSpawnStaff(OP.staff.length);
+  if (k === 'ext') { OP.extMax = 150; }
+  const el = $('pick'); el.hidden = true; el.classList.remove('opk'); OP.pick = false;
+  feed('도구 · ' + OP_CARDS[k].n, 'gold'); opSquadHud();
+  OP.snap = JSON.parse(JSON.stringify({ quorum: OP.quorum, lost: OP.lost, door: OP.door, cards: OP.cards, retreated: OP.retreated, used: OP.used, winsHeld: OP.winsHeld, breaches: OP.breaches, groupsSpawned: OP.groupsSpawned, citizens: OP.citizens, speakerIn: OP.speakerIn, extMax: OP.extMax }));
+  OP.snapPh = OP.ph + 1;
+  opPhaseStart(OP.ph + 1); clock.getDelta();
+}
+
+// ---------- 엔딩 3종
+function opEnd(kind, why) {
+  if (OP.over) return; OP.over = true; mouse.down = false; if (kind !== 'win') G.state = 'over'; else OP.outro = true;
+  const histAll = OP_HIST.map((h) => '<div class="ophc"><b>' + h[0] + '</b>' + h[1] + '</div>').join('');
+  const stats = '<div class="stats"><div><span>정족수</span><b>' + OP.quorum + ' / 190</b></div><div><span>체포된 의원</span><b>' + OP.lost + '명</b></div><div><span>본회의장 방어선</span><b>' + Math.round(OP.door) + '%</b></div><div><span>물러난 계엄군</span><b>' + OP.retreated + '명</b></div></div><p class="note">쓴 도구 · 소화기 ' + Math.round(OP.used.ext) + '초 · 바리케이드 ' + OP.used.barr + '번 · 인간띠 ' + OP.used.chain + '번 · 생중계 ' + OP.used.live + '번 · 확성기 ' + OP.used.horn + '번 · 방화문 ' + OP.used.fd + '번 · 창문 돌파 ' + OP.breaches + '번</p>';
+  const ov = $('ov');
+  if (kind === 'win') {
+    for (const t of OP.troops) if (t.alive && t.st !== 'retreat') opRetreat(t, '');
+    [0, 0.55, 1.1].forEach((d) => { tone(170, 0.25, 'sine', 0.22, 90, d); noise(0.08, 0.12, 900, 'lowpass'); });
+    banner('가결', '재석 ' + OP.quorum + '명 · 계엄 해제 요구 결의'); SFX.clear();
+    const ach = (OP.quorum >= 190 ? '<span class="opach">업적 · 190</span>' : '') + (OP.used.ext < 1 && OP.used.barr === 0 ? '<span class="opach">숨은 업적 · 맨몸</span>' : '');
+    setTimeout(() => {
+      G.state = 'over'; ov.hidden = false; ov.classList.remove('art');
+      ov.innerHTML = '<div class="panel"><div class="kick">특별 작전 · 해제 엔딩</div><h1>01:01 <span>가결</span></h1><h2>의사봉이 세 번 울렸습니다. 계엄군이 총구를 내리고 운동장으로 물러납니다.</h2>' + ach + stats +
+        '<div class="ophist big"><span>실제 그날 밤</span>' + histAll + '</div><p class="note">' + OP_SRC + ' · 실제 사건을 모티브로 한 가상 재구성이며 등장인물은 모두 가상입니다.</p>' +
+        '<div class="btns"><button class="btn pri" id="opAgain">다시 · 22시 27분부터</button><button class="btn" id="opT">특별 작전 처음 화면</button></div></div>';
+      $('opAgain').onclick = () => opStart(0); $('opT').onclick = () => opExit();
+    }, 2600);
+  } else if (kind === 'fail') {
+    SFX.fail();
+    const lines = ['다음 날 아침.', '본회의장 문은 잠겼고, 방송은 꺼졌다.', '거리에는 포고문이 붙었다. 국회와 정당의 활동, 집회와 시위를 금한다.'];
+    ov.hidden = false; ov.classList.remove('art'); ov.innerHTML = '<div class="opmont"><p id="opM"></p></div>';
+    let i = 0; const step = () => { if (!OP.over || !$('opM')) return; if (i < lines.length) { $('opM').textContent = lines[i++]; $('opM').classList.remove('in'); void $('opM').offsetWidth; $('opM').classList.add('in'); setTimeout(step, 2600); } else fin(); };
+    const fin = () => {
+      ov.innerHTML = '<div class="panel"><div class="kick">특별 작전 · What-if</div><h1>그날 밤은 <span>이렇게 끝나지 않았다</span></h1><h2>' + (why || '') + '</h2>' + stats +
+        '<div class="btns"><button class="btn pri" id="opPh">이 단계 처음부터</button><button class="btn" id="opAgain">22시 27분부터</button><button class="btn" id="opReal">실제 그날 밤</button><button class="btn" id="opT">특별 작전 처음 화면</button></div><div class="ophist big" id="opRealBox" hidden><span>실제 그날 밤</span>' + histAll + '<p class="note">' + OP_SRC + '</p></div></div>';
+      $('opPh').onclick = () => opStart(OP.snapPh || 0, OP.snap); $('opAgain').onclick = () => opStart(0); $('opT').onclick = () => opExit(); $('opReal').onclick = () => { $('opRealBox').hidden = false; };
+    };
+    setTimeout(step, 900);
+  } else if (kind === 'shot') {
+    G.state = 'over'; for (const a of G.actors) if (a.ch && a.ch.mixer) a.ch.mixer.timeScale = 0;
+    noise(0.5, 0.42, 1800, 'highpass'); noise(1.2, 0.3, 300); tone(70, 0.6, 'sine', 0.3, 30);
+    ov.hidden = false; ov.classList.remove('art'); ov.innerHTML = '<div class="opblack"></div>';
+    setTimeout(() => {
+      ov.innerHTML = '<div class="opblack"></div><div class="panel opshot"><h2>이 작전은 총을 쏘지 않고 막아 낸 밤을 다룹니다.</h2><div class="btns"><button class="btn pri" id="opPh">이 단계 처음부터</button><button class="btn" id="opT">특별 작전 처음 화면</button></div></div>';
+      $('opPh').onclick = () => opStart(OP.snapPh || 0, OP.snap); $('opT').onclick = () => opExit();
+    }, 2400);
+  }
+}
+function opExit() { clearWorld(); opClear(); OP.on = false; document.body.classList.remove('op'); opTcLabels(false); $('lvRow').hidden = false; renderer.toneMappingExposure = 1.15; opTitle(); }
+
+// ---------- 화면 표시
+function opSquadHud() {
+  const p = P.a; if (!p) return;
+  $('squad').innerHTML = '<div class="sq" id="sq-' + p.id + '"><i class="av op"></i><b>보좌관 (나)</b><span>체력</span><div class="bar"><i></i></div></div>' + OP.staff.map((a) => '<div class="sq" id="sq-' + a.id + '"><i class="av op"></i><b>' + a.name + '</b><span>소화기</span><div class="bar"><i></i></div></div>').join('');
+}
+function opHud() {
+  if (TC.on && rl('tcui', 100)) opTcUI();
+  const p = P.a; if (!p) return;
+  $('hpBar').querySelector('i').style.width = OP.stam + '%'; $('hpTxt').textContent = '체력 ' + Math.ceil(OP.stam);
+  $('kiaN').textContent = OP.retreated; $('killN').textContent = OP.lost; $('gateN').textContent = Math.round(OP.door) + '%'; $('gateMini').firstChild.style.width = OP.door + '%';
+  $('foeN').textContent = OP.troops.filter((t) => t.alive && t.st !== 'retreat').length;
+  const q = Math.min(190, OP.quorum); $('opQn').textContent = OP.quorum; $('opQi').style.width = (q / 190 * 100) + '%'; $('opQ').classList.toggle('ok', OP.quorum >= 150);
+  $('opQl').textContent = OP.lost ? '체포 -' + OP.lost : '';
+  $('opClk').textContent = opClockStr(); $('opPh').textContent = (OP.ph + 1) + '. ' + OP_PH[OP.ph].n + ' · 남은 ' + Math.max(0, Math.ceil(OP_PH[OP.ph].dur - OP.pt)) + '초';
+  const waiting = OP.groups.filter((g) => g.st === 'wall').length, held = OP.groups.filter((g) => g.st === 'held').length, walking = OP.groups.filter((g) => g.st === 'walk' || g.st === 'climb').length;
+  const rows = [['본회의장 방어선', Math.round(OP.door) + '%', OP.door < 35 ? 'bad' : ''], ['정족수 (과반 150)', OP.quorum + ' / 190', OP.quorum >= 150 ? 'done' : ''], ['담장 밖 대기', waiting + '무리', waiting ? 'gold' : ''], ['이동 중', walking + '무리', ''], ['붙잡히는 중', held + '무리', held ? 'bad' : '']];
+  if (OP.ph >= 2) rows.push(['방화문', OP.ws.map((S, i) => (S.shutT > 0 ? '닫힘 ' + Math.ceil(S.shutT) : S.cd > 0 ? '대기 ' + Math.ceil(S.cd) : '열림')).join(' · '), '']);
+  const html = rows.map(([t, v, c]) => '<li class="' + c + '"><span>' + t + '</span><b>' + v + '</b></li>').join('');
+  if (html !== objCache) { objCache = html; $('objList').innerHTML = html; }
+  for (const s of OP_TOOLS) {
+    const el = $('op-' + s.id); if (!el) continue; const cd = el.querySelector('.cd');
+    if (s.id === 'spray') { el.querySelector('.extg u').style.width = OP.ext + '%'; el.classList.toggle('ready', OP.ext > 5); continue; }
+    if (s.id === 'g') { const t = OP.holdTarget; el.classList.toggle('ready', !!t); el.querySelector('.nmk').textContent = t ? t.n : '돕기·방화문'; cd.style.setProperty('--p', t ? (100 - OP.holdT / 0.9 * 100) + '%' : '0%'); continue; }
+    if (s.id === 'v') { cd.style.setProperty('--p', (OP.gun / 2 * 100) + '%'); el.classList.toggle('warn', OP.gun > 0); continue; }
+    const v = OP.cd[s.id] || 0, mx = { q: 9, e: 16, f: 24, c: 14 }[s.id];
+    cd.style.setProperty('--p', (v > 0 ? v / mx * 100 : 0) + '%'); cd.textContent = v > 0 ? Math.ceil(v) : ''; el.classList.toggle('ready', v <= 0);
+  }
+  const pe = $('sq-' + p.id); if (pe) pe.querySelector('.bar i').style.width = OP.stam + '%';
+  for (const a of OP.staff) { const el = $('sq-' + a.id); if (el) { el.querySelector('.bar i').style.width = a.hp + '%'; el.classList.toggle('down', a.downT > 0); } }
+  const h = $('opHold'), tg = OP.holdTarget;
+  if (tg && !OP.pick) { h.hidden = false; $('opHoldT').textContent = '[G] ' + tg.n; h.querySelector('u').style.width = (OP.holdT / 0.9 * 100) + '%'; } else h.hidden = true;
+  $('vign').classList.toggle('low', OP.stam < 30);
+}
+function opRadar(X, Y, k) {
+  rx.fillStyle = 'rgba(46,84,60,.35)'; rx.fillRect(X(-30), Y(-30), 60 * k, 60 * k);
+  rx.fillStyle = 'rgba(200,210,230,.75)'; rx.fillRect(X(-14), Y(-15), 28 * k, 13 * k);
+  rx.fillStyle = 'rgba(80,150,90,.55)'; rx.fillRect(X(OP_FIELD.x - 7), Y(OP_FIELD.z - 6), 14 * k, 12 * k);
+  rx.strokeStyle = 'rgba(200,200,190,.6)'; rx.lineWidth = 2; rx.strokeRect(X(-29.5), Y(-29.5), 59 * k, 59 * k);
+  for (const b of OP.barr) { rx.fillStyle = '#c89a5a'; rx.fillRect(X(b.ob.x0), Y(b.ob.z0), Math.max(2, (b.ob.x1 - b.ob.x0) * k), Math.max(2, (b.ob.z1 - b.ob.z0) * k)); }
+  rx.fillStyle = '#4fb6ff'; rx.beginPath(); rx.arc(X(OP_DOOR.x), Y(OP_DOOR.z), 4, 0, TAU); rx.fill();
+  OP_WIN.forEach((w, i) => { rx.fillStyle = OP.ws[i].shutT > 0 ? '#ff6a5a' : OP.ws[i].broken ? '#ffb35a' : '#9fb7d6'; rx.fillRect(X(w.x) - 2, Y(w.z) - 4, 4, 8); });
+  for (const pg of OP.pings) { rx.strokeStyle = 'rgba(255,210,74,' + Math.min(1, pg.t) + ')'; rx.lineWidth = 2; rx.beginPath(); rx.arc(X(pg.x), Y(pg.z), 6 + (3 - pg.t) * 4, 0, TAU); rx.stroke(); }
+}
+const OP_TC_IC = { tFire: 'spray', tNade: 'q', tCounter: 'e', tArty: 'f', tFocus: 'c', tMG: 'g', tReload: 'v' };
+function opTcLabels(on) {
+  const tc = $('tc'); if (!tc) return;
+  for (const b of tc.querySelectorAll('.tact')) { const k = OP_TC_IC[b.id]; if (!k) continue; const sv = b.querySelector('svg'); if (!sv) continue; if (!b.dataset.ic0) b.dataset.ic0 = sv.innerHTML; sv.innerHTML = on ? OP_TOOLS.find((t) => t.id === k).ic : b.dataset.ic0; }
+  const L = { tDodge: '피하기', tNade: '바리케이드', tCounter: '생중계', tReload: '소총', tFocus: '확성기', tMG: '돕기', tArty: '인간띠' };
+  for (const b of tc.querySelectorAll('.tact')) { const s = b.querySelector('span'); const d = TC_ACTS.find((q) => q.id === b.id); if (s && d) s.textContent = on ? (L[b.id] || d.n) : d.n; }
+  if (on && !OP.tcBound) {
+    OP.tcBound = true; const r = $('tReload');
+    if (r) { r.addEventListener('pointerdown', () => { if (OP.on) OP.tcGun = true; }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) r.addEventListener(ev, () => { OP.tcGun = false; }); }
+  }
+}
+function opTc(a) {
+  if (G.state !== 'play') return; ac(); tcBuzz(12);
+  const p = P.a; if (p) { const t = tcPick(p, TC.aim, 8, false); const tx = t ? t.x : p.x + TC.aim[0] * 4, tz = t ? t.z : p.z + TC.aim[1] * 4; gndPt.set(tx, 0, tz); aimPt.set(tx, 1.2, tz); }
+  if (a === 'dodge') opDodge(); else if (a === 'q') opTool('q'); else if (a === 'e') opTool('e'); else if (a === 'c') opTool('c'); else if (a === 'f') opTool('f'); else if (a === 'g') OP.tcHold = 1.2;
+}
+function opTcUI() {
+  const tc = $('tc'); if (!tc) return;
+  const show = G.state === 'play'; if (tc.hidden === show) tc.hidden = !show; if (!show) return;
+  tc.classList.toggle('menu', !!OP.pick); $('tcGo').hidden = true;
+  const cdk = { tNade: 'q', tCounter: 'e', tFocus: 'c', tArty: 'f' };
+  for (const b of tc.querySelectorAll('.tact')) {
+    let t = 0, hide = false; const k = cdk[b.id]; if (k) t = OP.cd[k] || 0;
+    if (b.id === 'tMG') { hide = !OP.holdTarget; } if (b.id === 'tDodge') t = OP.dodgeCd;
+    if (b.id === 'tArty') { b.style.setProperty('--g', '100%'); b.classList.toggle('rdy', t <= 0); }
+    if (b.hidden !== hide) b.hidden = hide;
+    const em = b.querySelector('em'), txt = t > 0.05 ? Math.ceil(t) + '' : ''; if (em.textContent !== txt) em.textContent = txt; b.classList.toggle('cd', t > 0.05);
+  }
+  if (TC.st) { TC.st = ''; $('tcSt').innerHTML = ''; }
+  const gb = $('tcGate'); gb.querySelector('b').textContent = Math.round(OP.door) + '%'; gb.querySelector('u').style.width = OP.door + '%'; gb.classList.toggle('low', OP.door < 35); $('tcGateLab').textContent = '본회의장 방어선';
+}
+function opKey(e) {
+  if (e.code === 'Escape' || e.code === 'KeyP') { pause(true); return; }
+  if (e.code === 'KeyM') { toggleMute(); return; }
+  if (OP.pick) { if (/^Digit[123]$/.test(e.code)) opChoose(+e.code.slice(5) - 1); return; }
+  if (e.code === 'Space') { e.preventDefault(); opDodge(); }
+  else if (e.code === 'KeyQ') opTool('q'); else if (e.code === 'KeyE') opTool('e'); else if (e.code === 'KeyF') opTool('f'); else if (e.code === 'KeyC') opTool('c');
+}
+
 // ================= boot
 blobUrl('img_keyart.jpg').then((u) => document.documentElement.style.setProperty('--art', 'url(' + u + ')')).catch(() => {});
 blobUrl('img_squad.jpg').then((u) => document.documentElement.style.setProperty('--face', 'url(' + u + ')')).catch(() => {});
@@ -5549,9 +6420,10 @@ showTitle();
 requestAnimationFrame(frame);
 loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델 ' + d + ' / ' + n; }).then((ok) => {
   CHR.loaded = true; if (!ok) console.warn('models missing, capsule bodies');
-  if (G.state === 'title') { $('ov').innerHTML = titleHTML(false); bindGo(); }
-}).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { $('ov').innerHTML = titleHTML(false); bindGo(); } });
-window.__QA = { endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+  if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
+}).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
+window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
+window.__QA = { OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
