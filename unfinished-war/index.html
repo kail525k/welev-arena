@@ -191,6 +191,21 @@ button{font:inherit;color:inherit}
 .actb span{display:block;font:600 11.5px 'Noto Sans KR';color:#9aa6c6;margin-top:2px}
 .actb.on{border-color:#ffc94a;background:rgba(255,201,74,.16);box-shadow:0 0 0 1px rgba(255,201,74,.3) inset}
 .actb.soon{opacity:.45;cursor:default}
+.inter{position:fixed;inset:0;z-index:6;background:#04060a;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.inter .ipic{position:absolute;inset:-4%;background:#04060a center/cover no-repeat;animation:ikb 16s ease-out forwards;filter:saturate(.85)}
+.inter .ipic.blank{background:radial-gradient(60% 50% at 50% 45%,#1a2130,#04060a)}
+@keyframes ikb{from{transform:scale(1.02) translate(0,0);opacity:0}12%{opacity:1}to{transform:scale(1.1) translate(-1.5%,-1%);opacity:1}}
+.inter .ishade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,10,.15) 0%,rgba(4,6,10,.1) 40%,rgba(4,6,10,.82) 72%,rgba(4,6,10,.96) 100%)}
+.inter .itxt{position:relative;max-width:780px;width:100%;padding:0 26px 5.5vh;animation:iup .9s ease-out both}
+.inter .itxt h2{font:900 30px 'Black Han Sans','Noto Sans KR',sans-serif;margin:6px 0 10px;color:#f1e6c8;letter-spacing:.5px}
+.inter .itxt p{font:500 16.5px/1.75 'Noto Sans KR',sans-serif;color:#d6dbe6;margin:0 0 14px;text-shadow:0 1px 6px #000}
+.inter .itxt .note{font-size:12px;color:#8f98ad}
+.inter .idots{display:flex;gap:7px;margin:0 0 14px}.inter .idots i{width:22px;height:3px;border-radius:2px;background:#3a4258}.inter .idots i.on{background:#ffc94a}
+@keyframes iup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body.touch .inter .itxt h2{font-size:22px}body.touch .inter .itxt p{font-size:14px;line-height:1.6}
+
+.actb.sp{border-color:#6a5a3a;background:rgba(48,36,20,.85)}.actb.sp.on{border-color:#ffc94a;background:rgba(255,201,74,.16)}
+.actb.mg{flex:0 1 150px;border-style:dashed;border-color:#5a6386;background:rgba(14,18,30,.7)}
 .dbtn{min-height:48px;padding:6px 14px;border-radius:10px;border:1px solid #3a4566;background:#151c30;cursor:pointer;font:700 15px 'Noto Sans KR';color:inherit;text-align:left}
 .dbtn small{display:block;font:600 11px 'Noto Sans KR';color:#9aa6c6}
 .dbtn.on{border-color:#ffc94a;background:rgba(255,201,74,.14)}
@@ -992,6 +1007,7 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat && ['KeyQ', 'KeyE', 'KeyR', 'KeyF', 'Space'].includes(e.code)) return;
   keys[e.code] = true;
   if (OP.on && G.state !== 'title') { if (G.state === 'play') opKey(e); else if (G.state === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) pause(false); return; }
+  if (G.state === 'inter') { if (e.code === 'ArrowRight' || e.code === 'Enter' || e.code === 'Space') { if (INTER.i < INTER684.length - 1) showInterlude(INTER.i + 1); } else if (e.code === 'ArrowLeft') showInterlude(INTER.i - 1); else if (e.code === 'Escape') { interSound(false); showTitle(); } return; }
   if (e.code === 'KeyI') { if (G.state === 'play') { openGear('play'); return; } if (G.state === 'menu') { closeGear(); return; } if (G.state === 'title') { openGear('title'); return; } }
   if (G.state === 'menu' && e.code === 'Escape') { closeGear(); return; }
   if (G.state === 'play') {
@@ -1067,7 +1083,7 @@ function segHitsBox(x0, z0, x1, z1, b) {
   const clip = (p, q) => { if (p === 0) return q >= 0; const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } return true; };
   return clip(-dx, x0 - b.x0) && clip(dx, b.x1 - x0) && clip(-dz, z0 - b.z0) && clip(dz, b.z1 - z0) ? t0 : -1;
 }
-function blocked(x0, z0, x1, z1) { for (const b of OBST) { if (segHitsBox(x0, z0, x1, z1, b) >= 0) return true; } return SMK.length ? smokeBlocks(x0, z0, x1, z1) : false; }
+function blocked(x0, z0, x1, z1) { for (const b of OBST) { if (b.wire) continue; if (segHitsBox(x0, z0, x1, z1, b) >= 0) return true; } return SMK.length ? smokeBlocks(x0, z0, x1, z1) : false; }
 function collide(a) {
   for (const b of OBST) {
     const cx = clamp(a.x, b.x0, b.x1), cz = clamp(a.z, b.z0, b.z1), dx = a.x - cx, dz = a.z - cz, d2 = dx * dx + dz * dz;
@@ -1199,7 +1215,7 @@ function updateFx(dt) {
 let ACT = null;
 const AT_MAP2 = [['북악산 능선', '태백 능선'], ['북악 능선', '태백 능선'], ['정문으로', '마을 입구로'], ['정문은', '마을 입구는'], ['청와대 정문', '마을 입구'], ['청와대 방어선', '마을 방어선'], ['청와대 쪽', '마을 쪽'], ['청와대 앞', '마을 앞'], ['청와대 좌표', '마을 좌표'], ['청와대 담장', '마을 담장'], ['청와대', '나곡 마을'], ['자하문 검문소', '해안 초소'], ['자하문 고개', '서쪽 골짜기'], ['자하문', '해안'], ['북악산', '태백 능선'], ['북악', '태백'], ['삼청동', '나곡 해안'], ['효자로', '신작로'], ['시내버스', '정미소'], ['버스 정류장', '정미소'], ['버스', '정미소'], ['승객', '주민'], ['시민', '주민'], ['정문', '마을 입구']];
 const AT_MAP3 = [['탈취 트럭', '북측 트럭'], ['경찰관', '유엔군 경비병'], ['침투조', '북한 경비조'], ['북악산 능선', '군사분계선'], ['북악 능선', '군사분계선'], ['정문으로', '작업 현장으로'], ['정문은', '작업 현장은'], ['청와대 정문', '작업 현장'], ['청와대 방어선', '작업 현장 방어선'], ['청와대 방어전', '작업조 엄호전'], ['청와대 쪽', '미루나무 쪽'], ['청와대 앞', '미루나무 앞'], ['청와대 좌표', '작업 현장 좌표'], ['청와대 담장', '작업 현장'], ['청와대', '미루나무'], ['자하문 검문소', '유엔군 제3초소'], ['자하문 고개', '돌아오지 않는 다리'], ['자하문', '제3초소'], ['북악산', '판문각'], ['북악', '판문각'], ['삼청동', '동쪽 철책'], ['효자로', '판문점 도로'], ['시내버스', '수송차'], ['버스 정류장', '수송차'], ['버스', '수송차'], ['승객', '작업 인원'], ['시민', '작업 인원'], ['정문', '작업 현장']];
-const AT_MAPS = { 2: AT_MAP2, 3: AT_MAP3, 155: [] };
+const AT_MAPS = { 2: AT_MAP2, 3: AT_MAP3, 155: [], 67: [] };
 function AT(s) { if (!ACT || ACT.id === 1 || typeof s !== 'string') return s; for (const [a, b] of (AT_MAPS[ACT.id] || AT_MAP2)) if (s.indexOf(a) >= 0) s = s.split(a).join(b); return s; }
 const SPEAK = { '적 무전': '#ff8a7a', '통제실': '#8fc6ff', '알파2': '#9fe8b8', '알파3': '#9fe8b8', '알파4': '#9fe8b8', '경찰관': '#ffd24a', '분대장': '#ffffff' };
 const RQ = []; let rCur = null;
@@ -1347,7 +1363,7 @@ function updateBullets(dt) {
     if (b.dead) continue;
     const x0 = b.x, z0 = b.z; b.x += b.vx * dt; b.z += b.vz * dt; b.life -= dt;
     let tHit = 2, hitO = null;
-    for (const o of OBST) { if (o.brl && b.src === 'ally') continue; const t = segHitsBox(x0, z0, b.x, b.z, o); if (t >= 0 && t < tHit) { tHit = t; hitO = o; } }
+    for (const o of OBST) { if (o.wire || (o.brl && b.src === 'ally')) continue; const t = segHitsBox(x0, z0, b.x, b.z, o); if (t >= 0 && t < tHit) { tHit = t; hitO = o; } }
     const dx = b.x - x0, dz = b.z - z0, L2 = dx * dx + dz * dz || 1e-6;
     for (const a of G.actors) {
       if (!a.alive || a.team === b.team || a.team === 'pow' || b.hit.has(a.id) || isDown(a)) continue;
@@ -1393,7 +1409,7 @@ const AIMFX = {};
 }
 function laserHit(x0, z0, yaw, range) {
   const x1 = x0 + fwdX(yaw) * range, z1 = z0 + fwdZ(yaw) * range; let tHit = 1, who = null;
-  for (const o of OBST) { if (o.kind === 'barr' || o.low) continue; const t = segHitsBox(x0, z0, x1, z1, o); if (t >= 0 && t < tHit) tHit = t; }
+  for (const o of OBST) { if (o.kind === 'barr' || o.low || o.wire) continue; const t = segHitsBox(x0, z0, x1, z1, o); if (t >= 0 && t < tHit) tHit = t; }
   const dx = x1 - x0, dz = x1 === x0 && z1 === z0 ? 1e-6 : z1 - z0, L2 = dx * dx + dz * dz || 1e-6;
   for (const a of G.actors) {
     if (!a.alive || a.team !== FOE || isDown(a)) continue;
@@ -1820,6 +1836,7 @@ function gearAction(act) {
   else if (k === 'gclose') { closeGear(); return; }
   else if (k === 'diff') { R.diff = Math.min(+a1, R.maxDiff); saveGame(); showTitle(); return; }
   else if (k === 'act') { R.act = ACTS[+a1] ? +a1 : 1; saveGame(); showTitle(); return; }
+  else if (k === 'inter') { showInterlude(0); return; }
   else if (k === 'gopen') { openGear(a1 || 'title'); return; }
   else if (k === 'wipe1') { GS.wipeArm = true; showTitle(); return; }
   else if (k === 'wipe') { GS.wipeArm = false; R = newSave(); ST = calcStats(); saveGame(); showTitle(); return; }
@@ -2047,8 +2064,8 @@ function updateEnemy(e, dt) {
     if (e.anchor) { const ax = e.anchor.x - e.x, az = e.anchor.z - e.z, al = Math.hypot(ax, az); if (al > 3.2) { mvx = ax / al; mvz = az / al; spd = e.spd; } return; }
     const near = d < 34 || SW.on; let goalX = near ? tg.x : e.lane, goalZ = SW.on ? tg.z : near ? Math.min(tg.z, 21.5) : 26;
     if (D.on) { if (!near) [goalX, goalZ] = defGoal(e); else if (Math.hypot(tg.x - CORE.x, tg.z - CORE.z) < CORE.r + 1.5) [goalX, goalZ] = ringPt(tg.x, tg.z, 1.5); else { goalX = tg.x; goalZ = tg.z; } }
-    const gx = goalX - e.x, gz = goalZ - e.z, gl = Math.hypot(gx, gz) || 1;
     if (SW.on) [goalX, goalZ] = swNav(e, goalX, goalZ);
+    const gx = goalX - e.x, gz = goalZ - e.z, gl = Math.hypot(gx, gz) || 1;
     if (near && !SW.on && (D.on ? Math.hypot(e.x - CORE.x, e.z - CORE.z) < CORE.r + 2 && gx * (CORE.x - e.x) + gz * (CORE.z - e.z) > 0 : e.z > 21 && gz >= 0)) return;
     if (far) { mvx = gx / gl; mvz = gz / gl; spd = d > 17 ? e.run : e.spd; }
   };
@@ -3544,7 +3561,7 @@ function flTick(dt) {
   FL.L.position.set(ox, 1.38, oz); FL.L.target.position.set(ox + fwdX(yaw) * 11, 0.15, oz + fwdZ(yaw) * 11); FL.L.target.updateMatrixWorld();
   // 빛줄기: 벽에 닿으면 짧게
   let hit = 1; const ex = ox + fwdX(yaw) * FL.len, ez = oz + fwdZ(yaw) * FL.len;
-  for (const b of OBST) { if (b.low) continue; const t = segHitsBox(ox, oz, ex, ez, b); if (t >= 0 && t < hit) hit = t; }
+  for (const b of OBST) { if (b.low || b.wire) continue; const t = segHitsBox(ox, oz, ex, ez, b); if (t >= 0 && t < hit) hit = t; }
   const s = Math.max(0.12, hit);
   _flD.set(fwdX(yaw), -0.08, fwdZ(yaw)).normalize(); FL.beam.quaternion.setFromUnitVectors(_flUp, _flD);
   FL.beam.position.set(ox, 1.38, oz); FL.beam.scale.set(s, s, s); FL.beam.material.opacity = 0.04 * FL.k * FL.fl * (SW.on ? 1 : 0.6) * (SMK.length ? 2.2 : 1); FL.L.castShadow = SW.on || !TC.on;
@@ -3765,7 +3782,7 @@ const SW_HIST = [
   '자하문 교전 뒤 흩어진 침투조를 쫓는 군경의 소탕 작전은 1월 말까지 이어졌습니다. 31명 가운데 29명이 사살되고 1명이 생포됐으며, 1명은 북으로 돌아간 것으로 알려져 있습니다.',
   '그날 밤 홍제동의 한 민가에서는 집주인이 침투조와 맞서다 총에 맞아 숨졌습니다. 1·21 사태로 민간인 7~8명이 목숨을 잃었고 군경 20여 명이 전사했습니다.'
 ];
-function swEnsure() { if (SW.built === SW.act) return; if (SW.g) { scene.remove(SW.g); for (const m of MAPMESH.sw) scene.remove(m); MAPMESH.sw.length = 0; } VEH.list.length = 0; PHY.list.length = 0; PHY.deb.length = 0; Object.assign(SW, { g: new THREE.Group(), obst: [], trees: [], mgs: [], blds: [], lamps: [] }); scene.add(SW.g); SW.built = SW.act; buildSweep1(); }
+function swEnsure() { if (SW.built === SW.act) return; if (SW.g) { scene.remove(SW.g); for (const m of MAPMESH.sw) scene.remove(m); MAPMESH.sw.length = 0; } VEH.list.length = 0; PHY.list.length = 0; PHY.deb.length = 0; SW_CHIM.length = 0; Object.assign(SW, { g: new THREE.Group(), obst: [], trees: [], mgs: [], blds: [], lamps: [] }); scene.add(SW.g); SW.built = SW.act; (SW_DEF[SW.act].build || buildSweep1)(); }
 function swCtx(f) { const g0 = ARENA.g, o0 = ARENA.obst; ARENA.g = SW.g; ARENA.obst = SW.obst; try { f(); } finally { ARENA.g = g0; ARENA.obst = o0; } }
 function swPlane(w, d, m, x, z, y) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); p.rotation.x = -Math.PI / 2; p.position.set(x, y || 0.01, z); p.receiveShadow = true; SW.g.add(p); return p; }
 function swBox(w, h, d, m, x, y, z, block, ry) { const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); g.position.set(x, y, z); if (ry) g.rotation.y = ry; g.castShadow = g.receiveShadow = true; SW.g.add(g); if (block) { const c = Math.abs(Math.cos(ry || 0)), s = Math.abs(Math.sin(ry || 0)), ex = c * w / 2 + s * d / 2, ez = s * w / 2 + c * d / 2; SW.obst.push({ x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez, kind: block, low: h < 1.3 }); } return g; }
@@ -4094,19 +4111,23 @@ function swEnemy(e, dt) {
     return true;
   }
   if (e.hp < s.hp0 - 0.5 || e.stunT > 0) { swAlert(e, 'hurt'); return false; }
-  collide(e); e.yaw = angLerp(e.yaw, s.face, 1 - Math.exp(-4 * dt)); play(e.ch, s.pose || 'kneelAim');
+  let walking = false;
+  if (s.patrol) { const wp = s.patrol[s.pi || 0], wx = wp[0] - e.x, wz = wp[1] - e.z, wd = Math.hypot(wx, wz); if (s.waitT > 0) { s.waitT -= dt; s.face += Math.sin(G.t * 1.7) * dt * 0.9; } else if (wd < 0.35) { s.pi = ((s.pi || 0) + 1) % s.patrol.length; s.waitT = s.wait || 1.2; } else { steer(e, wx / wd, wz / wd, 1.3, dt); s.face = angTo(wx, wz); walking = true; } }
+  collide(e); e.yaw = angLerp(e.yaw, s.face, 1 - Math.exp(-4 * dt)); play(e.ch, walking ? 'walk' : s.pose || 'kneelAim', walking ? 1.3 / NAT.walk : undefined);
   if (s.surrT) return true;
   const p = P.a; if (!p || !p.alive) return true;
   const d = Math.hypot(p.x - e.x, p.z - e.z);
   if (d > 27) { s.sus = Math.max(0, s.sus - dt); return true; }
   let see = 0;
+  const los = d < 22 && !blocked(e.x, e.z, p.x, p.z), SD = SW_DEF[SW.act];
+  if (SD.see) see = SD.see(e, s, d, los); else {
   if (G.t - (P.noiseT == null ? -9 : P.noiseT) < 0.3 && d < (P.noiseR || 0)) see = 1.6;
-  const los = d < 22 && !blocked(e.x, e.z, p.x, p.z);
   if (los) {
     if (d < 5.5) see = Math.max(see, 1.7);
     else if (VEH.cur && d < 17) see = Math.max(see, 1.2);
     else if (FL.k > 0.5 && d < 19) { const c = ((e.x - p.x) * fwdX(FL.yaw) + (e.z - p.z) * fwdZ(FL.yaw)) / (d || 1); if (c > 0.72) see = Math.max(see, 1.15); }
     else if (d < 9) see = Math.max(see, 0.55);
+  }
   }
   if (see) s.sus += dt * see; else s.sus = Math.max(0, s.sus - dt * 0.35);
   if (s.sus > s.react) swAlert(e, 'see');
@@ -4148,6 +4169,7 @@ function swPersuade() {
 function swNearHouse() { const s = SW.surrE, p = P.a; if (!s || !p || !s.alive || s.sw.st !== 'hide') return false; return Math.hypot(p.x - s.sw.out[0], p.z - s.sw.out[1]) < 8; }
 function swUse() {
   if (VEH.cur) { vehExit(); return; }
+  if (SW_DEF[SW.act].use) { SW_DEF[SW.act].use(); return; }
   const v = vehNear(); if (v) { vehEnter(v); return; }
   if (swNearHouse()) swPersuade();
 }
@@ -4170,9 +4192,10 @@ function swStart(act) {
   for (const B of SW.blds) { B.searched = false; B.k = 0; }
   Object.assign(M, { step: -1, t: 0, sub: 0, sched: [], list: [], mortars: [], mortarsDown: 0, civQ: 0, civT: 0, civSaved: 0, civLost: 0, policeLost: 0, police: [], bossSpawned: false, gap: 0, next: 0, truck: null, truckDone: false, truckHit: false, xpGain: 0, loot: [], lv0: R.lv });
   Object.assign(SW, { on: true, ph: 'search', t: 0, enemies: [], civs: [], total: 0, resolved: 0, killed: 0, captured: 0, surr: 'wait', surrE: null, persT: 0, saved: 0, found: 0, civHit: 0, searched: 0, smk: 3, smkCd: 0, reinf: false, endT: 0, hintCache: '', sneak: 0 });
-  ST = calcStats(); spawnPlayerOnly(Dd.start[0], Dd.start[1]); P.a.yaw = Math.PI; FL.on = true;
-  P.noiseT = -9; P.noiseR = 0; WS.relT = 0; WS.mag = [0, wsMagMax(1), wsMagMax(2), wsMagMax(3)]; WS.cur = -1; dogSpawn(Dd.start[0] - 1.2, Dd.start[1] + 1.0);
-  camX = Dd.start[0]; camZ = Dd.start[1]; WX.tSnow = 0.35; WX.tWind = 0.15;
+  ST = calcStats(); spawnPlayerOnly(Dd.start[0], Dd.start[1]); P.a.yaw = Math.PI; FL.on = Dd.fl !== false;
+  P.noiseT = -9; P.noiseR = 0; WS.relT = 0; WS.mag = [0, wsMagMax(1), wsMagMax(2), wsMagMax(3)]; WS.cur = -1; if (Dd.dog === false) dogClear(); else dogSpawn(Dd.start[0] - 1.2, Dd.start[1] + 1.0);
+  camX = Dd.start[0]; camZ = Dd.start[1]; WX.tSnow = Dd.snow != null ? Dd.snow : 0.35; WX.tWind = 0.15;
+  if (Dd.setup) Dd.setup(); else {
   // 숨은 침투조 8 + 외딴집 1
   swHide('rifle', 8.5, 2.6, -Math.PI / 2, { bld: '세검정상회' });
   swHide('grunt', -15.2, 1.6, Math.PI * 0.75, { bld: '계곡 민가' });
@@ -4188,13 +4211,15 @@ function swStart(act) {
   swCiv('woman', '가게 주인', 8.0, 4.9, Math.PI, [[9.9, 4.9], [10, 9.2], [3, 9.6], [0.5, 20], Dd.extract]);
   swCiv('office', '집주인 할아버지', -16.0, 6.8, Math.PI / 2, [[-12, 6.9], [-12, 9.3], [-3, 9.6], [0.5, 20], Dd.extract]);
   swCiv('student', '골목 집 학생', -10.8, -14.6, -Math.PI / 2, [[-11.8, -10.3], [-11.8, -7.6], [-3, -4.4], [0.5, 20], Dd.extract]);
+  }
   // HUD
   document.body.classList.add('sw');
-  $('actTxt').textContent = Dd.kick; $('kiaTxt').innerHTML = '소탕 <b id="swK">0</b> / <b id="swT">9</b> · 민간인 <b id="swC">0</b> / 3<b id="kiaN" hidden></b><b id="killN" hidden></b>';
-  $('ctrlHint').textContent = 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·산탄총·주무기) · R 재장전 · T 손전등 · G 지프·투항 권고 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지';
+  $('actTxt').textContent = Dd.kick; $('kiaTxt').innerHTML = Dd.kia || '소탕 <b id="swK">0</b> / <b id="swT">9</b> · 민간인 <b id="swC">0</b> / 3<b id="kiaN" hidden></b><b id="killN" hidden></b>';
+  $('ctrlHint').textContent = Dd.ctrl || 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·산탄총·주무기) · R 재장전 · T 손전등 · G 지프·투항 권고 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지';
   buildHud(); swHudBuild(); wsEquip(1, true); hintFade();
   $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
   G.state = 'play'; clock.getDelta(); musicStart(); ambStart();
+  if (Dd.intro) { Dd.intro(); return; }
   banner(Dd.name, '1968.1.22 새벽 · 숨은 침투조를 찾아라'); SFX.horn();
   radio('통제실', '알파1, 세검정 계곡 민가에 잔당이 숨었다는 신고다. 손전등 켜고 집집이 확인해라. 주민도 숨어 있다. 확인하고 쏴라.');
   radio('분대장', '지프는 길가에 둔다. 가게부터 본다.');
@@ -4205,7 +4230,7 @@ function swHudBuild() {
   sk.insertAdjacentHTML('beforeend', '<div class="sk ready" id="sk-smk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15a4 4 0 0 1 1-7.9A5 5 0 0 1 16.6 8 3.5 3.5 0 0 1 17 15z" fill="currentColor"/><rect x="9.5" y="15" width="5" height="6" rx="1" fill="currentColor"/></svg><span class="k">F</span><span class="cd"></span><span class="nmk">연막탄</span><em id="smkN">3</em></div>' +
     '<div class="sk ready on" id="sk-fl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h7l5-4v14l-5-4H3z" fill="currentColor"/><path d="M18 8l3-2M18 12h3.5M18 16l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="k">T</span><span class="cd"></span><span class="nmk">손전등</span></div>');
   let b = $('swBar'); if (!b) { b = document.createElement('div'); b.id = 'swBar'; $('hud').appendChild(b); }
-  b.innerHTML = '<b id="swClk">01:48</b><span id="swPh">세검정 계곡 소탕</span>';
+  b.innerHTML = '<b id="swClk">01:48</b><span id="swPh">' + SW_DEF[SW.act].name + '</span>';
   let h = $('swHint'); if (!h) { h = document.createElement('div'); h.id = 'swHint'; $('hud').appendChild(h); }
   h.hidden = true; h.innerHTML = '';
   let wb = $('wsBox'); if (!wb) { wb = document.createElement('div'); wb.id = 'wsBox'; $('hud').appendChild(wb); } wb.innerHTML = wsBoxHTML(); wsCache = ''; for (const bt of wb.querySelectorAll('.wsl')) bt.onclick = (ev) => { ev.stopPropagation(); wsEquip(+bt.dataset.ws); };
@@ -4216,6 +4241,7 @@ function swHudRestore() {
   if (TC.on) for (const id of ['tReload', 'tArty', 'tMG', 'tFocus']) { const el = $(id); if (el && el.dataset.n0) { const s = el.querySelector('span') || el.querySelector('b'); if (s) s.textContent = el.dataset.n0; } if (el && el.dataset.ic0) el.querySelector('svg').innerHTML = el.dataset.ic0; }
 }
 function swObjs() {
+  if (SW_DEF[SW.act].objs) return SW_DEF[SW.act].objs();
   const r = [];
   if (SW.ph === 'extract') r.push(['집결지 복귀 (지프 G)', Math.round(Math.hypot(P.a.x - SW_DEF[SW.act].extract[0], P.a.z - SW_DEF[SW.act].extract[1])) + 'm', '']);
   r.push(['숨은 침투조 소탕', SW.resolved + ' / ' + SW.total, SW.resolved >= SW.total ? 'done' : '']);
@@ -4226,6 +4252,7 @@ function swObjs() {
 }
 function swHint() {
   const h = $('swHint'); if (!h) return;
+  if (SW_DEF[SW.act].hint) { const [tp, tt, lab] = SW_DEF[SW.act].hint(), t = TC.on ? tt : tp; if (TC.on) { const el = $('tMG'), sp = el && el.querySelector('span'); if (sp && sp.textContent !== lab) sp.textContent = lab; } if (t !== SW.hintCache) { SW.hintCache = t; h.innerHTML = t; h.hidden = !t; } return; }
   let t = '';
   if (VEH.cur) t = '<kbd>G</kbd> 내리기 · <kbd>WASD</kbd> 가고 싶은 쪽으로 · <kbd>SPC</kbd> 브레이크';
   else if (SW.persT > 0) t = '투항 권고 중… <i style="--p:' + Math.round((1 - SW.persT / 2.6) * 100) + '%"></i>';
@@ -4236,6 +4263,7 @@ function swHint() {
   if (t !== SW.hintCache) { SW.hintCache = t; h.innerHTML = t; h.hidden = !t; }
 }
 function swTick(dt) {
+  const Dd = SW_DEF[SW.act];
   SW.t += dt; SW.smkCd = Math.max(0, SW.smkCd - dt);
   swBldTick(dt); swLampTick(dt); dogTick(dt); wsFx(dt); phyTick(dt); swAtmoTick();
   const p = P.a;
@@ -4244,10 +4272,11 @@ function swTick(dt) {
     if (!e.ch || e.removed) continue;
     const s = e.sw;
     if (!e.alive) { if (!e.swDone) { e.swDone = true; if (s.st === 'hide' && G.t - (P.boomT == null ? -9 : P.boomT) > 0.4) swSneakKill(e); if (s.st !== 'pow') { SW.killed++; SW.resolved++; if (s.surrT) { SW.surr = 'dead'; feed('외딴집의 적 사살 · 생포 실패', 'bad'); } } } e.hid = false; e.ch.root.visible = true; continue; }
-    if (s.st === 'hide') { const lit = flLit(e); if (lit) { if (!s.spotted) { s.spotted = true; dnum(e.x, 2.5, e.z, s.surrT ? '?' : '!', 'tag gold'); if (!s.surrT) SFX.pin(); } s.seenT = 2.2; } else s.seenT -= dt; e.hid = s.seenT <= 0; }
+    if (s.st === 'hide') { const lit = Dd.vis ? Dd.vis(e) : flLit(e); if (lit) { if (!s.spotted && Dd.vis) s.spotted = true; if (!s.spotted) { s.spotted = true; dnum(e.x, 2.5, e.z, s.surrT ? '?' : '!', 'tag gold'); if (!s.surrT) SFX.pin(); } s.seenT = 2.2; } else s.seenT -= dt; e.hid = s.seenT <= 0; }
     e.ch.root.visible = !e.hid; if (e.ch.holder) e.ch.holder.visible = !e.hid && s.st !== 'pow';
   }
   for (const c of SW.civs) { if (c.removed) continue; swCivTick(c, dt); if (c.ch) c.ch.root.visible = !c.hid; }
+  if (Dd.tick) Dd.tick(dt); else {
   // 외딴집 투항 권고
   if (SW.persT > 0) {
     if (!swNearHouse()) { SW.persT = 0; feed('투항 권고가 끊겼습니다 · 다시 다가가세요', 'bad'); }
@@ -4266,11 +4295,12 @@ function swTick(dt) {
     radio('통제실', '세검정 일대 이상 무. 알파1, 지프 타고 집결지로 복귀하라.');
   }
   if (SW.ph === 'extract' && p) { const X = SW_DEF[SW.act].extract; if (Math.hypot(p.x - X[0], p.z - X[1]) < 3.2) { SW.ph = 'done'; setTimeout(() => endGame(true), 600); } }
+  }
   // HUD
   const mm = Math.floor(SW_DEF[SW.act].clock0 + SW.t * 4 / 60), clk = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0');
   if (rl('swHud', 120)) {
     const ck = $('swClk'); if (ck && ck.textContent !== clk) ck.textContent = clk;
-    const k = $('swK'); if (k) k.textContent = SW.resolved; const tt = $('swT'); if (tt) tt.textContent = SW.total; const cc = $('swC'); if (cc) cc.textContent = SW.saved;
+    const hv = Dd.hudVals ? Dd.hudVals() : [SW.resolved, SW.total, SW.saved]; const k = $('swK'); if (k) k.textContent = hv[0]; const tt = $('swT'); if (tt) tt.textContent = hv[1]; const cc = $('swC'); if (cc) cc.textContent = hv[2];
     const sm = $('sk-smk'); if (sm) { sm.classList.toggle('ready', SW.smk > 0 && SW.smkCd <= 0); const cd = sm.querySelector('.cd'); cd.style.setProperty('--p', SW.smkCd > 0 ? SW.smkCd / 6 * 100 + '%' : '0%'); cd.textContent = SW.smkCd > 0 ? Math.ceil(SW.smkCd) : ''; $('smkN').textContent = SW.smk; }
     const ot = SW_DEF[SW.act].name + ' · ' + clk; if ($('objTitle').textContent !== ot) $('objTitle').textContent = ot;
     swHint(); wsHud(); const ds = $('dgSt'); if (ds && DOG.d) { if (ds.textContent !== DOG.d.status) ds.textContent = DOG.d.status; if (ds.className !== DOG.d.stCls) ds.className = DOG.d.stCls; }
@@ -4279,25 +4309,33 @@ function swTick(dt) {
 function swEnd(win, why) {
   if (G.state !== 'play') return;
   collectAllLoot(); G.state = 'over'; mouse.down = false; if (VEH.cur) vehExit(); engine(false);
-  let pts = 0;
-  pts += SW.captured ? 1.5 : 0; pts += Math.min(1, (SW.sneak || 0) * 0.25); pts += SW.saved * 0.5; pts -= SW.civHit; pts += G.taken < 150 ? 1 : G.taken < 350 ? 0.5 : 0; pts += SW.t < 360 ? 1 : SW.t < 540 ? 0.5 : 0;
-  const rank = !win ? '-' : pts >= 4.5 ? 'S' : pts >= 3.5 ? 'A' : pts >= 2 ? 'B' : 'C';
+  const Dd = SW_DEF[SW.act];
+  let rank, rows, h1, histHead, hist, note;
+  if (Dd.result) { const r0 = Dd.result(win); rank = r0.rank; rows = r0.rows; h1 = r0.h1; histHead = r0.histHead; hist = r0.hist; note = r0.note; }
+  else {
+    let pts = 0;
+    pts += SW.captured ? 1.5 : 0; pts += Math.min(1, (SW.sneak || 0) * 0.25); pts += SW.saved * 0.5; pts -= SW.civHit; pts += G.taken < 150 ? 1 : G.taken < 350 ? 0.5 : 0; pts += SW.t < 360 ? 1 : SW.t < 540 ? 0.5 : 0;
+    rank = !win ? '-' : pts >= 4.5 ? 'S' : pts >= 3.5 ? 'A' : pts >= 2 ? 'B' : 'C';
+    const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60);
+    rows = [['소탕', SW.resolved + ' / ' + SW.total], ['생포', SW.captured ? '1명 (외딴집)' : SW.surr === 'dead' ? '실패 · 사살' : '없음'], ['구조한 주민', SW.saved + ' / 3'], ['기습 처치', (SW.sneak || 0) + '명'], ['민간인 오인 사격', SW.civHit ? SW.civHit + '회' : '없음'], ['받은 피해', Math.round(G.taken)], ['작전 시간', mm + '분 ' + ss + '초']];
+    h1 = win ? '세검정 계곡 <span>소탕 완료</span>' : '작전 <span>실패</span>'; histHead = '실제 1·21 사태의 소탕 작전'; hist = SW_HIST;
+    note = '소탕전 장면은 실제 사건을 바탕으로 다시 꾸민 가상의 전투입니다.</p><p class="note">군견 3D 모델: Low poly fox by PixelMannen (CC0) · 리깅·애니메이션 @tomkranis (CC BY 4.0) · 셰퍼드 색으로 바꿔 사용';
+  }
   if (win) { R.clears++; gainXp(150 + (rank === 'S' ? 120 : rank === 'A' ? 70 : 30)); saveGame(); }
   win ? SFX.clear() : SFX.fail();
-  const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60);
-  const rows = [['소탕', SW.resolved + ' / ' + SW.total], ['생포', SW.captured ? '1명 (외딴집)' : SW.surr === 'dead' ? '실패 · 사살' : '없음'], ['구조한 주민', SW.saved + ' / 3'], ['기습 처치', (SW.sneak || 0) + '명'], ['민간인 오인 사격', SW.civHit ? SW.civHit + '회' : '없음'], ['받은 피해', Math.round(G.taken)], ['작전 시간', mm + '분 ' + ss + '초']];
-  const hist = SW_HIST.map((t) => '<li>' + t + '</li>').join('');
+  const other = Dd.other || ['1막 방어전', () => { swExit(); startDefense(); }];
   setTimeout(() => {
     $('ov').hidden = false; $('ov').classList.remove('art');
-    $('ov').innerHTML = '<div class="panel swres"><div class="kick">' + SW_DEF[SW.act].kick + '</div><h1>' + (win ? '세검정 계곡 <span>소탕 완료</span>' : '작전 <span>실패</span>') + '</h1><h2>' + (win ? '평가 <b class="rk rk' + rank + '">' + rank + '</b>' : (why || '')) + '</h2>' +
+    $('ov').innerHTML = '<div class="panel swres"><div class="kick">' + Dd.kick + '</div><h1>' + h1 + '</h1><h2>' + (win ? '평가 <b class="rk rk' + rank + '">' + rank + '</b>' : (why || '')) + '</h2>' +
       '<div class="box"><ul class="swrows">' + rows.map(([a, b]) => '<li><span>' + a + '</span><b>' + b + '</b></li>').join('') + '</ul></div>' +
-      '<div class="box hist"><h3>실제 1·21 사태의 소탕 작전</h3><ul>' + hist + '</ul><p class="note">소탕전 장면은 실제 사건을 바탕으로 다시 꾸민 가상의 전투입니다.</p><p class="note">군견 3D 모델: Low poly fox by PixelMannen (CC0) · 리깅·애니메이션 @tomkranis (CC BY 4.0) · 셰퍼드 색으로 바꿔 사용</p></div>' +
-      '<div class="btns"><button class="btn pri" id="swAgain">다시 하기</button><button class="btn" id="swDef">1막 방어전</button><button class="btn" id="toTitle">타이틀로</button></div></div>';
-    $('swAgain').onclick = () => swStart(SW.act); $('swDef').onclick = () => { swExit(); startDefense(); }; $('toTitle').onclick = () => { swExit(); showTitle(); };
+      '<div class="box hist"><h3>' + histHead + '</h3><ul>' + hist.map((t) => '<li>' + t + '</li>').join('') + '</ul><p class="note">' + note + '</p></div>' +
+      '<div class="btns"><button class="btn pri" id="swAgain">다시 하기</button><button class="btn" id="swDef">' + other[0] + '</button><button class="btn" id="toTitle">타이틀로</button></div></div>';
+    $('swAgain').onclick = () => swStart(SW.act); $('swDef').onclick = other[1]; $('toTitle').onclick = () => { swExit(); showTitle(); };
   }, win ? 900 : 1600);
 }
 function swExit() { if (VEH.cur) vehExit(); engine(false); SW.on = false; clearWorld(); smokeClear(); swHudRestore(); }
 function swRadar(X, Y, k) {
+  if (SW_DEF[SW.act].radar) { SW_DEF[SW.act].radar(X, Y, k); const X0 = SW_DEF[SW.act].extract; rx.strokeStyle = '#4fb6ff'; rx.lineWidth = 2; rx.beginPath(); rx.arc(X(X0[0]), Y(X0[1]), 3.2 * k, 0, TAU); rx.stroke(); return; }
   rx.fillStyle = 'rgba(30,70,110,.5)'; rx.fillRect(X(-36), Y(-40), 9.6 * k, 80 * k);
   rx.fillStyle = 'rgba(46,84,60,.35)'; rx.fillRect(X(-40), Y(-45), 80 * k, 16 * k);
   rx.fillStyle = 'rgba(130,140,160,.32)'; rx.fillRect(X(-3.1), Y(-32), 6.2 * k, 60 * k); rx.fillRect(X(-26), Y(-6.4), 52 * k, 4 * k);
@@ -4388,7 +4426,7 @@ function wsStab(a, yaw) {
 function wsFx(dt) { for (const f of WS.fx) { f.t += dt; f.m.material.opacity = 0.55 * (1 - f.t / 0.16); if (f.t > 0.16) { scene.remove(f.m); f.m.material.dispose(); f.dead = true; } } if (WS.fx.length) WS.fx = WS.fx.filter((f) => !f.dead); }
 function wsBoxHTML() {
   const slots = [0, 1, 2, 3].map((i) => '<button class="wsl" data-ws="' + i + '"><u>' + (i + 1) + '</u><svg viewBox="0 0 24 24" aria-hidden="true">' + WS_IC[i] + '</svg></button>').join('');
-  return '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8" fill="currentColor"/><circle cx="6.2" cy="10" r="2" fill="currentColor"/><circle cx="9.6" cy="6.6" r="2" fill="currentColor"/><circle cx="14.4" cy="6.6" r="2" fill="currentColor"/><circle cx="17.8" cy="10" r="2" fill="currentColor"/></svg></i><b>군견 번개</b><span id="dgSt">따라오는 중</span></div>' +
+  return (SW_DEF[SW.act].dogBox || '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8" fill="currentColor"/><circle cx="6.2" cy="10" r="2" fill="currentColor"/><circle cx="9.6" cy="6.6" r="2" fill="currentColor"/><circle cx="14.4" cy="6.6" r="2" fill="currentColor"/><circle cx="17.8" cy="10" r="2" fill="currentColor"/></svg></i><b>군견 번개</b><span id="dgSt">따라오는 중</span></div>') +
     '<div class="wcur"><svg id="wsIc" viewBox="0 0 24 24" aria-hidden="true"></svg><div><small id="wsName"></small><b id="wsAmmo"></b><em id="wsSub"></em><s id="wsRel"><i></i></s></div></div><div class="wslots">' + slots + '</div>';
 }
 let wsCache = '';
@@ -4685,9 +4723,498 @@ function swAtmo1() {
 }
 function swAtmoTick() { if (!rl('chim', 420)) return; for (const c of SW_CHIM) if (c.B.k < 0.5) puff(c.x + rand(-0.05, 0.05), c.y, c.z, 0.32, 3.4, WX.wind * 0.6 + 0.18, 0.6, rand(-0.05, 0.05), 0.24); }
 
+// ================= 특수작전 '응징 1967': DMZ 너머 북측 경계초소 폭파
+// 1967년 국군이 북한의 잦은 DMZ 습격에 맞서 실제로 벌인 보복 침투를 바탕으로 다시 꾸민 가상의 전투. 인물·부대·지형은 가상
+const SKY_RAID = { bg: '#060a12', fn: 27, hs: '#5a6a94', hg: '#1a1d16', hi: 1.0, sc: '#b4c3ea', si: 1.15, ex: 1.18, day: false };
+const RD = { fN: -7, fS: 16, cutX: 7, gateX: 0, mines: [], mz: [], grass: [], tgts: [], lite: null, rx: [], crumbs: [], fires: [], cutOb: null, cutMesh: null, cutDrop: null };
+const RD_LANE = [[0, 15.6], [0, 11.5], [-3, 8.6], [-3, 3.6], [-0.6, 0.6], [4.6, -2.2], [7, -5.6]];
+const RD_MZ = [[-15, -2.2, 9, 14.6], [2.6, 15, 7.2, 14.6], [-13, -5.2, -6.2, 2.6], [-26, -15.5, -6.2, 14.6], [9.2, 21, -6.2, 3.2], [-1.6, 3.4, -6.2, -3.6], [16.5, 27, 3.2, 14.6]];
+const RD_GRASS = [[-6.2, 1.6, -6.4, 1.2], [-6.5, 1.2, 9.5, 14.2], [6.5, 12, -12, -9.9], [-24, -13, -12.5, -10.2]];
+const RD_HIST = [
+  '1966년 42건이던 휴전선 일대 무력 충돌은 1967년 360건으로 늘었고, 교전에서 국군과 미군 63명이 숨졌습니다. 북한 무장 요원의 침투와 매복이 대부분이었습니다.',
+  '국군은 여기에 맞서 휴전선 너머로 보복 침투를 했습니다. 당시 대위로 작전에 자원한 이진삼 전 육군참모총장은 2011년 인터뷰에서, 1967년 말 세 차례 귀순한 북한군과 함께 북측 초소에 들어갔고 북한군 33명을 사살하고 시설 약 50곳을 파괴했다고 밝혔습니다.',
+  '미국 정부 문서에도 국군의 휴전선 너머 침투를 걱정하는 기록이 남아 있습니다. 미국은 전쟁이 커질 것을 우려해 국군을 말렸고, 이 작전들은 40년 넘게 공개되지 않았습니다.',
+  '석 달 뒤인 1968년 1월 21일, 북한 124부대 31명이 청와대를 노리고 휴전선을 넘어 내려옵니다. (1막)'
+];
+function angDiff(a, b) { return ((a - b + Math.PI) % TAU + TAU) % TAU - Math.PI; }
+function rdInRect(x, z, r) { return x > r[0] && x < r[1] && z > r[2] && z < r[3]; }
+function rdInGrass(x, z) { for (const r of RD.grass) if (rdInRect(x, z, r)) return true; return false; }
+function rdInMine(x, z) { for (const r of RD.mz) if (rdInRect(x, z, r)) return true; return false; }
+function rdLitPt(x, z) { for (const l of SW.lamps) if (l.on && (l.cur == null || l.cur > 0.5) && (x - l.x) ** 2 + (z - l.z) ** 2 < l.r * l.r && !blocked(l.x, l.z, x, z)) return true; return false; }
+function rdBillboards(file, spots, tint, alpha) {
+  const G0 = SW.g;
+  loadTex(file).then((base) => {
+    const groups = [[], [], [], []]; for (const s of spots) groups[s.v].push(s);
+    const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0);
+    groups.forEach((list, v) => {
+      if (!list.length) return;
+      const t = base.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(0.25, 1); t.offset.set(v * 0.25, 0);
+      const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: alpha || 0.42, side: THREE.DoubleSide, color: tint });
+      const im = new THREE.InstancedMesh(geo, m, list.length);
+      im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: alpha || 0.42 });
+      const m4 = new THREE.Matrix4(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
+      list.forEach((s, i) => { sv.set(s.h * (s.fx || 1), s.h, s.h); pv.set(s.x, 0, s.z); m4.compose(pv, BBQ, sv); im.setMatrixAt(i, m4); });
+      im.castShadow = true; im.frustumCulled = false; G0.add(im);
+    });
+  }).catch((e) => console.warn('rd billboards', e));
+}
+// 철책: 기둥 + 철조망(투명 텍스처) + 윤형 철조망. gaps: [[x0,x1]] 비워 둘 곳
+let _rdWireT = null;
+function rdWireTex() {
+  if (_rdWireT) return _rdWireT;
+  _rdWireT = canvasTex(256, 256, (c, W, H) => {
+    c.clearRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(150,156,162,.75)'; c.lineWidth = 1.4;
+    for (let i = -8; i < 16; i++) { c.beginPath(); c.moveTo(i * 28, 0); c.lineTo(i * 28 + 256, 256); c.stroke(); c.beginPath(); c.moveTo(i * 28 + 256, 0); c.lineTo(i * 28, 256); c.stroke(); }
+    c.strokeStyle = 'rgba(196,200,206,.95)'; c.lineWidth = 2.6;
+    for (let i = 0; i < 6; i++) { const y = 16 + i * 44; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let k = 0; k < 8; k++) { const bx = k * 32 + 12; c.beginPath(); c.moveTo(bx - 5, y - 5); c.lineTo(bx + 5, y + 5); c.moveTo(bx + 5, y - 5); c.lineTo(bx - 5, y + 5); c.stroke(); } }
+  });
+  return _rdWireT;
+}
+function rdFence(z, x0, x1, gaps, nk, cutGap) {
+  const H = 2.7, postM = mat(nk ? '#6d6c66' : '#5d6152', { roughness: 0.9 }), coilM = mat('#9aa0a6', { roughness: 0.5, metalness: 0.6 });
+  const segs = []; let u = x0;
+  for (const [a, b] of gaps.concat(cutGap ? [cutGap] : []).sort((p, q) => p[0] - q[0])) { segs.push([u, a, false]); if (cutGap && a === cutGap[0]) segs.push([a, b, true]); u = b; }
+  segs.push([u, x1, false]);
+  const allG = gaps.concat(cutGap ? [cutGap] : []), posts = []; for (let x = x0; x <= x1 + 0.01; x += 2.6) if (!allG.some(([a, b]) => x > a - 0.6 && x < b + 0.6)) posts.push(x);
+  for (const [a, b] of allG) posts.push(a, b);
+  const pg = new THREE.BoxGeometry(0.16, H, 0.16), pim = new THREE.InstancedMesh(pg, postM, posts.length), m4 = new THREE.Matrix4();
+  posts.forEach((x, i) => { m4.makeTranslation(x, H / 2, z); pim.setMatrixAt(i, m4); }); pim.castShadow = true; SW.g.add(pim);
+  // Y자 받침(위쪽 꺾인 팔)
+  const ag = new THREE.BoxGeometry(0.06, 0.7, 0.06), aim = new THREE.InstancedMesh(ag, postM, posts.length * 2), q = new THREE.Quaternion(), e3 = new THREE.Euler(), sc = new THREE.Vector3(1, 1, 1), pv = new THREE.Vector3();
+  posts.forEach((x, i) => { for (const s of [-1, 1]) { e3.set(s * 0.6, 0, 0); q.setFromEuler(e3); pv.set(x, H + 0.28, z + s * 0.2); m4.compose(pv, q, sc); aim.setMatrixAt(i * 2 + (s > 0 ? 1 : 0), m4); } }); SW.g.add(aim);
+  const wm = new THREE.MeshBasicMaterial({ map: rdWireTex().clone(), transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, color: '#c9ced6', depthWrite: false });
+  wm.map.needsUpdate = true;
+  let cutMesh = null, cutOb = null;
+  for (const [a, b, isCut] of segs) {
+    if (b - a < 0.1) continue;
+    const mtl = wm.clone(); mtl.map = wm.map.clone(); mtl.map.needsUpdate = true; mtl.map.repeat.set((b - a) / 2.4, 1);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(b - a, H), mtl); pl.position.set((a + b) / 2, H / 2, z); SW.g.add(pl);
+    // 윤형 철조망
+    const n = Math.max(1, Math.round((b - a) / 0.55)), tg = new THREE.TorusGeometry(0.34, 0.018, 4, 14), tim = new THREE.InstancedMesh(tg, coilM, n);
+    for (let i = 0; i < n; i++) { e3.set(0, Math.PI / 2 + 0.25, 0); q.setFromEuler(e3); pv.set(a + (i + 0.5) * (b - a) / n, H + 0.36, z); m4.compose(pv, q, sc); tim.setMatrixAt(i, m4); }
+    SW.g.add(tim);
+    const ob = { x0: a, x1: b, z0: z - 0.14, z1: z + 0.14, kind: 'wall', wire: true }; SW.obst.push(ob);
+    if (isCut) { cutMesh = new THREE.Group(); cutMesh.add(pl, tim); SW.g.add(cutMesh); cutOb = ob; }
+  }
+  return { cutMesh, cutOb };
+}
+function rdSign(x, z, lines, bg, fg, w, h, y, ry) {
+  const pm = mat('#4b4232', { roughness: 0.9 });
+  swBox(0.09, y + h / 2, 0.09, pm, x, (y + h / 2) / 2, z, false);
+  const t = canvasTex(256, Math.round(256 * h / w), (c, W, H) => {
+    c.fillStyle = bg; c.fillRect(0, 0, W, H); c.strokeStyle = fg; c.lineWidth = 6; c.strokeRect(5, 5, W - 10, H - 10);
+    c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
+    lines.forEach((L, i) => { const big = i === 0, fs = big ? H * (lines.length > 1 ? 0.36 : 0.5) : H * 0.16; c.font = `900 ${fs}px 'Black Han Sans','Noto Sans KR',sans-serif`; c.fillText(L, W / 2, lines.length > 1 ? (big ? H * 0.36 : H * (0.36 + 0.3 * i)) : H / 2, W * 0.92); });
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, side: THREE.DoubleSide, emissive: '#262016', emissiveIntensity: 0.5 }));
+  p.position.set(x, y, z + 0.05); if (ry) p.rotation.y = ry; SW.g.add(p); return p;
+}
+function rdMineSign(x, z, ry) {
+  const pm = mat('#4b4232', { roughness: 0.9 });
+  swBox(0.06, 0.95, 0.06, pm, x, 0.47, z, false);
+  const t = canvasTex(128, 128, (c, W, H) => {
+    c.clearRect(0, 0, W, H); c.fillStyle = '#b3241c'; c.beginPath(); c.moveTo(W / 2, 6); c.lineTo(W - 6, H - 10); c.lineTo(6, H - 10); c.closePath(); c.fill();
+    c.fillStyle = '#f3e7c9'; c.font = "900 30px 'Black Han Sans','Noto Sans KR',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('지뢰', W / 2, H * 0.62);
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.8, emissive: '#3a0e0a', emissiveIntensity: 0.6 }));
+  p.position.set(x, 1.12, z + 0.04); p.rotation.y = ry || 0; SW.g.add(p);
+}
+// 흰 띠: 지뢰 없는 길
+function rdLane() {
+  const pm = mat('#d9d6cc', { roughness: 0.8, emissive: '#3a3830', emissiveIntensity: 0.5 }), tm = mat('#f0ede4', { roughness: 0.7, emissive: '#5a574c', emissiveIntensity: 0.8 });
+  const pts = [];
+  for (let i = 0; i < RD_LANE.length - 1; i++) {
+    const [ax, az] = RD_LANE[i], [bx, bz] = RD_LANE[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 2.4));
+    for (let k = 0; k < n; k++) pts.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n, Math.atan2(bx - ax, bz - az)]);
+  }
+  pts.push([...RD_LANE[RD_LANE.length - 1], 0]);
+  for (const s of [-1, 1]) {
+    let prev = null;
+    for (const [x, z, yaw] of pts) {
+      const px = x + Math.cos(yaw) * 1.05 * s, pz = z - Math.sin(yaw) * 1.05 * s;
+      swBox(0.06, 0.62, 0.06, pm, px, 0.31, pz, false);
+      if (prev) { const dx = px - prev[0], dz = pz - prev[1], L = Math.hypot(dx, dz); const tp = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.05, L), tm); tp.position.set((px + prev[0]) / 2, 0.55, (pz + prev[1]) / 2); tp.rotation.y = Math.atan2(dx, dz); SW.g.add(tp); }
+      prev = [px, pz];
+    }
+  }
+}
+// 탐조등 감시탑
+function rdTower(x, z) {
+  const lm = mat('#4a4438', { roughness: 0.9 }), dm = mat('#5d564a', { roughness: 0.95 });
+  for (const [dx, dz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.6, 0.16), lm); l.position.set(x + dx * 0.9, 2.3, z + dz * 0.9); l.rotation.set(dz * 0.06, 0, -dx * 0.06); l.castShadow = true; SW.g.add(l); }
+  const fadeMs = [dm, lm]; dm.transparent = lm.transparent = true;
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 2.4), dm); deck.position.set(x, 4.6, z); deck.castShadow = true; SW.g.add(deck);
+  for (const [w, d, ox, oz] of [[2.4, 0.08, 0, 1.16], [2.4, 0.08, 0, -1.16], [0.08, 2.4, 1.16, 0], [0.08, 2.4, -1.16, 0]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.9, d), dm); r.position.set(x + ox, 5.1, z + oz); SW.g.add(r); }
+  const rfm = mat('#3c382f', { roughness: 0.9 }); rfm.transparent = true; fadeMs.push(rfm);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.9, 0.9, 4), rfm); roof.rotation.y = Math.PI / 4; roof.position.set(x, 6.6, z); SW.g.add(roof);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.5, 14), mat('#2f3134', { metalness: 0.5, roughness: 0.5 })); head.rotation.x = Math.PI / 2; head.position.set(x, 5.75, z + 0.6); SW.g.add(head);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.26, 16), new THREE.MeshBasicMaterial({ color: '#fff4d6' })); lens.position.set(x, 5.75, z + 0.86); SW.g.add(lens);
+  const L = new THREE.SpotLight('#fff1cf', 0, 40, 0.2, 0.45, 1.1); L.position.set(x, 5.7, z + 0.7); L.castShadow = false; SW.g.add(L); SW.g.add(L.target);
+  const cg = new THREE.CylinderGeometry(0.22, 3.2, 1, 20, 1, true); cg.translate(0, -0.5, 0); cg.rotateX(-Math.PI / 2);
+  const cone = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); cone.position.copy(L.position); SW.g.add(cone);
+  const gt = canvasTex(128, 128, (c, W, H) => { const g = c.createRadialGradient(W / 2, H / 2, 2, W / 2, H / 2, W / 2); g.addColorStop(0, 'rgba(255,244,214,.9)'); g.addColorStop(0.55, 'rgba(255,236,190,.35)'); g.addColorStop(1, 'rgba(255,236,190,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); });
+  const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: gt, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); spot.rotation.x = -Math.PI / 2; spot.position.y = 0.05; SW.g.add(spot);
+  const ob = { x0: x - 1.0, x1: x + 1.0, z0: z - 1.0, z1: z + 1.0, kind: 'wall' };
+  const o = { x, z, L, cone, spot, lens, ob, yaw: 0, on: true, gone: false, fadeMs, k: 0 };
+  ob.phy = o;
+  o.hit = (dmg, dx, dz, px, pz, src) => { if (!o.on || src !== 'player') return; o.on = false; spark(x, 5.7, z + 0.9, '#fff6d8', 10); noise(0.2, 0.08, 3200, 'highpass'); tone(2600, 0.07, 'square', 0.03, 900); wsNoise(7); feed('탐조등 파괴', 'good'); radio('안내조 1', '좋소. 이제 앞이 어둡소.', true); gainXp(20); };
+  SW.obst.push(ob); RD.lite = o; return o;
+}
+function rdTarget(name, x, z, kind) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); SW.g.add(g);
+  const crateM = skin(mat('#5a4a32', { roughness: 0.9 }), 'tex_sw_mats.jpg', { wrap: 'clamp', sub: [0.5, 0.75, 0.0, 0.5] }), dk = mat('#2a2d27', { roughness: 0.7, metalness: 0.4 });
+  if (kind === 'ammo') { for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 0.5), mat(i % 2 ? '#4d5338' : '#56603d', { roughness: 0.85 })); b.position.set((i % 3 - 1) * 0.95, 0.21 + Math.floor(i / 3) * 0.43, 0); b.castShadow = true; g.add(b); } }
+  else if (kind === 'map') { const t = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 1.0), mat('#5c4330', { roughness: 0.8 })); t.position.y = 0.78; g.add(t); for (const [lx, lz] of [[-0.7, -0.4], [0.7, -0.4], [-0.7, 0.4], [0.7, 0.4]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.76, 0.07), dk); l.position.set(lx, 0.38, lz); g.add(l); } const mp = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.8), mat('#c9c09a', { roughness: 0.9 })); mp.rotation.x = -Math.PI / 2; mp.position.y = 0.83; g.add(mp); }
+  else { const r = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.45), mat('#3d4636', { roughness: 0.6, metalness: 0.3 })); r.position.y = 0.95; g.add(r); const tb = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.7), mat('#5c4330')); tb.position.y = 0.66; g.add(tb); const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9), dk); ant.position.set(0.4, 1.6, 0); g.add(ant); }
+  const ch = new THREE.Group(); const bx = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.24), mat('#5b4b2c', { roughness: 0.8 })); bx.position.y = kind === 'map' ? 0.93 : kind === 'ammo' ? 1.0 : 1.34; ch.add(bx);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff3b2a' })); led.position.set(0.1, bx.position.y + 0.13, 0.08); ch.add(led);
+  ch.visible = false; g.add(ch);
+  const t = { name, x, z, g, ch, led, done: false };
+  RD.tgts.push(t); return t;
+}
+function buildRaid() {
+  const g = SW.g;
+  RD.tgts.length = 0; RD.mines.length = 0; RD.mz = RD_MZ; RD.grass = RD_GRASS; RD.lite = null;
+  SW.bounds = { x0: -26, x1: 27, z0: -31, z1: 26 };
+  const ground = skin(mat('#7a7656', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#8d8964' });
+  swPlane(130, 130, ground, 0, -3, -0.004);
+  const dirt = skin(mat('#5d5444', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [12, 1], tint: '#7a6f5e' });
+  swPlane(50, 2.2, dirt, 0, -9.6, 0.01); swPlane(50, 2.0, dirt, 0, 18.2, 0.01); swPlane(2.4, 6, dirt, 0, 21.5, 0.011);
+  swPlane(2.6, 18, dirt, 11, -18.5, 0.011); swPlane(17, 2.4, dirt, 2.5, -23.4, 0.011); swPlane(2.4, 14, dirt, -6.2, -18, 0.011); swPlane(17, 2.2, dirt, 2.5, -13, 0.011);
+  for (let i = 0; i < RD_LANE.length - 1; i++) { const [ax, az] = RD_LANE[i], [bx, bz] = RD_LANE[i + 1], L = Math.hypot(bx - ax, bz - az); const p = swPlane(1.5, L + 0.8, skin(mat('#544c3c', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [1, L / 3], tint: '#6a604f' }), (ax + bx) / 2, (az + bz) / 2, 0.012); p.rotation.z = Math.atan2(bx - ax, bz - az); }
+  // 개울: 군사분계선 남쪽을 가로지른다. 디딤돌은 흰 띠 길
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 2.2), new THREE.MeshStandardMaterial({ color: '#0a1118', roughness: 0.1, metalness: 0.65 })); water.rotation.x = -Math.PI / 2; water.position.set(0, 0.006, 6.1); g.add(water);
+  const rk = skin(mat('#6f6c66', { roughness: 1 }), 'tex_stonewall.jpg', { wrap: 'mirror', rep: [1, 1], tint: '#7b7870' });
+  for (let x = -28; x < 29; x += rand(1.2, 2.6)) for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.18, 0.36), 0), rk); r.position.set(x, 0.08, 6.1 + s * rand(1.05, 1.35)); r.scale.y = 0.55; r.rotation.set(rand(0, 3), rand(0, 3), 0); g.add(r); }
+  for (const [x, z] of [[-3.3, 5.4], [-2.7, 6.2], [-3.2, 7.0]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.14, 9), rk); r.position.set(x, 0.07, z); r.receiveShadow = true; g.add(r); }
+  // 큰 바위·고목
+  for (const [x, z, s] of [[8.6, -5.0, 1.0], [-9, 4.2, 1.2], [14, 9.5, 1.3], [-18, -3, 1.4], [20, -2, 1.1], [-21, 10.5, 1.2]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rk); r.position.set(x, s * 0.5, z); r.rotation.set(rand(0, 3), rand(0, 3), 0); r.scale.y = 0.65; r.castShadow = r.receiveShadow = true; g.add(r); SW.obst.push({ x0: x - s * 0.75, x1: x + s * 0.75, z0: z - s * 0.75, z1: z + s * 0.75, kind: 'rock' }); }
+  // 숲: 북쪽 능선, 양옆
+  const T = [];
+  for (let i = 0; i < 54; i++) { const x = rand(-34, 34), z = rand(-44, -31.5); T.push({ x, z, h: rand(5.5, 9), v: Math.floor(rand(0, 4)) }); }
+  for (let i = 0; i < 20; i++) T.push({ x: rand(-40, -27.5), z: rand(-31, 26), h: rand(5, 8), v: Math.floor(rand(0, 4)) });
+  for (let i = 0; i < 20; i++) T.push({ x: rand(28, 40), z: rand(-31, 26), h: rand(5, 8), v: Math.floor(rand(0, 4)) });
+  for (let i = 0; i < 10; i++) T.push({ x: rand(-24, 24), z: rand(28, 36), h: rand(5, 7), v: Math.floor(rand(0, 4)) });
+  buildTrees(T, 'sw', 'tex_trees.webp', '#3f4a55');
+  // 억새: 숨을 곳은 빽빽하게, 나머지는 드문드문
+  const fl = [], fx = () => (Math.random() < 0.5 ? -1 : 1);
+  for (const r of RD_GRASS) { const A = (r[1] - r[0]) * (r[3] - r[2]); for (let i = 0; i < A * 0.62; i++) { const x = rand(r[0] + 0.2, r[1] - 0.2), z = rand(r[2] + 0.2, r[3] - 0.2); fl.push({ x, z, v: 3, h: rand(1.45, 2.15), fx: fx() }); } }
+  for (let i = 0; i < 70; i++) { const x = rand(-25, 26), z = rand(-5.8, 15); if (Math.abs(z - 6.1) < 1.4 || Math.abs(x) < 2.2 && z > 10) continue; fl.push({ x, z, v: 3, h: rand(1.0, 1.7), fx: fx() }); }
+  for (let i = 0; i < 26; i++) { const x = rand(-25, 26), z = rand(-30, -11); if (Math.abs(x - 2) < 13 && z > -30 && z < -11) continue; fl.push({ x, z, v: 3, h: rand(1.0, 1.6), fx: fx() }); }
+  rdBillboards('tex2_flora.webp', fl, '#a59f86');
+  // 철책 두 줄: 남측 GOP(통문 열림), 북측(동쪽 바위 옆이 약한 곳)
+  rdFence(RD.fS, -26, 27, [[-1.3, 1.3]], false, null);
+  const nf = rdFence(RD.fN, -26, 27, [], true, [RD.cutX - 1.1, RD.cutX + 1.1]); RD.cutMesh = nf.cutMesh; RD.cutOb = nf.cutOb;
+  const drop = new THREE.Group(); const cm = mat('#9aa0a6', { roughness: 0.5, metalness: 0.6 });
+  for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.018, 4, 14), cm); t.rotation.set(Math.PI / 2 + rand(-0.3, 0.3), 0, rand(0, 3)); t.position.set(RD.cutX - 0.9 + (i % 2) * 1.8, 0.08, RD.fN + (i < 2 ? -0.5 : 0.5)); drop.add(t); }
+  drop.visible = false; SW.g.add(drop); RD.cutDrop = drop;
+  // 통문 문짝(열려 있음)
+  const gm = mat('#56594c', { roughness: 0.8, metalness: 0.3 });
+  for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.2, 0.05), gm); d.position.set(s * 1.3 + s * 0.05, 1.1, RD.fS + 0.62 * 1); d.rotation.y = s * 1.2; d.position.x = s * (1.3 + Math.cos(1.2) * 0.62); d.position.z = RD.fS + Math.sin(1.2) * 0.62; g.add(d); }
+  // 군사분계선 표지판 (노란 판)
+  for (const x of [-21, -11, 1.8, 12, 22]) rdSign(x, 3.2, ['군사분계선', 'MILITARY DEMARCATION LINE', '0' + (618 + Math.round(x / 10 + 3))], '#e3b62a', '#1a1a16', 1.05, 0.62, 1.15);
+  // 지뢰 지대: 경고판 + 숨은 지뢰
+  for (const r of RD_MZ) {
+    for (let x = r[0] + 1; x < r[1] - 0.5; x += 4.5) for (const z of [r[2] + 0.3, r[3] - 0.3]) if (z < RD.fS - 0.6 && z > RD.fN + 0.6) rdMineSign(x + rand(-0.4, 0.4), z, rand(-0.25, 0.25));
+    for (let x = r[0] + 0.7; x < r[1] - 0.3; x += 1.75) for (let z = r[2] + 0.7; z < r[3] - 0.3; z += 1.75) RD.mines.push({ x: x + rand(-0.5, 0.5), z: z + rand(-0.5, 0.5), gone: false, armT: 0 });
+  }
+  rdLane();
+  // 남측: 아군 GP 참호·모래주머니
+  const sw = skin(mat('#8b8a86', { roughness: 0.95 }), 'tex_stonewall.jpg', { wrap: 'repeat', rep: [6, 0.5] });
+  swBuilding({ x0: -9.5, z0: 19.5, x1: -3.5, z1: 24, ext: 'tex_sw_plaster.jpg', inside: 'tex_sw_plaster.jpg', outTint: '#7c8070', inTint: '#8a8c80', floor: 'tex_sw_floor_b.jpg', floorTint: '#7d786c', roof: 'flat', roofTint: '#6f7468', doors: [['e', 0.5, 1.3]], parts: [], bulb: [[-6.5, 21.8, 0.4]] });
+  swCtx(() => { sandbagWall(-1.8, 17.4, 2.6, 0, true); sandbagWall(4.5, 17.6, 3.2, 0, true); sandbagWall(9.5, 18.6, 2.6, 0.3, true); sandbagWall(-12.5, 18.4, 3, -0.2, true); });
+  swLamp(2.6, 18.6, true);
+  // 북측 경계초소 (GP)
+  const conc = 'tex_sw_plaster.jpg';
+  const AM = swBuilding({ name: '탄약고', x0: -17, z0: -20, x1: -10, z1: -14, ext: conc, inside: conc, outTint: '#7f8476', inTint: '#878a7e', floor: 'tex_sw_floor_b.jpg', floorTint: '#6d6a62', roof: 'flat', roofTint: '#6a7064', doors: [['e', 0.5, 1.3]], parts: [], bulb: [[-13.5, -17, 0.6]] });
+  const BK = swBuilding({ name: '병사 막사', x0: -2, z0: -22, x1: 9, z1: -15, ext: conc, inside: 'tex_sw_paper.jpg', outTint: '#8a8a78', inTint: '#b9ae90', floor: 'tex_sw_floor_a.jpg', floorTint: '#8f7b56', roof: 'gable', roofTex: 'tex_sw_slate.jpg', roofTint: '#727a72', doors: [['s', 0.25, 1.3], ['e', 0.5, 1.2]], parts: [[3.5, -22, 3.5, -15, [[0.5, 1.2]]]], bulb: [[0.8, -18.5, 0.55], [6.2, -18.5, 0.45]] });
+  const CB = swBuilding({ name: '지휘 벙커', x0: 13, z0: -17, x1: 21, z1: -11, ext: 'tex_sandbag2.jpg', front: 'tex_sandbag2.jpg', inside: conc, outTint: '#9c8d6c', inTint: '#7d7f74', floor: 'tex_sw_floor_b.jpg', floorTint: '#66635b', roof: 'flat', roofTex: 'tex_sandbag2.jpg', roofTint: '#8f8264', doors: [['w', 0.5, 1.3]], parts: [], bulb: [[17.5, -14, 0.6]] });
+  const RS = swBuilding({ name: '통신소', x0: -5, z0: -29, x1: 3, z1: -24, ext: conc, inside: conc, outTint: '#7d8276', inTint: '#8a8c82', floor: 'tex_sw_floor_b.jpg', floorTint: '#6b6861', roof: 'flat', roofTint: '#696f65', doors: [['s', 0.5, 1.3]], parts: [], bulb: [[-1, -26.5, 0.6]] });
+  // 막사 안: 침상
+  const bunkM = mat('#5a4632', { roughness: 0.9 }), blM = mat('#55604a', { roughness: 1 });
+  for (const [x0, x1] of [[-1.6, 3.1], [3.9, 8.6]]) { swBox(x1 - x0, 0.42, 1.5, bunkM, (x0 + x1) / 2, 0.21, -21.1, false); swBox(x1 - x0 - 0.2, 0.08, 1.3, blM, (x0 + x1) / 2, 0.46, -21.1, false); }
+  // 통신 안테나
+  const am = mat('#3c3d38', { roughness: 0.6, metalness: 0.5 });
+  swBox(0.12, 9, 0.12, am, 4.6, 4.5, -27, false); for (let y = 1.5; y < 9; y += 1.5) swBox(1.2 - y * 0.08, 0.05, 0.05, am, 4.6, y, -27, false);
+  // 구호판
+  const board = (B, txt, x, y, z, w, h) => { const bb = swBox(w + 0.2, h + 0.16, 0.06, mat('#8a1d18', { roughness: 0.8 }), x, y, z, false); B.fade.push(bb); B.fadeM.push(bb.material); bb.material.transparent = true; swWallText(B, [txt], x, y, z + 0.05, w, h, { color: '#f1d65a' }); };
+  board(BK, '일당백', 1.2, 1.95, -14.84, 2.6, 0.7);
+  board(CB, '경각성을 높이자', 17, 1.9, -10.86, 3.4, 0.55);
+  // 참호·모래주머니 (북측)
+  swCtx(() => { sandbagWall(-15, -12.2, 3, 0, true); sandbagWall(16.5, -9.2, 3.2, 0, true); sandbagWall(-1.5, -12.4, 2.2, 0, true); });
+  // 표적 3곳
+  rdTarget('탄약고', -13.6, -17.2, 'ammo'); rdTarget('지휘 벙커', 17.6, -14.2, 'map'); rdTarget('통신소', -1.2, -27.4, 'radio');
+  rdTower(-7, -10.4);
+  swLamp(-8.8, -15.2, true); swLamp(11.2, -21.6, true, true);
+  phyDrum(-9.4, -21.6, true); phyDrum(-8.6, -22.4, false); phyDrum(12.2, -10.6, false); phyDrum(22, -18.6, true);
+  swCrates(-4.2, -14.2, [[0, 0, 0, 0.66], [0.62, 0.05, 0, 0.6]]); swCrates(21.6, -21.5, [[0, 0, 0, 0.7], [0.05, 0, 0.55, 0.55]]);
+  // 바닥 얼룩
+  for (let i = 0; i < 16; i++) decal(pick([0, 1, 3]), rand(-20, 20), rand(-28, 22), rand(1.6, 3), null, 0.45, g);
+  RD.tower = { x: -7, z: -10.4 };
+}
+// ---- 동행하는 안내조 3명 (귀순한 북한군): 지나온 길을 그대로 밟는다
+function rdAllies(x, z) {
+  RD.rx = [];
+  [['안내조 1', 'robB'], ['안내조 2', 'robA'], ['안내조 3', 'robC']].forEach(([n, k], i) => {
+    const a = newActor({ name: n, x: x + (i - 1) * 0.8, z: z + 1.4 + i * 0.6, team: FRIEND, hp: 130, maxhp: 130, rx: true, ri: i, yaw: Math.PI, cd: rand(0.3, 0.8), r: 0.38 });
+    a.ch = makeBody(k, { skin: SKIN.foe[k], gun: 'mp5', ring: '#4fb6ff', ringA: 0.6, scale: 0.96 }); play(a.ch, 'idle');
+    addLabel(a, 'nm', '안내' + (i + 1)); RD.rx.push(a);
+  });
+}
+function rdAlly(a, dt) {
+  const p = P.a; if (!p) return;
+  a.cd -= dt;
+  const tg = RD.loud ? nearest(a, FOE, 15, true, (e) => !e.hid && e.sw && e.sw.st === 'alert') : null;
+  const C = RD.crumbs, lag = 2 + a.ri * 2, pt = C.length > lag ? C[C.length - 1 - lag] : null;
+  let gx = pt ? pt[0] : p.x + (a.ri - 1) * 0.9, gz = pt ? pt[1] : p.z + 1.6;
+  if (RD.plantI >= 0 || SW.persT > 0) { gx = a.x; gz = a.z; }
+  const dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz);
+  let mv = 0;
+  if (d > 14 && !RD.loud) { a.x = gx; a.z = gz; }
+  else if (d > 0.45) { mv = Math.min(RD.loud ? 5.4 : 4.6, d * 2.4); steer(a, dx / d, dz / d, mv, dt); } else collide(a);
+  if (tg) {
+    const yaw = angTo(tg.x - a.x, tg.z - a.z); a.yaw = angLerp(a.yaw, yaw, 1 - Math.exp(-12 * dt));
+    if (a.cd <= 0) { a.cd = rand(0.42, 0.7); fire(a, yaw + rand(-0.07, 0.07), { spd: 60, range: 16, dmg: 10, stag: 1 }); if (rl('rxS', 90)) SFX.eshot(); }
+  } else if (mv > 0.3) a.yaw = angLerp(a.yaw, angTo(dx, dz), 1 - Math.exp(-8 * dt));
+  if (a.ch.lockT > 0) a.ch.lockT -= dt;
+  else if (mv > 0.3) play(a.ch, RD.loud ? 'runGun' : 'crouch', RD.loud ? mv / NAT.runGun : Math.max(0.7, mv / 2.6)); else play(a.ch, tg ? 'aim' : RD.loud ? 'aim' : 'kneelUp');
+}
+// ---- 지뢰
+function rdMines(dt) {
+  const p = P.a;
+  for (const m of RD.mines) {
+    if (m.gone) { if (m.armT > 0) { m.armT -= dt; if (m.armT <= 0) rdMineBoom(m); } continue; }
+    let hit = p && p.alive && !P.dodge && (p.x - m.x) ** 2 + (p.z - m.z) ** 2 < 0.36;
+    if (!hit) for (const e of SW.enemies) if (e.alive && e.sw && e.sw.st === 'alert' && (e.x - m.x) ** 2 + (e.z - m.z) ** 2 < 0.36) { hit = true; break; }
+    if (hit) { m.gone = true; m.armT = 0.32; tone(1900, 0.05, 'square', 0.05); tone(1900, 0.05, 'square', 0.05, null, 0.12); dnum(m.x, 1.2, m.z, '딸깍', 'tag gold'); }
+  }
+}
+function rdMineBoom(m) {
+  boom(m.x, m.z, 1.9, '#ffb070'); scorch(m.x, m.z, 1.1); SFX.boom(); G.shake = Math.max(G.shake, 0.5); RD.mineHits = (RD.mineHits || 0) + 1;
+  for (const a of G.actors) { if (!a.alive || a.removed) continue; const d = Math.hypot(a.x - m.x, a.z - m.z); if (d > 2.2) continue; const k = 1 - d / 2.6; hurt(a, 78 * k, a.team === FOE ? 'player' : 'foe', { kb: [(a.x - m.x) / (d || 1) * 8, (a.z - m.z) / (d || 1) * 8], by: '지뢰' }); }
+  if (P.a && Math.hypot(P.a.x - m.x, P.a.z - m.z) < 2.4 && rl('mineR', 4000)) radio('안내조 1', pick(['흰 띠 밖으로 나가지 마시오!', '지뢰요! 길로 돌아오시오!']), true);
+}
+// ---- 경보
+function rdAlarm(why) {
+  if (RD.alarm) return; RD.alarm = true; RD.loud = true; RD.alarmAt = SW.t; if (!RD.boomed) RD.early = true;
+  SFX.horn(); for (let i = 0; i < 4; i++) tone(620, 0.45, 'sawtooth', 0.025, 880, i * 0.5);
+  banner('경보 발령', why || '북측 초소가 깼다'); feed('경보 발령 · ' + (why || ''), 'bad');
+  radio('대대장', SW.ph === 'timer' || SW.ph === 'extract' ? '놈들이 깼다! 멈추지 말고 철책 밖으로!' : '경보가 울렸다! 서둘러 설치하고 빠져라!');
+  for (const e of SW.enemies) if (e.alive && e.sw && e.sw.st === 'hide') { e.sw.sus = 9; swAlert(e, 'alarm'); }
+  if (!RD.reinf) { RD.reinf = true; rdReinf([[-14, -30.5], [2, -31], [16, -30.5]]); }
+}
+function rdReinf(spots) {
+  for (const [x, z] of spots) { const e = spawnEnemy(pick(['grunt', 'rifle', 'grunt']), [x, z]); e.sw = { st: 'alert', hp0: e.hp, sus: 0, holdT: 0, face: 0 }; e.hid = false; SW.enemies.push(e); }
+}
+function rdDetonate() {
+  RD.boomed = true; RD.boomAt = SW.t; SW.ph = 'extract';
+  RD.tgts.forEach((t, i) => RD.sched.push({ t: SW.t + i * 0.38, f: () => {
+    boom(t.x, t.z, 4.4, '#ffb25a'); fireball(t.x, t.z, 3.2); scorch(t.x, t.z, 3.2); SFX.boom(); G.shake = Math.max(G.shake, 1.1);
+    blast(t.x, t.z, 5.5, 260, true, { src: 'player', by: '폭약', stun: 1.2 });
+    const p = P.a; if (p && p.alive) { const d = Math.hypot(p.x - t.x, p.z - t.z); if (d < 6.5) hurt(p, 120 * (1 - d / 7), 'foe', { kb: [(p.x - t.x) / (d || 1) * 9, (p.z - t.z) / (d || 1) * 9] }); }
+    for (const a of RD.rx) if (a.alive && Math.hypot(a.x - t.x, a.z - t.z) < 6) hurt(a, 90, 'foe');
+    t.ch.visible = false; RD.fires.push({ x: t.x, z: t.z, t: 0 });
+    for (let k = 0; k < 10; k++) phyDeb(_plankGeo, mat('#3a3630'), t.x + rand(-1, 1), rand(0.5, 2), t.z + rand(-1, 1), rand(-7, 7), rand(5, 11), rand(-7, 7), rand(-12, 12), 0.08);
+  } }));
+  RD.sched.push({ t: SW.t + 1.3, f: () => {
+    banner('북측 초소 폭파', '남측 통문으로 철수하세요'); SFX.clear();
+    radio('대대장', '폭파 확인! 알파1, 왔던 길로 그대로 나와라. 흰 띠 밖은 밟지 마라!');
+    radio('안내조 2', '놈들이 뒤에서 오오! 뛰시오!', true);
+    if (!RD.alarm) rdAlarm('폭발에 초소가 깼다');
+    rdReinf([[-10, -31], [-2, -31], [9, -31], [18, -30.5]]);
+    const X = SW_DEF[67].extract; setMarker(X[0], X[1], '남측 통문');
+  } });
+}
+function rdNearCut() { const p = P.a; return !RD.cut && p && Math.abs(p.x - RD.cutX) < 1.5 && p.z > RD.fN && p.z < RD.fN + 1.8; }
+function rdNearTgt() { const p = P.a; if (!p || !RD.cut) return null; for (const t of RD.tgts) if (!t.done && Math.hypot(p.x - t.x, p.z - t.z) < 1.7) return t; return null; }
+function rdUse() {
+  if (RD.cutT > 0 || RD.plantI >= 0) return;
+  if (rdNearCut()) { RD.cutT = 2.6; noise(0.3, 0.03, 2600, 'highpass'); radio('분대장', '자른다. 엄호해.', true); return; }
+  const t = rdNearTgt(); if (t) { RD.plantI = RD.tgts.indexOf(t); RD.plantT = 2.2; }
+}
+function rdHint() {
+  if (RD.cutT > 0) return ['철조망 자르는 중… <i style="--p:' + Math.round((1 - RD.cutT / 2.6) * 100) + '%"></i>', '자르는 중…', '절단'];
+  if (RD.plantI >= 0) return ['폭약 설치 중… <i style="--p:' + Math.round((1 - RD.plantT / 2.2) * 100) + '%"></i>', '설치 중…', '설치'];
+  if (rdNearCut()) return ['<kbd>G</kbd> 철조망 자르기 (2.6초)', '절단 버튼 · 철조망 자르기', '절단'];
+  const t = rdNearTgt(); if (t) return ['<kbd>G</kbd> ' + t.name + ' 폭약 설치 (2.2초)', '설치 버튼 · ' + t.name + ' 폭약', '설치'];
+  if (P.a && rdInMine(P.a.x, P.a.z) && P.a.z < RD.fS && P.a.z > RD.fN) return ['<b style="color:#ff8a7a">지뢰 지대!</b> 흰 띠 길로 돌아가세요', '지뢰 지대! 흰 띠 길로', '설치'];
+  if (P.a && rdInGrass(P.a.x, P.a.z) && !RD.loud) return ['억새 속 · 잘 안 보여요', '억새 속 · 잘 안 보여요', '설치'];
+  return ['', '', '설치'];
+}
+function rdTick(dt) {
+  const p = P.a; if (!p) return;
+  // 지나온 길 기록 (안내조가 그대로 밟는다)
+  const C = RD.crumbs, last = C[C.length - 1];
+  if (!last || (p.x - last[0]) ** 2 + (p.z - last[1]) ** 2 > 0.6) { C.push([p.x, p.z]); if (C.length > 60) C.shift(); }
+  rdMines(dt);
+  for (const q of RD.sched) if (!q.done && SW.t >= q.t) { q.done = true; q.f(); }
+  // 철책 절단
+  if (RD.cutT > 0) {
+    if (!rdNearCut()) { RD.cutT = 0; feed('절단이 끊겼습니다 · 철책 옆에 붙으세요', 'bad'); }
+    else { RD.cutT -= dt; if (rl('cutSnd', 380)) { noise(0.06, 0.04, 3600, 'highpass'); wsNoise(2.2); } if (RD.cutT <= 0) { RD.cut = true; RD.cutT = 0; obOff(RD.cutOb); RD.cutMesh.visible = false; RD.cutDrop.visible = true; feed('북측 철책 절단', 'good'); gainXp(30); SFX.step(); radio('안내조 2', '됐소. 이쪽으로 들어가시오. 막사엔 졸고 있는 놈들이 있소.', true); } }
+  }
+  // 폭약 설치
+  if (RD.plantI >= 0) {
+    const t = RD.tgts[RD.plantI];
+    if (!t || Math.hypot(p.x - t.x, p.z - t.z) > 2.0) { RD.plantI = -1; feed('설치가 끊겼습니다', 'bad'); }
+    else { RD.plantT -= dt; if (RD.plantT <= 0) { t.done = true; t.ch.visible = true; RD.plantI = -1; const n = RD.tgts.filter((q) => q.done).length; feed(t.name + ' 폭약 설치 ' + n + ' / 3', 'good'); SFX.pin(); gainXp(40); dnum(t.x, 2.2, t.z, '설치', 'tag gold');
+      if (n >= 3) { SW.ph = 'timer'; RD.timer = 45; banner('폭약 3곳 설치', '45초 뒤 폭파 · 철책 밖으로'); radio('대대장', '타이머 45초! 철책 밖으로 빠져나와라!'); SFX.horn(); const X = SW_DEF[67].extract; setMarker(RD.cutX, RD.fN + 2.5, '철책 절단 지점'); }
+      else radio('분대장', pick(['하나 됐다. 다음.', '설치 완료. 조용히 움직인다.']), true); } }
+  }
+  for (const t of RD.tgts) if (t.done && t.ch.visible) t.led.material.color.set(Math.sin(SW.t * (SW.ph === 'timer' && RD.timer < 10 ? 18 : 7)) > 0 ? '#ff3b2a' : '#3a0d0a');
+  // 타이머
+  if (SW.ph === 'timer') { RD.timer -= dt; if (RD.timer <= 10 && rl('tk', 1000)) tone(1500, 0.06, 'square', 0.03); if (p.z > RD.fN + 1.5 && M.mk && M.mk.label !== '남측 통문') { const X = SW_DEF[67].extract; setMarker(X[0], X[1], '남측 통문'); } if (RD.timer <= 0) rdDetonate(); }
+  if (SW.ph === 'extract') { const X = SW_DEF[67].extract; if (Math.hypot(p.x - X[0], p.z - X[1]) < 3.2 && RD.boomed) { SW.ph = 'done'; setTimeout(() => endGame(true), 600); } }
+  // 눈치챈 경계병은 3초 안에 못 잡으면 경보를 울린다
+  for (const e of SW.enemies) {
+    const s = e.sw; if (!s || !e.alive) continue;
+    if (s.st === 'alert' && !RD.alarm && s.alarmT == null) { s.alarmT = s.doze ? 4 : 3; dnum(e.x, 2.6, e.z, '!', 'tag'); }
+    if (s.alarmT != null && !RD.alarm) { s.alarmT -= dt; if (rl('alT' + e.id, 1000)) dnum(e.x, 2.7, e.z, '경보 ' + Math.max(1, Math.ceil(s.alarmT)), 'hurt'); if (s.alarmT <= 0) rdAlarm('경계병이 경보를 울렸다'); }
+  }
+  // 탐조등: 평소엔 DMZ를 훑고, 경보가 울리면 분대장을 따라간다
+  const L = RD.lite;
+  if (L) {
+    const tx = L.x, tz = L.z;
+    if (!RD.alarm) L.yaw = Math.sin(SW.t * 0.3) * 1.05;
+    else { const want = angTo(p.x - tx, p.z - tz); L.yaw = angLerp(L.yaw, want, 1 - Math.exp(-1.6 * dt)); }
+    const reach = 23, gx = tx + fwdX(L.yaw) * reach, gz = tz + fwdZ(L.yaw) * reach;
+    L.L.target.position.set(gx, 0, gz); L.L.intensity = L.on ? 70 : 0; L.cone.visible = L.spot.visible = L.on;
+    if (L.on) { L.cone.lookAt(gx, 0, gz); const len = Math.hypot(gx - L.L.position.x, gz - L.L.position.z, L.L.position.y); L.cone.scale.set(1, 1, len); L.spot.position.set(gx, 0.05, gz); L.spot.scale.set(6.5, 6.5, 1); L.lens.material.color.set('#fff4d6'); }
+    else L.lens.material.color.set('#2a2a26');
+    const near = p.x > L.x - 2.6 && p.x < L.x + 2.6 && p.z < L.z + 2.4 && p.z > L.z - 6; L.k = lrp(L.k, near ? 1 : 0, Math.min(1, dt * 6)); for (const m of L.fadeMs) { m.opacity = 1 - L.k * 0.8; m.depthWrite = L.k < 0.4; }
+    // 빛에 걸리면
+    const dP = Math.hypot(p.x - tx, p.z - tz), ang = Math.abs(angDiff(angTo(p.x - tx, p.z - tz), L.yaw));
+    const inBeam = L.on && dP < 28 && dP > 1.5 && ang < 0.07 + 2.6 / dP && !blocked(tx, tz + 1.2, p.x, p.z);
+    RD.inBeam = inBeam;
+    if (inBeam && !RD.alarm) { RD.liteSus += dt * (rdInGrass(p.x, p.z) ? 0.45 : 1.6); if (rl('beamW', 900)) dnum(p.x, 2.5, p.z, '탐조등!', 'tag gold'); if (RD.liteSus > 1) { const tg = SW.enemies.find((e) => e.alive && e.sw && e.sw.tower); if (tg && tg.sw.st === 'hide') { tg.sw.sus = 9; swAlert(tg, 'see'); } else rdAlarm('탐조등에 걸렸다'); RD.liteSus = 0; } }
+    else RD.liteSus = Math.max(0, RD.liteSus - dt * 0.6);
+  }
+  // 폭파된 곳 불길
+  for (const f of RD.fires) { f.t += dt; if (rl('rdF' + f.x, 110)) { xfxTex(); xSprite({ hot: true, x: f.x + rand(-1.2, 1.2), y: rand(0.4, 1.4), z: f.z + rand(-1.2, 1.2), s0: 0.6, s1: 2.2, life: 0.6, op: 0.85, col: Math.random() < 0.5 ? '#ffb24a' : '#ff7a2a', vy: rand(1.5, 3.4) }); } if (rl('rdS' + f.x, 380)) puff(f.x + rand(-1, 1), 2.2, f.z + rand(-1, 1), rand(2, 3.2), 3.2, rand(-0.3, 0.3), 1.2, rand(-0.3, 0.3), 0.55); }
+  // 안내조 전사
+  for (const a of RD.rx) if (!a.alive && !a.rxDead) { a.rxDead = true; RD.rxLost++; feed(a.name + ' 전사', 'bad'); radio('분대장', '…' + a.name + '! 데리고 간다. 멈추지 마!'); }
+}
+function rdVis(e) {
+  const p = P.a; if (!p) return false;
+  if (flLit(e)) return true;
+  const d = Math.hypot(e.x - p.x, e.z - p.z);
+  if (d < 11.5 && !blocked(p.x, p.z, e.x, e.z)) return true;
+  if (RD.lite && RD.lite.on) { const L = RD.lite, dx = e.x - L.x, dz = e.z - L.z, dd = Math.hypot(dx, dz); if (dd < 28 && Math.abs(angDiff(angTo(dx, dz), L.yaw)) < 0.07 + 2.6 / Math.max(dd, 2)) return true; }
+  return false;
+}
+function rdSee(e, s, d, los) {
+  const p = P.a; let see = 0;
+  const heard = G.t - (P.noiseT == null ? -9 : P.noiseT) < 0.3 && d < (P.noiseR || 0);
+  if (heard) see = 1.6;
+  if (los) {
+    const c = ((p.x - e.x) * fwdX(e.yaw) + (p.z - e.z) * fwdZ(e.yaw)) / (d || 1), front = c > 0.35;
+    if (d < 1.4) see = Math.max(see, 1.1);
+    else if (front && d < 11.5) see = Math.max(see, d < 5 ? 1.7 : d < 8 ? 1.0 : 0.6);
+    else if (!front && d < 3) see = Math.max(see, 0.4);
+    if (FL.k > 0.5 && d < 20) see = Math.max(see, front ? 1.4 : 0.9);
+    if (front && d < 18 && rdLitPt(p.x, p.z)) see = Math.max(see, 1.3);
+  }
+  if (!heard && rdInGrass(p.x, p.z)) see *= 0.32;
+  if (s.doze && !heard) see *= d < 2.4 ? 0.35 : 0.1;
+  return see;
+}
+function rdNav(a, gx, gz) {
+  const cross = (fz, gapX, open) => {
+    if (!open) return null; const as = a.z < fz, gs = gz < fz; if (as === gs) return null;
+    const side = as ? -1 : 1;
+    if (Math.abs(a.x - gapX) < 0.75 && Math.abs(a.z - fz) < 1.8) return [gapX, fz - side * 1.6];
+    return [gapX, fz + side * 1.3];
+  };
+  return cross(RD.fN, RD.cutX, RD.cut) || cross(RD.fS, RD.gateX, true);
+}
+function rdSetup() {
+  Object.assign(RD, { sched: [], early: false, boomAt: 0, cut: false, cutT: 0, plantI: -1, plantT: 0, timer: 0, alarm: false, loud: false, liteSus: 0, crumbs: [], fires: [], boomed: false, rxLost: 0, reinf: false, mineHits: 0, inBeam: false });
+  for (const m of RD.mines) { m.gone = false; m.armT = 0; }
+  for (const t of RD.tgts) { t.done = false; t.ch.visible = false; }
+  if (RD.lite) { RD.lite.on = true; RD.lite.yaw = 0; }
+  obOn(RD.cutOb); RD.cutMesh.visible = true; RD.cutDrop.visible = false;
+  dogClear();
+  const st = SW_DEF[67].start;
+  rdAllies(st[0], st[1]);
+  // 북측 경계병
+  const pa = swHide('grunt', -16, -9.6, Math.PI / 2, { free: true, patrol: [[-16, -9.6], [3, -9.6]], wait: 2.2, react: 0.9 });
+  const pb = swHide('grunt', 20, -9.6, -Math.PI / 2, { free: true, patrol: [[20, -9.6], [10.4, -9.6]], wait: 2.6, react: 0.9 });
+  swHide('sniper', -7, -9.0, 0, { tower: true, react: 1.3 });
+  swHide('grunt', -8.9, -17, Math.PI / 2, { bld: '탄약고', react: 0.9 });
+  swHide('grunt', 0.4, -20.2, Math.PI, { bld: '병사 막사', doze: true, pose: 'kneelUp', react: 1.5 });
+  swHide('grunt', 5.6, -20.4, Math.PI, { bld: '병사 막사', doze: true, pose: 'kneelUp', react: 1.5 });
+  swHide('rifle', 7.6, -16.8, -Math.PI / 2, { bld: '병사 막사', doze: true, pose: 'kneelUp', react: 1.4 });
+  swHide('rifle', 19.2, -15.4, -Math.PI / 2, { bld: '지휘 벙커', react: 0.8 });
+  swHide('grunt', 11.6, -12.6, -Math.PI * 0.75, { react: 0.9 });
+  swHide('grunt', 0.6, -28.0, Math.PI, { bld: '통신소', pose: 'kneelUp', react: 1.1 });
+  swHide('grunt', -6, -13.2, Math.PI / 2, { free: true, patrol: [[-6, -13.2], [10.8, -13.2], [10.8, -23.4], [-6, -23.4]], wait: 1.4, react: 0.9 });
+  for (const e of SW.enemies) if (e.sw.patrol) e.sw.pi = 1;
+  M.mk = null; setMarker(RD.cutX, RD.fN + 1.0, '철책 약한 곳');
+}
+function rdObjs() {
+  const p = P.a, r = [], n = RD.tgts.filter((t) => t.done).length, alive = RD.rx.filter((a) => a.alive).length;
+  r.push(['북측 철책 절단 (G)', RD.cut ? '완료' : RD.cutT > 0 ? '자르는 중' : Math.round(Math.hypot(p.x - RD.cutX, p.z - RD.fN)) + 'm', RD.cut ? 'done' : '']);
+  r.push(['폭약 설치 (탄약고·벙커·통신소)', n + ' / 3', n >= 3 ? 'done' : '']);
+  if (SW.ph === 'timer') r.push(['폭파까지', Math.max(0, Math.ceil(RD.timer)) + '초', 'bad']);
+  if (SW.ph === 'extract' || SW.ph === 'timer') { const X = SW_DEF[67].extract; r.push(['남측 통문으로 철수', Math.round(Math.hypot(p.x - X[0], p.z - X[1])) + 'm', '']); }
+  r.push(['경보', RD.alarm ? '발령' : '조용히', RD.alarm ? 'bad' : 'done']);
+  r.push(['안내조 생존', alive + ' / 3', alive === 3 ? 'done' : alive ? '' : 'bad']);
+  return r;
+}
+function rdResult(win) {
+  const alive = RD.rx.filter((a) => a.alive).length;
+  let pts = 0;
+  pts += RD.early ? 0 : 2;
+  pts += alive * 0.5; pts += Math.min(1, (SW.sneak || 0) * 0.2); pts += G.taken < 150 ? 1 : G.taken < 350 ? 0.5 : 0; pts += SW.t < 330 ? 0.5 : 0; pts -= (RD.mineHits || 0) * 0.5;
+  const rank = !win ? '-' : pts >= 4.6 ? 'S' : pts >= 3.4 ? 'A' : pts >= 2 ? 'B' : 'C';
+  const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60);
+  return {
+    rank, h1: win ? '북측 초소 <span>폭파</span>' : '작전 <span>실패</span>',
+    rows: [['폭약 설치', RD.tgts.filter((t) => t.done).length + ' / 3'], ['경보', !RD.early ? '폭파 전까지 조용히' : '설치 중에 발령'], ['처치', SW.killed + '명 (기습 ' + (SW.sneak || 0) + ')'], ['안내조 생존', alive + ' / 3'], ['지뢰', RD.mineHits ? RD.mineHits + '번 밟음' : '밟지 않음'], ['받은 피해', Math.round(G.taken)], ['작전 시간', mm + '분 ' + ss + '초']],
+    histHead: '실제 1967년의 보복 침투', hist: RD_HIST,
+    note: '이 장면은 실제 사건을 바탕으로 다시 꾸민 가상의 전투입니다. 등장 인물·부대·초소 배치는 실제와 다릅니다.'
+  };
+}
+function rdRadar(X, Y, k) {
+  rx.fillStyle = 'rgba(46,84,60,.30)'; rx.fillRect(X(-40), Y(-45), 80 * k, 13 * k);
+  rx.fillStyle = 'rgba(190,60,50,.20)'; for (const r of RD_MZ) rx.fillRect(X(r[0]), Y(Math.max(r[2], RD.fN)), (r[1] - r[0]) * k, (Math.min(r[3], RD.fS) - Math.max(r[2], RD.fN)) * k);
+  rx.fillStyle = 'rgba(30,70,110,.5)'; rx.fillRect(X(-30), Y(5.0), 60 * k, 2.2 * k);
+  rx.strokeStyle = 'rgba(240,236,220,.75)'; rx.lineWidth = 1.5; rx.beginPath(); RD_LANE.forEach(([x, z], i) => (i ? rx.lineTo(X(x), Y(z)) : rx.moveTo(X(x), Y(z)))); rx.stroke();
+  rx.strokeStyle = 'rgba(200,205,215,.7)'; rx.lineWidth = 2; rx.setLineDash([3, 2]);
+  rx.beginPath(); rx.moveTo(X(-26), Y(RD.fN)); rx.lineTo(X(27), Y(RD.fN)); rx.moveTo(X(-26), Y(RD.fS)); rx.lineTo(X(27), Y(RD.fS)); rx.stroke(); rx.setLineDash([]);
+  rx.strokeStyle = 'rgba(227,182,42,.8)'; rx.beginPath(); rx.moveTo(X(-26), Y(3.2)); rx.lineTo(X(27), Y(3.2)); rx.stroke();
+  for (const B of SW.blds) { rx.fillStyle = B.name ? 'rgba(200,120,110,.65)' : 'rgba(120,170,220,.6)'; rx.fillRect(X(B.x0), Y(B.z0), (B.x1 - B.x0) * k, (B.z1 - B.z0) * k); }
+  for (const t of RD.tgts) { rx.fillStyle = t.done ? '#5fe08a' : '#ffd24a'; rx.beginPath(); rx.arc(X(t.x), Y(t.z), 3, 0, TAU); rx.fill(); }
+  if (!RD.cut) { rx.fillStyle = '#ffd24a'; rx.fillRect(X(RD.cutX) - 3, Y(RD.fN) - 3, 6, 6); }
+  if (RD.lite && RD.lite.on) { const L = RD.lite; rx.strokeStyle = 'rgba(255,240,200,.55)'; rx.lineWidth = 3; rx.beginPath(); rx.moveTo(X(L.x), Y(L.z)); rx.lineTo(X(L.x + fwdX(L.yaw) * 23), Y(L.z + fwdZ(L.yaw) * 23)); rx.stroke(); }
+}
+
+SW_DEF[67] = {
+  name: '응징 작전', kick: '특수작전 · 작전명 응징', sub: '1967.10.18 새벽 · DMZ 북측 경계초소', h1: '작전명 <span>응징</span>',
+  story: '1967년 가을, 북한군은 휴전선 곳곳에서 아군 초소를 습격하고 매복을 벌였습니다. 사단은 같은 방식으로 되갚기로 합니다. 귀순한 북한군 세 명이 길을 안내합니다. 지뢰밭 사이 흰 띠 길로 비무장지대를 건너 북측 철책을 자르고, 경계초소의 탄약고·지휘 벙커·통신소에 폭약을 설치한 뒤 돌아오세요.',
+  clock0: 130, extract: [0, 21.6], start: [0, 20.4], jeep: null, dog: false, fl: false, snow: 0, sky: SKY_RAID,
+  build: buildRaid, setup: rdSetup, tick: rdTick, objs: rdObjs, hint: rdHint, use: rdUse, canUse: () => RD.cutT > 0 || RD.plantI >= 0 || rdNearCut() || !!rdNearTgt(), see: rdSee, vis: rdVis, nav: rdNav, radar: rdRadar, result: rdResult,
+  kia: '처치 <b id="swK">0</b> · 안내조 <b id="swC">3</b> / 3<b id="swT" hidden></b><b id="kiaN" hidden></b><b id="killN" hidden></b>',
+  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·산탄총·주무기) · R 재장전 · T 손전등(켜면 들켜요) · G 철책 절단·폭약 설치 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지',
+  hudVals: () => [SW.killed, 0, RD.rx.filter((a) => a.alive).length],
+  pauseH2: () => '폭약 ' + RD.tgts.filter((t) => t.done).length + ' / 3 · ' + (RD.alarm ? '경보 발령' : '조용히') + ' · 안내조 ' + RD.rx.filter((a) => a.alive).length + ' / 3',
+  dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>안내조 3명</b><span id="dgSt">귀순병 · 흰 띠 길 안내</span></div>',
+  intro() {
+    banner('작전명 응징', '1967.10.18 새벽 2시 · 북측 경계초소를 폭파하고 돌아와라'); SFX.radio && SFX.radio();
+    radio('대대장', '알파1, 놈들이 우리 초소를 몇 번이나 습격했다. 오늘 밤 그대로 돌려준다. 북측 초소 탄약고, 지휘 벙커, 통신소에 폭약을 설치하고 돌아와라.');
+    radio('안내조 1', '흰 띠 밖은 지뢰밭이오. 띠 안으로만 걸으시오. 철책은 동쪽 바위 옆이 약하오.');
+    radio('분대장', '손전등 끈다. 억새 속으로 붙어서 간다. 탐조등 조심해.');
+  },
+  other: ['1막 · 1·21 사태로', () => { swExit(); R.act = 1; saveGame(); showTitle(); }]
+};
+
 // 집 안팎 길찾기: 다른 쪽에 있으면 문으로, 칸막이에 막히면 틈으로
 function swIn(x, z) { for (const B of SW.blds) if (x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1) return B; return null; }
 function swNav(a, gx, gz) {
+  if (SW_DEF[SW.act].nav) { const r = SW_DEF[SW.act].nav(a, gx, gz); if (r) return r; }
   if ((a.navT || 0) > G.t && a.navG && Math.abs(a.navG[0] - gx) + Math.abs(a.navG[1] - gz) < 1.5) return a.navP;
   a.navT = G.t + 0.25; a.navG = [gx, gz];
   let r = [gx, gz];
@@ -5410,7 +5937,7 @@ function setMapMode(mode) {
   MGS.length = 0; MGS.push(...(def ? ARENA.mgs : sw ? SW.mgs : CAMP.mgs));
   Object.assign(BOUNDS, def ? { x0: -31, x1: 31, z0: -31, z1: 31 } : sw ? SW.bounds : CAMP.bounds);
   Object.assign(BUS, def ? ARENA.bus : sw ? SW.bus : CAMP.bus);
-  MAPCUR = mode; applySky(def ? ACT.sky : sw ? SKY_SWEEP : null);
+  MAPCUR = mode; applySky(def ? ACT.sky : sw ? (SW_DEF[SW.act].sky || SKY_SWEEP) : null);
 }
 // 단계 시작: 주공 방향 정하고 알리기
 function defWaveFronts() {
@@ -5618,7 +6145,7 @@ function tcUI() {
     if (d.cd && !(SW.on && d.a === 'c')) t = P.cd[d.cd] || 0;
     if (d.a === 'r') { hide = !D.on && !SW.on; t = D.on ? A.rT : 0; if (SW.on) b.classList.toggle('mount', FL.on); }
     if (d.a === 'f' && SW.on) { t = SW.smkCd; b.style.setProperty('--g', '100%'); b.classList.toggle('rdy', SW.smk > 0); } else if (d.a === 'f') { const g = Math.min(100, P.gauge || 0); b.style.setProperty('--g', g + '%'); b.classList.toggle('rdy', g >= 100); }
-    if (d.a === 'g' && SW.on) { hide = !(VEH.cur || vehNear() || swNearHouse()); b.classList.toggle('mount', !!VEH.cur); } else if (d.a === 'g') { const p = P.a; hide = !(P.mg || (p && MGS.some((m) => Math.hypot(m.x - p.x, m.z - p.z) < 2.6))); b.classList.toggle('mount', !!P.mg); }
+    if (d.a === 'g' && SW.on) { hide = SW_DEF[SW.act].canUse ? !SW_DEF[SW.act].canUse() : !(VEH.cur || vehNear() || swNearHouse()); b.classList.toggle('mount', !!VEH.cur || (SW.act === 67 && (RD.cutT > 0 || RD.plantI >= 0))); } else if (d.a === 'g') { const p = P.a; hide = !(P.mg || (p && MGS.some((m) => Math.hypot(m.x - p.x, m.z - p.z) < 2.6))); b.classList.toggle('mount', !!P.mg); }
     if (b.hidden !== hide) b.hidden = hide;
     const em = b.querySelector('em'), txt = t > 0.05 ? Math.ceil(t) + '' : '';
     if (em.textContent !== txt) em.textContent = txt; b.classList.toggle('cd', t > 0.05);
@@ -6794,6 +7321,7 @@ function tick(dt) {
     if (a.pingT > 0) a.pingT -= dt;
     if (!a.alive) { a.deadT += dt; if (a.kbx || a.kbz) { a.x += a.kbx * dt; a.z += a.kbz * dt; a.kbx *= Math.exp(-5 * dt); a.kbz *= Math.exp(-5 * dt); } if (a.ch && !a.static) bodyUpdate(a.ch, a.x, a.z, a.yaw, dt); if (a.vy != null && a.ch) { a.yOff = (a.yOff || 0) + a.vy * dt; a.vy -= 20 * dt; if (a.yOff <= 0 && a.vy < 0) { a.yOff = 0; a.vy = null; dust(a.x, a.z, 1.4); } a.ch.root.position.y = a.yOff; a.ch.root.rotation.x += (a.spin || 0) * dt * 0.4; } if (a.deadT > 4 && a.team === FOE) { removeBody(a.ch); a.removed = true; } else if (a.deadT > 10 && (a.civ || a.police)) { removeBody(a.ch); a.removed = true; } continue; }
     if (a.ally) updateAlly(a, dt);
+    else if (a.rx) rdAlly(a, dt);
     else if (a.police) updatePolice(a, dt);
     else if (a.civ) updateCiv(a, dt);
     else if (a.team === FOE && !a.static) updateEnemy(a, dt);
@@ -6880,6 +7408,7 @@ const ACTS = {
     sky: { bg: '#0b1120', fn: 46, hs: '#7a88b8', hg: '#1a1f2e', hi: 0.9, sc: '#c2cff5', si: 0.95, ex: 1.0, day: false },
     intro: '', winH: '', bossDown: '', histHead: '', histEnd: '', waves: [], hist: [], counters: {}, fname: FRONT_NAME_A1, fronts: [null] }
 };
+ACTS[67] = Object.assign({}, ACTS[1], { id: 67, snow: false, swOnly: true, kick: '특수작전 · 작전명 응징', sub: '1967.10.18 · DMZ 너머 보복 침투', h1: '작전명 <span>응징</span>', hud: '특수작전 · 응징', go: '출동 · 응징 작전', story: '' });
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
 function setAct(id) {
   ACT = ACTS[id] || ACTS[1];
@@ -6895,13 +7424,62 @@ function setAct(id) {
   if (ACT.id === 3) { const r = EVENTS.find((e) => e.id === 'refugee'); if (r) r.d = '서쪽 고장 난 수송차에 노무자들이 고립됐다는 무전입니다. 북한 경비병들이 다가오고 있습니다.'; }
 }
 setAct(R.act || 1);
+const RAID_BRIEF = '<div class="box"><h3>진행 방식</h3><ol>' +
+  '<li><b>손전등을 끄고</b> 흰 띠 길로 비무장지대를 건너요. 띠 밖은 <b>지뢰밭</b>이에요</li>' +
+  '<li>북측 철책 약한 곳(노란 표시)에서 <b>G를 눌러</b> 철조망을 잘라요</li>' +
+  '<li><b>탄약고·지휘 벙커·통신소</b>에 G로 폭약을 설치하면 45초 뒤 폭파돼요</li>' +
+  '<li>폭파 뒤 왔던 길로 <b>남측 통문</b>까지 돌아오면 성공</li>' +
+  '<li>경계병이 눈치채면(<b>!</b>) 3초 안에 쓰러뜨려야 경보가 안 울려요</li>' +
+  '<li><b>억새</b> 속에선 잘 안 보이고, 막사 병사들은 졸고 있어요. <b>탐조등</b>은 쏴서 끌 수 있어요</li>' +
+  '<li>귀순한 북한군 <b>안내조 3명</b>이 발자국을 그대로 밟으며 따라와요. 경보가 울리면 같이 싸워요</li></ol></div>';
+// ================= 막간 · 684 (1막과 2막 사이, 전투 없는 이야기 장면)
+const INTER684 = [
+  { img: 'img/ilu684_1.jpg', k: '1968년 4월 1일 · 실미도', t: '1·21 사태 석 달 뒤, 박정희 대통령의 지시로 중앙정보부가 김일성을 암살할 비밀 부대를 만들었습니다. 1968년 4월에 만들었다고 해서 684부대라 불렀습니다. 인천 앞바다 무인도 실미도에 31명이 모였습니다.' },
+  { img: 'img/ilu684_2.jpg', k: '1968 – 1971 · 훈련', t: '부대원들은 북한군처럼 먹고, 입고, 움직이는 법을 익혔습니다. 훈련은 가혹했고, 3년 동안 31명 가운데 7명이 훈련 중 사고와 처형으로 숨졌습니다.' },
+  { img: 'img/ilu684_3.jpg', k: '출격 대기', t: '출격 명령은 끝내 오지 않았습니다. 1971년, 남북이 대화를 시작하면서 작전은 취소됐습니다. 부대는 섬에 그대로 남겨졌습니다.' },
+  { img: 'img/ilu684_4.jpg', k: '1971년 8월 23일', t: '갈 곳을 잃은 부대원 24명은 섬을 빠져나와 버스를 빼앗아 서울로 향했고, 군경과 맞서다 대부분 숨졌습니다. 살아남은 4명은 이듬해 사형됐습니다. 정부는 1990년대까지 이 부대가 있었다는 사실조차 숨겼습니다.' },
+  { img: '', k: '끝나지 않은 전쟁', t: '1968년 1월 북한은 124부대를 청와대로 보냈고, 석 달 뒤 남한은 684부대를 만들었습니다. 서로를 겨눈 두 부대의 이야기는 모두 비극으로 끝났습니다. 그리고 그해 가을, 북한 무장공비 120명이 울진·삼척 해안에 내립니다.' }
+];
+const INTER = { i: 0, snd: null };
+function interSound(on) {
+  if (!on) { if (INTER.snd) { try { INTER.snd.stop(); } catch (e) {} INTER.snd = null; } return; }
+  if (INTER.snd) return;
+  const a = ac(); if (!a) return;
+  try {
+    const n = a.sampleRate * 3, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let l = 0;
+    for (let i = 0; i < n; i++) { l = l * 0.985 + (Math.random() * 2 - 1) * 0.015; d[i] = l * 9; }
+    const s = a.createBufferSource(); s.buffer = b; s.loop = true;
+    const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+    const g = a.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(0.16, a.currentTime + 2);
+    const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 0.12; lg.gain.value = 0.07; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    s.connect(f); f.connect(g); g.connect(a.destination); s.start(); INTER.snd = { stop() { s.stop(); lfo.stop(); } };
+  } catch (e) {}
+}
+function showInterlude(i) {
+  INTER.i = i = Math.max(0, Math.min(INTER684.length - 1, i));
+  const P0 = INTER684[i], last = i === INTER684.length - 1;
+  G.state = 'inter'; interSound(true);
+  $('ov').hidden = false; $('ov').classList.remove('art'); $('hud').hidden = true;
+  const dots = INTER684.map((_, k) => '<i' + (k === i ? ' class="on"' : '') + '></i>').join('');
+  $('ov').innerHTML = '<div class="inter"><div class="ipic' + (P0.img ? '' : ' blank') + '"' + (P0.img ? ' style="background-image:url(' + P0.img + ')"' : '') + '></div><div class="ishade"></div>' +
+    '<div class="itxt"><div class="kick">막간 · 684부대</div><h2>' + P0.k + '</h2><p>' + P0.t + '</p><div class="idots">' + dots + '</div>' +
+    '<div class="btns">' + (i > 0 ? '<button class="btn" id="iPrev">이전</button>' : '') + (last ? '<button class="btn pri" id="iA2">2막 · 울진·삼척으로</button><button class="btn" id="iEnd">타이틀로</button>' : '<button class="btn pri" id="iNext">다음</button><button class="btn" id="iEnd">건너뛰기</button>') + '</div>' +
+    (last ? '<p class="note">실제 기록을 바탕으로 정리했습니다. 그림은 분위기를 위해 새로 그린 것으로 실제 인물·장소와 다릅니다. 전투 장면은 넣지 않았습니다.</p>' : '') + '</div></div>';
+  const nx = $('iNext'), pv = $('iPrev'), en = $('iEnd'), a2 = $('iA2');
+  if (nx) nx.onclick = () => showInterlude(i + 1);
+  if (pv) pv.onclick = () => showInterlude(i - 1);
+  if (en) en.onclick = () => { interSound(false); showTitle(); };
+  if (a2) a2.onclick = () => { interSound(false); R.act = 2; saveGame(); showTitle(); };
+}
+
 function titleHTML(loading) {
   const nu = nextUnlock();
-  const acts = '<div class="acts">' + [1, 2, 3].map((id) => '<button class="actb' + (ACT.id === id ? ' on' : '') + '" data-act="act:' + id + '"><b>' + ACTS[id].kick + '</b><span>' + ACTS[id].sub + '</span></button>').join('') + '<div class="actb soon"><b>4막 · 제작 예정</b><span>다음 도발 사건</span></div></div>';
+  const card = (id) => '<button class="actb' + (ACT.id === id ? ' on' : '') + (ACTS[id].swOnly ? ' sp' : '') + '" data-act="act:' + id + '"><b>' + ACTS[id].kick + '</b><span>' + ACTS[id].sub + '</span></button>';
+  const acts = '<div class="acts">' + card(67) + card(1) + '<button class="actb mg" data-act="inter:684"><b>막간 · 684</b><span>1968.4 – 1971.8 · 실미도</span></button>' + card(2) + card(3) + '<div class="actb soon"><b>4막 · 제작 예정</b><span>다음 도발 사건</span></div></div>';
   return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts + '<div class="kick">' + ACT.kick + '</div><h1>' + ACT.h1 + '</h1>' +
-    '<p>' + ACT.story + '</p>' + charBox() +
-    '<div class="btns"><button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>' + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>소탕전 · ' + SW_DEF[ACT.id].name + '</button>' : '') + '<button class="btn" id="camp"' + (loading ? ' disabled' : '') + '>캠페인 1막 (이전 버전)</button><span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
-    '<div class="brief"><div class="box"><h3>진행 방식</h3><ol>' +
+    '<p>' + (ACT.swOnly ? SW_DEF[ACT.id].story : ACT.story) + '</p>' + charBox() +
+    '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.swOnly ? '' : '<button class="btn" id="camp"' + (loading ? ' disabled' : '') + '>캠페인 1막 (이전 버전)</button>') + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
+    '<div class="brief">' + (ACT.swOnly ? RAID_BRIEF : '<div class="box"><h3>진행 방식</h3><ol>' +
     '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : '') + '</li>' +
     '<li>웨이브 사이 <b>무전 보급</b> 카드 3장 중 1장 · 분대원·진지·화력 지원·강화</li>' +
     '<li>분대원·진지는 <b>땅을 좌클릭해 배치</b>. 같은 분대원을 또 뽑으면 이병→병장 <b>진급</b></li>' +
@@ -6909,7 +7487,7 @@ function titleHTML(loading) {
     '<li>웨이브 사이 <b>작전 지도</b>에서 다음 작전 선택 · 정예 전투·보급소·무전 이벤트·<b>역습</b></li>' +
     '<li>전투 중 <b>출격 임무</b>와 정예가 떨어뜨리는 <b>노획 무기</b>(RPG-7·화염방사기·경기관총)</li>' +
     '<li>주황 링 <b>돌파조</b>는 방어선으로 곧장 달려요. 먼저 잡으세요</li>' +
-    '<li>레벨이 오르면 <b>새 보급 카드</b>가 열려요' + (nu ? ' · 다음 해금 ' + nu : '') + '</li></ol></div>' +
+    '<li>레벨이 오르면 <b>새 보급 카드</b>가 열려요' + (nu ? ' · 다음 해금 ' + nu : '') + '</li></ol></div>') +
     '<div class="box"><h3>조작</h3><div class="keys"><div><kbd>WASD</kbd>이동</div><div><kbd>좌클릭</kbd>사격</div><div><kbd>SPC</kbd>구르기(무적)</div><div><kbd>Q</kbd>수류탄</div><div><kbd>E</kbd>섬광 카운터</div><div><kbd>R</kbd>재장전(방어전)</div><div><kbd>C</kbd>집중 사격</div><div><kbd>Shift</kbd>지원 요청 코드</div><div><kbd>F</kbd>포병 지원</div><div><kbd>G</kbd>거치 기관총</div><div><kbd>1·2·3</kbd>보급 선택</div><div><kbd>Enter</kbd>다음 웨이브 바로</div><div><kbd>I</kbd>재정비(장비·스킬)</div><div><kbd>휠</kbd>확대/축소</div><div><kbd>M</kbd>음악 켜기/끄기</div></div></div></div>' +
     '<p class="note">오른쪽 위 레이더에 적(빨강)·목표(노랑)·아군(파랑)이 표시되고, 화면 밖 적은 가장자리 화살표로 알려 줍니다. 빨간 장판은 적 공격 예고예요. PC는 키보드·마우스, 휴대폰은 가로 화면 터치로 할 수 있어요.</p>' +
     '</div>';
@@ -6932,7 +7510,7 @@ function pause(on) {
   }
   if (on && G.state === 'play' && SW.on) {
     G.state = 'pause'; mouse.down = false; $('ov').hidden = false;
-    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지 · ' + SW_DEF[SW.act].kick + '</div><h1>' + SW_DEF[SW.act].h1 + '</h1><h2>소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 구조 ' + SW.saved + ' / 3</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="swRs">처음부터 다시</button><button class="btn" id="swTt">타이틀로</button></div></div>';
+    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지 · ' + SW_DEF[SW.act].kick + '</div><h1>' + SW_DEF[SW.act].h1 + '</h1><h2>' + (SW_DEF[SW.act].pauseH2 ? SW_DEF[SW.act].pauseH2() : '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 구조 ' + SW.saved + ' / 3') + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="swRs">처음부터 다시</button><button class="btn" id="swTt">타이틀로</button></div></div>';
     $('resume').onclick = () => pause(false); $('swRs').onclick = () => swStart(SW.act); $('swTt').onclick = () => { swExit(); showTitle(); };
     return;
   }
@@ -7855,7 +8433,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
