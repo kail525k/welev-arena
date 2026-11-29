@@ -6013,7 +6013,7 @@ function arenaBeams() {
 }
 const _bv = new THREE.Vector3(), _bu = new THREE.Vector3(0, 1, 0);
 function updateBeams(t) {
-  seaTick(t); riverTick(t);
+  seaTick(t); riverTick(t); arenaDecoTick(t);
   if (!ARENA.beams || !ARENA.g || !ARENA.g.visible) return;
   for (const b of ARENA.beams) {
     const an = b.ph + t * b.sp + Math.sin(t * 0.7 + b.ph) * 0.25, r = 19 + Math.sin(t * 0.43 + b.ph * 2) * 6;
@@ -6184,7 +6184,7 @@ function buildSchool() {
   const W = 18, H = 3.0, Dp = 5, z0 = -0.9;
   const fm = a2Glow(a2Mat(schoolWallTex(true)), 0.34), bm = a2Glow(a2Mat(schoolWallTex(false)), 0.25), sm = a2Mat(grainTex('#cfc6ad', 600, '#efe6cc', '#7d735c', [1, 1]));
   const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, Dp), [sm, sm, sm, sm, fm, bm]); body.position.set(0, H / 2, z0); body.castShadow = true; body.receiveShadow = true; ARENA.g.add(body);
-  const roofM = a2Mat(slateTex([6, 1]), { roughness: 0.6, metalness: 0.25 }); a2Glow(roofM, 0.12);
+  const roofM = swTexM('tex_sw_slate.jpg', [6, 1.6], '#d2d8de', { roughness: 0.55, metalness: 0.15 }); roofM.emissive = new THREE.Color('#3a4048'); roofM.emissiveIntensity = 0.55;
   gableRoof(W + 1, Dp + 1.4, 1.7, roofM, 0, H, z0);
   // 현관 지붕과 기둥
   const porchM = mat('#e8e0c8', { emissive: '#2a2622' });
@@ -6280,7 +6280,7 @@ function buildArena2() {
   // 서쪽 골짜기: 정미소 (피난민 구출 지점)
   const plank = a2Glow(a2Mat(plankTex()), 0.16), mb = ARENA.bus;
   const mill = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.0, 9.4), plank); mill.position.set(mb.x, 1.5, mb.z); mill.rotation.y = 0.12; mill.castShadow = true; ARENA.g.add(mill);
-  gableRoof(9.8, 3.6, 1.2, a2Mat(slateTex([3, 1]), { roughness: 0.6, metalness: 0.3 }), mb.x, 3.0, mb.z, Math.PI / 2 + 0.12);
+  { const rm = swTexM('tex_sw_slate.jpg', [3, 1.4], '#d4a888', { roughness: 0.6, metalness: 0.25 }); rm.emissive = new THREE.Color('#3a2618'); rm.emissiveIntensity = 0.55; gableRoof(9.8, 3.6, 1.2, rm, mb.x, 3.0, mb.z, Math.PI / 2 + 0.12); }
   const ms = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.45), new THREE.MeshBasicMaterial({ map: signTex('나곡 정미소', '#3a2a1a', '#f4e6c8') })); ms.position.set(mb.x - 1.42, 2.3, mb.z); ms.rotation.y = -Math.PI / 2 + 0.12; ARENA.g.add(ms);
   ARENA.obst.push({ x0: mb.x - 1.6, x1: mb.x + 1.6, z0: mb.z - 5.1, z1: mb.z + 5.1, kind: 'bus' });
   // 해변: 고깃배·그물 말리는 장대
@@ -6317,6 +6317,7 @@ function buildArena2() {
   for (const sp of spots) if (Math.abs(sp.x) < 34 && Math.abs(sp.z) < 34) ARENA.trees.push({ x: sp.x, z: sp.z, r: 0.5 });
   buildTrees(spots, 'def', 'tex2_trees.webp', '#c4bfb2');
   arenaFlora2(); arenaBeams();
+  ADECO.bodies.length = 0; ADECO.helis.length = 0; arena2Polish();
   ARENA.g.traverse((o) => { if (o.isMesh && o.castShadow === undefined) o.castShadow = true; });
 }
 function seaTick(t) {
@@ -6351,6 +6352,116 @@ function hutTex() {
     x.fillStyle = '#2d5fa6'; x.fillRect(0, h - 14, w, 14);
   });
 }
+// ================= 2·3막 방어전 맵 다듬기: 실제 질감 지붕·소품·사람 모습·하늘의 헬기
+const ADECO = { bodies: [], helis: [], lastT: -1 };
+function arCtx(fn) { const g0 = SW.g, o0 = SW.obst, l0 = SW.lamps; SW.g = ARENA.g; SW.obst = ARENA.obst; SW.lamps = []; try { fn(); } finally { SW.g = g0; SW.obst = o0; SW.lamps = l0; } }
+function arDrum(x, z, col, lie) {
+  const m = skin(mat(col || '#5a6a4a', { roughness: 0.6, metalness: 0.4 }), 'tex_drum.jpg', { wrap: 'repeat', rep: [1, 1], tint: col || '#6d7a5a' });
+  const d = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.92, 14), m);
+  if (lie) { d.rotation.z = Math.PI / 2; d.rotation.y = rand(0, 3); d.position.set(x, 0.32, z); } else d.position.set(x, 0.46, z);
+  d.castShadow = d.receiveShadow = true; ARENA.g.add(d); return d;
+}
+function arBody(key, skinN, x, z, yaw, anim, gun) {
+  if (!CHR.ok) return null;
+  const ch = makeBody(key, { skin: skinN, gun: gun || null, ring: null, ringA: 0 }); if (!ch || !ch.root) return null;
+  if (ch.ring) ch.ring.visible = false;
+  scene.remove(ch.root); ARENA.g.add(ch.root); ch.root.position.set(x, 0, z); ch.root.rotation.y = yaw;
+  if (!gun && ch.holder) ch.holder.visible = false;
+  play(ch, anim || 'idle'); const b = { ch, x, z, yaw, anim }; ADECO.bodies.push(b); return b;
+}
+function arHeli() {
+  const g = new THREE.Group(), m = mat('#4c5a3e', { roughness: 0.7 }), dk = mat('#2a2f26');
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.8, 2.2, 4, 10), m); body.rotation.z = Math.PI / 2; g.add(body);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.3, 0.3), m); tail.position.set(-3.1, 0.25, 0); g.add(tail);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 0.1), m); fin.position.set(-5.1, 0.7, 0); g.add(fin);
+  for (const s of [-1, 1]) { const k = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 0.08), dk); k.position.set(0, -1.0, s * 0.7); g.add(k); }
+  const rot = new THREE.Mesh(new THREE.CircleGeometry(4.6, 24), new THREE.MeshBasicMaterial({ color: '#1c1f1a', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })); rot.rotation.x = -Math.PI / 2; rot.position.y = 0.95; g.add(rot);
+  ARENA.g.add(g);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(2.6, 18), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.15, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.05; sh.scale.set(1.5, 1, 1); ARENA.g.add(sh);
+  ADECO.helis.push({ g, sh, rot, a: rand(0, TAU), r: rand(38, 48), y: rand(24, 30), w: rand(0.06, 0.09) * (Math.random() < 0.5 ? 1 : -1) });
+}
+function arenaDecoTick(t) {
+  if (!ARENA.g || !ARENA.g.visible) { ADECO.lastT = t; return; }
+  const dt = ADECO.lastT < 0 ? 0 : Math.min(0.1, Math.max(0, t - ADECO.lastT)); ADECO.lastT = t;
+  for (const b of ADECO.bodies) if (b.ch.root.parent === ARENA.g) { if (ARENA.fallStart && b.anim !== 'idle' && b.labor) { b.anim = 'idle'; play(b.ch, 'idle'); } if (b.ch.mixer) b.ch.mixer.update(dt); }
+  for (const h of ADECO.helis) { h.a += h.w * dt; const x = Math.cos(h.a) * h.r, z = Math.sin(h.a) * h.r; h.g.position.set(x, h.y, z); h.g.rotation.y = -h.a + (h.w > 0 ? -Math.PI / 2 : Math.PI / 2); h.rot.rotation.z += dt * 30; h.sh.position.set(x - 8, 0.05, z + 5); }
+}
+// ---- 2막: 나곡 마을
+function arena2Polish() {
+  arCtx(() => {
+    const lw = mat('#5a4430', { roughness: 0.9 }), irn = mat('#5d6266', { roughness: 0.5, metalness: 0.6 });
+    // 분교 앞 화단·철봉·펌프 우물
+    const soil = mat('#4a3a28', { roughness: 1 }), brick = mat('#8a5a44', { roughness: 0.9 });
+    for (const s of [-1, 1]) { swBox(5.6, 0.22, 0.9, brick, s * 5.2, 0.11, 2.4, false); swBox(5.3, 0.06, 0.7, soil, s * 5.2, 0.24, 2.4, false);
+      for (let i = 0; i < 11; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), mat(pick(['#d64a4a', '#f0c24a', '#e98ab0', '#f2efe2']), { emissive: '#201810' })); f.position.set(s * 5.2 + rand(-2.5, 2.5), 0.34, 2.4 + rand(-0.25, 0.25)); ARENA.g.add(f); } }
+    for (let i = 0; i < 3; i++) { const x = -8.6 + i * 1.1, h = 1.2 + i * 0.35; swBox(0.07, h, 0.07, irn, x - 0.5, h / 2, 6.2, false); swBox(0.07, h, 0.07, irn, x + 0.5, h / 2, 6.2, false); const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.0, 6), irn); bar.rotation.z = Math.PI / 2; bar.position.set(x, h, 6.2); ARENA.g.add(bar); }
+    swBox(0.5, 0.6, 0.5, mat('#7d7a72'), 8.6, 0.3, 3.6, false); const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.1, 8), mat('#3d6a8a', { metalness: 0.4, roughness: 0.5 })); pump.position.set(8.6, 1.05, 3.6); ARENA.g.add(pump); swBox(0.5, 0.06, 0.08, mat('#3d6a8a'), 8.85, 1.5, 3.6, false);
+    // 지붕 굴뚝
+    swBox(0.55, 1.4, 0.55, brick, -6, 4.3, -1.6, false); swBox(0.55, 1.4, 0.55, brick, 6, 4.3, -1.6, false);
+    // 초가 마을: 장독대·낟가리·장작·빨랫줄
+    const plat = mat('#6f6a60', { roughness: 0.95 });
+    for (const [x, z, n] of [[22.5, -10.2, 5], [22.8, 6.8, 4]]) { swBox(2.2, 0.22, 1.0, plat, x, 0.11, z, false); for (let i = 0; i < n; i++) { const h = rand(0.55, 0.9); const j = swJar(x - 0.85 + (i % 3) * 0.85, z + (i < 3 ? -0.22 : 0.26), h, h > 0.72 ? 'tall' : 'round'); if (j) j.position.y = 0.22; } }
+    for (const [x, z, s] of [[15.6, -16, 0.9], [19.8, -16.8, 1.0], [26, -16.2, 0.85], [15.8, 16.4, 0.9]]) t2Hay(x, z, s);
+    for (const [x, z] of [[14.6, 5.4], [30, -4.6]]) for (let r = 0; r < 4; r++) for (let k = 0; k < 6 - r; k++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.3, 7), lw); lg.rotation.x = Math.PI / 2; lg.position.set(x + (k - (5 - r) / 2) * 0.21, 0.1 + r * 0.19, z); lg.castShadow = true; ARENA.g.add(lg); }
+    for (const x of [19.2, 25.6]) swBox(0.1, 1.9, 0.1, lw, x, 0.95, 14.2, false);
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 6.4, 4), mat('#d8d2c0')); rope.rotation.z = Math.PI / 2; rope.position.set(22.4, 1.8, 14.2); ARENA.g.add(rope);
+    for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.PlaneGeometry(rand(0.5, 0.8), rand(0.6, 0.9)), new THREE.MeshStandardMaterial({ color: pick(['#e8e2d2', '#a8b8c8', '#c9b28a', '#f2efe2', '#8e3a3a']), side: THREE.DoubleSide, roughness: 1 })); c.position.set(19.8 + i * 0.95, 1.4, 14.2); c.rotation.y = rand(-0.1, 0.1); ARENA.g.add(c); }
+    // 마을 입구 장승
+    t2Jangseung(-5.8, 37.5, '#3d2f22', '천하대장군', '#b04a32'); t2Jangseung(5.8, 37.5, '#3d2f22', '지하여장군', '#3f6a8a');
+    // 정미소: 가마니·자루·손수레
+    const mb = ARENA.bus;
+    swSacks3D(mb.x + 2.3, mb.z - 2.6, 0.1, 4); swSacks3D(mb.x + 2.4, mb.z + 2.8, -0.1, 3);
+    const cart = new THREE.Group(); const cb = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.3, 1.6), lw); cb.position.y = 0.55; cart.add(cb);
+    for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 14), mat('#3b2c1c')); w.rotation.z = Math.PI / 2; w.position.set(s * 0.56, 0.42, 0.2); cart.add(w); const hd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.4), lw); hd.position.set(s * 0.38, 0.55, -1.3); cart.add(hd); }
+    cart.position.set(mb.x + 3.2, 0, mb.z + 6.2); cart.rotation.y = 0.5; cart.traverse((o) => { if (o.isMesh) o.castShadow = true; }); ARENA.g.add(cart);
+    // 바닷가: 오징어 덕장·부표·닻
+    const sq = mat('#e3c9b0', { roughness: 0.8, emissive: '#2a1a14' });
+    for (const [x, z] of [[31.4, -19], [31.4, 23]]) {
+      for (const [dx, dz] of [[-0.8, -2.4], [0.8, -2.4], [-0.8, 2.4], [0.8, 2.4]]) swBox(0.1, 2.0, 0.1, lw, x + dx, 1.0, z + dz, false);
+      for (const dx of [-0.8, 0, 0.8]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 4.8, 4), mat('#d8d2c0')); r.rotation.x = Math.PI / 2; r.position.set(x + dx, 1.85, z); ARENA.g.add(r);
+        for (let k = 0; k < 9; k++) { const s = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.75, 6), sq); s.rotation.x = Math.PI; s.scale.z = 0.35; s.position.set(x + dx, 1.45, z - 2.1 + k * 0.52); ARENA.g.add(s); } }
+    }
+    for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mat('#e2702a', { roughness: 0.6, emissive: '#3a1606' })); b.position.set(rand(30.5, 35), 0.2, rand(-30, 32)); ARENA.g.add(b); }
+    // 바닥 얼룩·바퀴 자국
+    for (let i = 0; i < 22; i++) decal(pick([0, 1, 3]), rand(-30, 30), rand(-30, 30), rand(1.6, 3.2), null, 0.38, ARENA.g);
+    for (const z of [12, 18, 24, 30, 36, -12, -18, -24, -32]) decal(1, rand(-1.4, 1.4), z, rand(2.2, 3), rand(-0.3, 0.3) + Math.PI / 2, 0.32, ARENA.g);
+  });
+}
+// ---- 3막: 판문점
+function arena3Polish() {
+  arCtx(() => {
+    // 노무자·호위병: 실제 사람 모델
+    for (const [x, z, yaw, k] of [[-2.0, 1.2, 2.2, 'office'], [1.6, -2.2, -0.6, 'student'], [-1.6, -2.4, 0.6, 'office'], [2.0, 0.6, -2.4, 'student']]) { const b = arBody(k, null, x, z - 0.6, yaw, 'kneelUp'); if (b) b.labor = true; }
+    for (const [x, z, yaw] of [[-4.2, -4.6, Math.PI], [4.4, -4.0, Math.PI], [0.4, 4.6, 0]]) arBody('swat', SKIN.unit.marine, x, z, yaw, 'aim', 'k1a');
+    // 작업 도구: 기름통·전기톱·밧줄·공구 상자
+    for (const [x, z, lie] of [[9.2, 3.0, false], [9.8, 3.6, false], [9.0, 4.3, true], [-24.8, -8.2, false], [-25.4, -7.6, false]]) arDrum(x, z, '#5a6a4a', lie);
+    const tb = mat('#4d5a3c', { roughness: 0.8 }), saw = mat('#e0a32a', { roughness: 0.5 });
+    swBox(0.8, 0.4, 0.45, tb, 3.4, 0.2, 2.6, false); swBox(0.6, 0.22, 0.25, saw, 2.6, 0.11, 3.2, false, 0.6); swBox(0.6, 0.22, 0.25, saw, -3.2, 0.11, 1.8, false, -0.4);
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 6, 16), mat('#b9a77a')); coil.rotation.x = Math.PI / 2; coil.position.set(-2.8, 0.08, 3.0); ARENA.g.add(coil);
+    for (const [x, z] of [[11.6, 6.6], [12.2, 7.2]]) swBox(0.7, 0.42, 0.42, tb, x, 0.21, z, false, rand(-0.3, 0.3));
+    // 군사분계선 표지 기둥
+    for (let x = -30; x <= 30; x += 6) { if (Math.abs(x) < 4) continue; swBox(0.24, 0.5, 0.24, mat('#d8d4c8', { emissive: '#2a2a26' }), x, 0.25, -20, false); }
+    // 바리케이드 (빨강·흰 띠)
+    const bt = canvasTex(256, 32, (c, W, H) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#f1ede3' : '#c4281f'; c.fillRect(i * 32, 0, 32, H); } });
+    for (const [x, z, ry] of [[-11, 20.5, 0], [11.5, -26, 0], [-27.5, -2.4, Math.PI / 2]]) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.9, 0.16), mat('#3b3c38')); p.position.set(s * 1.6, 0.45, 0); g.add(p); } const bar = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 0.14), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.5 })); bar.position.y = 0.82; g.add(bar); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); ARENA.g.add(g); }
+    // 바닥 얼룩
+    for (let i = 0; i < 18; i++) decal(pick([0, 1, 3]), rand(-28, 28), rand(-30, 30), rand(1.6, 3), null, 0.3, ARENA.g);
+  });
+  for (let i = 0; i < 3; i++) arHeli();
+}
+// 3막 미루나무: 빌보드 대신 입체 나무
+function buildPoplar3D(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); ARENA.g.add(g); ARENA.poplar = g;
+  const bark = mat('#6b6252', { roughness: 0.95 });
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.55, 7.6, 10), bark); tr.position.y = 3.8; tr.castShadow = true; g.add(tr);
+  for (const [bx, by, bz, r, ry] of [[0.8, 5.0, 0.3, 0.12, 0.7], [-0.7, 5.6, -0.4, 0.11, -0.6], [0.4, 6.3, -0.7, 0.1, 0.3]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.6, r, 2.6, 6), bark); b.position.set(bx, by, bz); b.rotation.set(ry * 0.6, 0, -ry); g.add(b); }
+  const lm = mat('#557539', { roughness: 0.9 }); lm.transparent = true; ARENA.poplarM = lm;
+  const lm2 = lm.clone(); lm2.color.set('#668a43');
+  for (let i = 0; i < 16; i++) { const r = rand(1.0, 1.7), y = rand(4.8, 10), a = rand(0, TAU), d = (1 - (y - 4.8) / 5.6) * 1.5; const s = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), i % 2 ? lm : lm2); s.position.set(Math.cos(a) * d, y, Math.sin(a) * d); s.scale.y = 1.3; s.castShadow = true; g.add(s); }
+  ARENA.poplarM2 = lm2;
+  ARENA.trees.push({ x, z, r: 0.7 });
+}
+
 function buildPoplar(x, z, h) {
   const g = new THREE.Group(); g.position.set(x, 0, z); ARENA.g.add(g); ARENA.poplar = g;
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.5, 4.5, 10), mat('#6a5a44', { roughness: 1 })); trunk.position.y = 2.25; trunk.castShadow = true; g.add(trunk);
@@ -6388,20 +6499,19 @@ function buildArena3() {
   const bs = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.5), new THREE.MeshBasicMaterial({ map: signTex('돌아오지 않는 다리', '#2b3a2a', '#ffffff') })); bs.position.set(-33.4, 1.4, 3.75); ARENA.g.add(bs);
   // 자갈길과 작업 현장
   const grav = grainTex('#8b877a', 2600, '#bdb8a8', '#4f4c44', [1, 4]);
-  const road = (w, len, x, z, alongX) => { const t = grav.clone(); t.needsUpdate = true; t.repeat.set(w / 8, len / 8); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), a2Mat(t)); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
+  const road = (w, len, x, z, alongX) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), swTexM('tex_paving.jpg', [w / 3.4, len / 3.4], '#bcb7a8')); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
   road(7, 38, 0, -28.5, false); road(9, 38, 0, 28.5, false); road(7, 26, -22.5, 0, true); road(7, 38, 28.5, 0, true);
-  const yard = new THREE.Mesh(new THREE.CircleGeometry(CORE.r + 2.6, 48), a2Mat(grainTex('#7e7a6c', 2600, '#b0ab9a', '#46433b', [5, 5])));
+  const yard = new THREE.Mesh(new THREE.CircleGeometry(CORE.r + 2.6, 48), swTexM('tex_paving.jpg', [8, 8], '#aaa594'));
   yard.rotation.x = -Math.PI / 2; yard.position.y = 0.018; yard.receiveShadow = true; ARENA.g.add(yard);
   const ring = new THREE.Mesh(new THREE.RingGeometry(CORE.r - 0.12, CORE.r + 0.12, 96), new THREE.MeshBasicMaterial({ color: '#4fb6ff', transparent: true, opacity: 0.38, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ARENA.g.add(ring);
   // 가운데: 미루나무와 작업 트럭, 사다리, 노무자
-  buildPoplar(0, -0.6, 15);
+  buildPoplar3D(0, -0.6);
   const truck = makeTruckBody('m35', M35_PARTS).root; truck.position.set(7, 0, 5.2); truck.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); ARENA.g.add(truck);
   ARENA.obst.push({ x0: 5.8, x1: 8.2, z0: 2.1, z1: 8.3, kind: 'truck' });
   const lad = mat('#c8b06a'); for (const s of [-0.3, 0.3]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.08, 5.2, 0.08), lad); r.position.set(-1.2 + s, 2.4, -0.4); r.rotation.z = 0.28; ARENA.g.add(r); }
   for (let i = 0; i < 8; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.06), lad); r.position.set(-1.25 - i * 0.16 + 0.55, 0.6 + i * 0.58, -0.4); r.rotation.z = 0.28; ARENA.g.add(r); }
   const jac = mat('#4d5a3c'), helm = mat('#e8e0c8');
-  for (const [px, pz] of [[-2.6, 1.6], [1.8, -2.4], [-1.8, -2.6], [2.4, 0.6]]) { const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.7, 4, 8), jac); b.position.set(px, 0.6, pz); b.castShadow = true; ARENA.g.add(b); const h = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8, 0, TAU, 0, Math.PI / 2), helm); h.position.set(px, 1.18, pz); ARENA.g.add(h); }
   // 모래주머니·거치 기관총
   const bagAt = (x, z, w, ry) => sandbagWall(x, z, w, ry, true);
   for (const [x, z, ry] of [[-2.2, -17, 0], [2.6, 17, 0], [-17, 2.2, Math.PI / 2], [17, -2.4, Math.PI / 2]]) bagAt(x, z, 3.2, ry);
@@ -6459,11 +6569,12 @@ function buildArena3() {
   for (const [x, z] of [[-34, -16], [-34.5, 14], [33, 24], [36, -26]]) rk.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(1.8, 2.8), fx: fx() });
   buildBillboards('tex3_flora.webp', fl, '#d0d6c4'); buildBillboards('tex2_rocks.webp', rk, '#c8c6be');
   ARENA.beams = [];
+  ADECO.bodies.length = 0; ADECO.helis.length = 0; arena3Polish();
 }
 function riverTick(t) {
   if (ARENA.act !== 3 || !ARENA.g || !ARENA.g.visible) return;
   if (RIVER.m) RIVER.m.material.map.offset.y = t * 0.02;
-  if (ARENA.poplarM) { const p = P.a, near = !ARENA.fallStart && p && Math.hypot(p.x, p.z) < 15 && p.z < 4; const want = near ? 0.4 : 1; ARENA.poplarM.opacity += (want - ARENA.poplarM.opacity) * 0.08; }
+  if (ARENA.poplarM) { const p = P.a, near = !ARENA.fallStart && p && Math.hypot(p.x, p.z) < 15 && p.z < 4; const want = near ? 0.4 : 1; if (ARENA.poplarM2) ARENA.poplarM2.opacity = ARENA.poplarM.opacity; ARENA.poplarM.opacity += (want - ARENA.poplarM.opacity) * 0.08; }
   if (ARENA.poplar && ARENA.fallStart) { const k = Math.min(1, (performance.now() - ARENA.fallStart) / 2600); ARENA.poplar.rotation.z = (k * k) * Math.PI * 0.47; }
 }
 
@@ -8998,7 +9109,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { startDefense, startWave, showTitle, setAct, R, D, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
