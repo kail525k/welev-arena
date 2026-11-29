@@ -8,7 +8,7 @@
 <meta property="og:title" content="UNFINISHED WAR · 언피니시드 워">
 <meta property="og:description" content="끝나지 않은 전쟁 · 1막 작전명 북악 — 청와대를 지켜라. PC 크롬에서 바로 플레이.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://unfinished-war.vercel.app/img/img_keyart.jpg">
+<meta property="og:image" content="img/img_keyart.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -1162,6 +1162,7 @@ function updateCas(dt) {
 const LPOOL = [0, 1, 2, 3].map(() => { const L = new THREE.PointLight('#ff9a4a', 0, 12, 1.6); scene.add(L); return L; }); let lpi = 0;
 function boom(x, z, r, col) {
   if (r >= 1.8) fireball(x, z, r);
+  if (SW.on && r >= 1.8) phyBlast(x, z, r);
   const m = new THREE.Mesh(fxGeoS, new THREE.MeshBasicMaterial({ color: col || '#ffb25a', transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
   m.position.set(x, 0.5, z); m.scale.setScalar(0.3); scene.add(m);
   const L = LPOOL[lpi++ % LPOOL.length]; L.color.set(col || '#ff9a4a'); L.distance = r * 4; L.position.set(x, 1.5, z); L.intensity = 80;
@@ -1367,7 +1368,7 @@ function updateBullets(dt) {
       }
     }
     if (D.on && b.team === FOE && !b.dead && !b.wz && tHit > 1) nearMiss(b, x0, z0, dx, dz, L2);
-    if (!b.dead && tHit <= 1) { if (hitO && hitO.brl && b.src === 'player') barrelHit(hitO.brl); b.dead = true; spark(x0 + dx * tHit, 1.3, z0 + dz * tHit, '#cfd6e6', 3); if (rl('dustB', 45)) dust(x0 + dx * tHit, z0 + dz * tHit, 0.8); }
+    if (!b.dead && tHit <= 1) { if (hitO && hitO.brl && b.src === 'player') barrelHit(hitO.brl); if (SW.on && hitO && hitO.phy) phyHit(hitO.phy, b, x0 + dx * tHit, z0 + dz * tHit); b.dead = true; spark(x0 + dx * tHit, 1.3, z0 + dz * tHit, '#cfd6e6', 3); if (rl('dustB', 45)) dust(x0 + dx * tHit, z0 + dz * tHit, 0.8); }
     if (b.life <= 0) { b.dead = true; if (b.src === 'player' && rl('dustL', 70)) dust(b.x, b.z, 0.6); if (b.team === FRIEND && rl('snowH', 45)) snowHit(b.x, b.z); }
     if (b.dead) scene.remove(b.m); else b.m.position.set(b.x, 1.3, b.z);
   }
@@ -3764,7 +3765,7 @@ const SW_HIST = [
   '자하문 교전 뒤 흩어진 침투조를 쫓는 군경의 소탕 작전은 1월 말까지 이어졌습니다. 31명 가운데 29명이 사살되고 1명이 생포됐으며, 1명은 북으로 돌아간 것으로 알려져 있습니다.',
   '그날 밤 홍제동의 한 민가에서는 집주인이 침투조와 맞서다 총에 맞아 숨졌습니다. 1·21 사태로 민간인 7~8명이 목숨을 잃었고 군경 20여 명이 전사했습니다.'
 ];
-function swEnsure() { if (SW.built === SW.act) return; if (SW.g) { scene.remove(SW.g); for (const m of MAPMESH.sw) scene.remove(m); MAPMESH.sw.length = 0; } VEH.list.length = 0; Object.assign(SW, { g: new THREE.Group(), obst: [], trees: [], mgs: [], blds: [], lamps: [] }); scene.add(SW.g); SW.built = SW.act; buildSweep1(); }
+function swEnsure() { if (SW.built === SW.act) return; if (SW.g) { scene.remove(SW.g); for (const m of MAPMESH.sw) scene.remove(m); MAPMESH.sw.length = 0; } VEH.list.length = 0; PHY.list.length = 0; PHY.deb.length = 0; Object.assign(SW, { g: new THREE.Group(), obst: [], trees: [], mgs: [], blds: [], lamps: [] }); scene.add(SW.g); SW.built = SW.act; buildSweep1(); }
 function swCtx(f) { const g0 = ARENA.g, o0 = ARENA.obst; ARENA.g = SW.g; ARENA.obst = SW.obst; try { f(); } finally { ARENA.g = g0; ARENA.obst = o0; } }
 function swPlane(w, d, m, x, z, y) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); p.rotation.x = -Math.PI / 2; p.position.set(x, y || 0.01, z); p.receiveShadow = true; SW.g.add(p); return p; }
 function swBox(w, h, d, m, x, y, z, block, ry) { const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); g.position.set(x, y, z); if (ry) g.rotation.y = ry; g.castShadow = g.receiveShadow = true; SW.g.add(g); if (block) { const c = Math.abs(Math.cos(ry || 0)), s = Math.abs(Math.sin(ry || 0)), ex = c * w / 2 + s * d / 2, ez = s * w / 2 + c * d / 2; SW.obst.push({ x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez, kind: block, low: h < 1.3 }); } return g; }
@@ -3853,7 +3854,7 @@ function swLampTick(dt) {
   for (const l of SW.lamps) {
     if (!l.L) continue;
     if (l.flick) { l.ft = (l.ft || 0) - dt; if (l.ft <= 0) { l.ft = rand(0.05, 0.5); l.cur = Math.random() < 0.3 ? rand(0, 0.25) : 1; } } else l.cur = 1;
-    const k = l.on ? l.cur : 0; l.L.intensity = l.i * k; l.bulb.material.color.set(k > 0.5 ? '#ffd28a' : '#4a4338');
+    const k = l.on ? l.cur : 0; l.L.intensity = l.i * k; if (l.neon) l.bulb.color.setScalar(k > 0.5 ? 1 : 0.35); else if (!l.str) l.bulb.material.color.set(k > 0.5 ? '#ffd28a' : '#4a4338');
   }
 }
 // 1막 소탕 지도: 세검정 계곡 마을 (북쪽이 인왕산 자락)
@@ -3886,13 +3887,15 @@ function buildSweep1() {
   swBuilding({ name: '계곡 외딴집', x0: -4, z0: -27, x1: 4, z1: -21, ext: plaster, inside: paper, outTint: '#c9c2b2', inTint: '#d4c9a8', floor: 'tex_sw_floor_a.jpg', floorTint: '#c4a467', roof: 'gable', doors: [['s', 0.5, 1.3]], parts: [] });
   // 장독대·연탄·리어카 같은 소품, 세워 둔 차
   swCtx(() => {
-    drum(20.6, -6.8); drum(21.3, -7.4, '#6a5a44'); tires(-21, -6.6, 2);
+    tires(-21, -6.6, 2);
     sandbagWall(5.9, 14.6, 2.4, 0, true);
   });
   makeCar('taxi', 4.6, 11.8, Math.PI); makeCar('taxi', -4.6, -13.5, 0);
   const tr = makeTruckBody('m35', M35_PARTS); tr.root.position.set(20.8, 0, 1.6); tr.root.rotation.y = Math.PI; tr.root.scale.setScalar(0.92); SW.g.add(tr.root); vmodSwap(tr.root, 'truck', 6.1); SW.obst.push({ x0: 19.6, x1: 22, z0: -1.4, z1: 4.6, kind: 'car' });
   const D = SW_DEF[1]; makeCar('jeep', D.jeep[0], D.jeep[1], D.jeep[2], true);
   swProps1();
+  phyDrum(20.6, -6.8, false); phyDrum(19.8, -7.7, false); phyDrum(21.4, -4.6, true); phyDrum(11.4, -12.6, true); phyDrum(4.4, -1.6, false); phyDrum(-5.6, -9.6, false); phyDrum(-4.6, 18.2, false);
+  swAtmo1();
   // 가로등·전신주
   swLamp(-4.2, 14, true); swLamp(4.2, 3.5, true, true); swLamp(-4.2, -8, true); swLamp(4.2, -19, false); swLamp(16, -6.8, true, true);
   // 바닥 얼룩
@@ -3961,8 +3964,8 @@ function swJangdok(x, z, w, d, n) {
   const spots = [];
   for (let i = 0; i < n * 40 && spots.length < n; i++) { const h = spots.length < 2 ? rand(0.68, 0.82) : rand(0.4, 0.62), px = x + rand(-w / 2 + h * 0.6, w / 2 - h * 0.6), pz = z + rand(-d / 2 + h * 0.6, d / 2 - h * 0.6); if (spots.every((s) => Math.hypot(s[0] - px, s[1] - pz) > (s[2] + h) * 0.6)) spots.push([px, pz, h]); }
   spots.sort((a, b) => a[1] - b[1]);
-  for (const [px, pz, h] of spots) { const j = swJar(px, pz, h, h > 0.7 ? 'tall' : 'round'); j.position.y = 0.22; }
-  SW.obst.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, kind: 'crate', low: true });
+  const jars = []; for (const [px, pz, h] of spots) { const j = swJar(px, pz, h, h > 0.7 ? 'tall' : 'round'); j.position.y = 0.22; jars.push({ g: j, x: px, z: pz, h, alive: true }); }
+  const ob = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, kind: 'crate', low: true }; SW.obst.push(ob); phyJang(jars, ob);
 }
 // 연탄 더미: 줄·층 단위로 쌓은 원기둥(윗면은 구멍 난 연탄 사진)
 function swBriqStack(x, z, cols, rows, lay, ry) {
@@ -3980,7 +3983,7 @@ function swCrates(x, z, list, ry) {
   const M = m3Mats(), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry || 0; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, top = 0;
   for (const [ox, oz, oy, s] of list) { const b = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.78, s * 0.82), M.wood); b.position.set(ox, oy + s * 0.39, oz); b.rotation.y = rand(-0.12, 0.12); b.castShadow = b.receiveShadow = true; g.add(b); x0 = Math.min(x0, ox - s / 2); x1 = Math.max(x1, ox + s / 2); z0 = Math.min(z0, oz - s * 0.41); z1 = Math.max(z1, oz + s * 0.41); top = Math.max(top, oy + s * 0.78); }
   SW.g.add(g); const c = Math.abs(Math.cos(ry || 0)), sn = Math.abs(Math.sin(ry || 0)), W = x1 - x0, D = z1 - z0, cx = x + (x0 + x1) / 2, cz = z + (z0 + z1) / 2, ex = c * W / 2 + sn * D / 2, ez = sn * W / 2 + c * D / 2;
-  SW.obst.push({ x0: cx - ex, x1: cx + ex, z0: cz - ez, z1: cz + ez, kind: 'crate', low: top < 1.3 });
+  const ob = { x0: cx - ex, x1: cx + ex, z0: cz - ez, z1: cz + ez, kind: 'crate', low: top < 1.3 }; SW.obst.push(ob); phyCrate(g, ob);
 }
 // Meshy 연탄 리어카(GLB). 오기 전엔 사진 소품
 function swCart(x, z, ry, L) {
@@ -4161,7 +4164,7 @@ function swStart(act) {
   act = act || 1; const Dd = SW_DEF[act];
   setAct(act); D.on = false; SW.act = act;
   clearWorld(); smokeClear(); xfxClear();
-  setMapMode('sweep');
+  setMapMode('sweep'); phyReset(); P.boomT = -9;
   for (const v of VEH.list) { if (v.drive) { v.x = Dd.jeep[0]; v.z = Dd.jeep[1]; v.yaw = Dd.jeep[2]; v.v = 0; v.g.position.set(v.x, 0, v.z); v.g.rotation.set(0, v.yaw, 0); for (const h of v.hl) { if (h.isSpotLight) h.intensity = 0; else h.material.opacity = 0; } vehObst(v, true); } }
   VEH.cur = null;
   for (const B of SW.blds) { B.searched = false; B.k = 0; }
@@ -4234,13 +4237,13 @@ function swHint() {
 }
 function swTick(dt) {
   SW.t += dt; SW.smkCd = Math.max(0, SW.smkCd - dt);
-  swBldTick(dt); swLampTick(dt); dogTick(dt); wsFx(dt);
+  swBldTick(dt); swLampTick(dt); dogTick(dt); wsFx(dt); phyTick(dt); swAtmoTick();
   const p = P.a;
   // 적: 빛에 비치거나 경보가 울린 적만 보인다
   for (const e of SW.enemies) {
     if (!e.ch || e.removed) continue;
     const s = e.sw;
-    if (!e.alive) { if (!e.swDone) { e.swDone = true; if (s.st === 'hide') swSneakKill(e); if (s.st !== 'pow') { SW.killed++; SW.resolved++; if (s.surrT) { SW.surr = 'dead'; feed('외딴집의 적 사살 · 생포 실패', 'bad'); } } } e.hid = false; e.ch.root.visible = true; continue; }
+    if (!e.alive) { if (!e.swDone) { e.swDone = true; if (s.st === 'hide' && G.t - (P.boomT == null ? -9 : P.boomT) > 0.4) swSneakKill(e); if (s.st !== 'pow') { SW.killed++; SW.resolved++; if (s.surrT) { SW.surr = 'dead'; feed('외딴집의 적 사살 · 생포 실패', 'bad'); } } } e.hid = false; e.ch.root.visible = true; continue; }
     if (s.st === 'hide') { const lit = flLit(e); if (lit) { if (!s.spotted) { s.spotted = true; dnum(e.x, 2.5, e.z, s.surrT ? '?' : '!', 'tag gold'); if (!s.surrT) SFX.pin(); } s.seenT = 2.2; } else s.seenT -= dt; e.hid = s.seenT <= 0; }
     e.ch.root.visible = !e.hid; if (e.ch.holder) e.ch.holder.visible = !e.hid && s.st !== 'pow';
   }
@@ -4502,6 +4505,185 @@ function dogRadar(X, Y, k) {
 }
 
 function swSneakKill(e) { SW.sneak = (SW.sneak || 0) + 1; feed('기습 처치 · 소리 없이', 'good'); gainXp(20); for (const o of SW.enemies) if (o !== e && o.alive && o.sw && o.sw.st === 'hide' && !o.sw.surrT && (o.x - e.x) ** 2 + (o.z - e.z) ** 2 < 30 && !blocked(o.x, o.z, e.x, e.z)) o.sw.sus += 0.45; }
+
+// ================= 쏘면 반응하는 소품 (소탕전): 빈 드럼통은 넘어져 구르고, 휘발유 드럼은 새다가 터지고, 궤짝은 맞은 쪽으로 부서지고, 장독은 깨진다
+const PHY = { list: [], deb: [] };
+function obOn(ob) { if (SW.obst.indexOf(ob) < 0) SW.obst.push(ob); if (MAPCUR === 'sweep' && OBST.indexOf(ob) < 0) OBST.push(ob); }
+function obOff(ob) { for (const arr of [SW.obst, OBST]) { const i = arr.indexOf(ob); if (i >= 0) arr.splice(i, 1); } }
+function phyDebClear() { for (const o of PHY.deb) SW.g.remove(o.m); PHY.deb.length = 0; }
+function phyReset() { phyDebClear(); for (const o of PHY.list) o.reset(); }
+function phyDeb(geo, mt, x, y, z, vx, vy, vz, spin, hh) {
+  if (PHY.deb.length > 260) { const o = PHY.deb.shift(); SW.g.remove(o.m); }
+  const m = new THREE.Mesh(geo, mt); m.position.set(x, y, z); m.rotation.set(rand(0, TAU), rand(0, TAU), rand(0, TAU)); m.castShadow = true; SW.g.add(m);
+  PHY.deb.push({ m, vx, vy, vz, sx: rand(-spin, spin), sy: rand(-spin, spin), sz: rand(-spin, spin), rest: false, hh: hh || 0.02 });
+}
+function phyDebTick(dt) {
+  for (const o of PHY.deb) {
+    if (o.rest) continue; const m = o.m;
+    o.vy -= 20 * dt; m.position.x += o.vx * dt; m.position.y += o.vy * dt; m.position.z += o.vz * dt; m.rotation.x += o.sx * dt; m.rotation.y += o.sy * dt; m.rotation.z += o.sz * dt;
+    if (m.position.y < o.hh) { m.position.y = o.hh; o.vy *= -0.28; o.vx *= 0.55; o.vz *= 0.55; o.sx *= 0.4; o.sz *= 0.4; if (Math.abs(o.vy) < 0.9 && Math.hypot(o.vx, o.vz) < 0.35) { o.rest = true; m.rotation.x = 0; m.rotation.z = 0; } }
+  }
+}
+// 폭발 소리는 숨은 적을 깨운다 · 폭발로 죽인 건 기습이 아님
+function swAlertAt(x, z, R) { for (const e of SW.enemies) if (e.alive && e.sw && e.sw.st === 'hide' && !e.sw.surrT && (e.x - x) ** 2 + (e.z - z) ** 2 < R * R) e.sw.sus += 3; }
+function phyBlast(x, z, r) {
+  P.boomT = G.t; swAlertAt(x, z, 12 + r * 2);
+  for (const o of PHY.list) if (o.blast) o.blast(x, z, r);
+}
+function phyHit(o, b, px, pz) { PHY.nHit = (PHY.nHit || 0) + 1; if (o && o.hit && !o.gone) { const l = Math.hypot(b.vx, b.vz) || 1; o.hit(b.dmg || 10, b.vx / l, b.vz / l, px, pz, b.src); } }
+// ---- 드럼통 (빈 것 / 휘발유)
+const _drumGeo = new THREE.CylinderGeometry(0.38, 0.38, 1.02, 18), _bandGeo = new THREE.CylinderGeometry(0.385, 0.385, 0.16, 18, 1, true);
+function phyDrum(x, z, fuel) {
+  const side = skin(mat(fuel ? '#9b2a22' : '#6f7a52', { roughness: 0.6, metalness: 0.35 }), 'tex_drum.jpg', { wrap: 'repeat', rep: [1, 1], tint: fuel ? '#d0604c' : '#8f9a70' }), top = mat(fuel ? '#6e1d16' : '#5d6644', { roughness: 0.55, metalness: 0.4 });
+  const piv = new THREE.Group(), m = new THREE.Mesh(_drumGeo, [side, top, top]); m.castShadow = m.receiveShadow = true; piv.add(m);
+  if (fuel) { const band = new THREE.Mesh(_bandGeo, mat('#e8e0c8', { roughness: 0.7 })); band.position.y = 0.12; m.add(band); }
+  piv.rotation.order = 'YXZ'; SW.g.add(piv);
+  const o = { kind: fuel ? 'fuel' : 'drum', piv, m, fuel, ob: { kind: 'drum', x0: 0, x1: 0, z0: 0, z1: 0, low: true } };
+  o.ob.phy = o;
+  const box = () => { const F = o.F, s = o.lie > 0.5, ex = s ? Math.abs(Math.sin(F)) * 0.51 + Math.abs(Math.cos(F)) * 0.38 : 0.37, ez = s ? Math.abs(Math.cos(F)) * 0.51 + Math.abs(Math.sin(F)) * 0.38 : 0.37; Object.assign(o.ob, { x0: o.x - ex, x1: o.x + ex, z0: o.z - ez, z1: o.z + ez }); };
+  const pose = () => { const s = o.lie, sh = Math.sin(s * Math.PI / 2) * 0.13; piv.position.set(o.x + fwdX(o.F) * sh, Math.max(0.38, 0.51 * (1 - s) + 0.38 * s) + o.y, o.z + fwdZ(o.F) * sh); piv.rotation.set(s * Math.PI / 2 + o.wob * (1 - s), o.F, 0); m.rotation.y = o.roll; };
+  o.reset = () => { Object.assign(o, { x, z, vx: 0, vz: 0, y: 0, vy: 0, F: rand(0, TAU), lie: 0, tipT: 0, wob: 0, wobV: 0, roll: 0, push: 0, hp: fuel ? 28 : 1e9, lit: 0, gone: false, L: null, jetT: 0 }); piv.visible = true; box(); obOn(o.ob); pose(); };
+  const shove = (dx, dz, mag, hop) => {
+    if (o.lie < 0.5) { o.push += mag; o.wobV += mag * 0.9; o.vx += dx * mag * 0.22; o.vz += dz * mag * 0.22; if ((o.push > 3.2 || hop) && o.tipT <= 0 && o.lie === 0) { o.tipT = 0.001; o.F = angTo(dx, dz); o.vx = dx * Math.min(5, mag * 0.6); o.vz = dz * Math.min(5, mag * 0.6); } }
+    else { o.vx += dx * mag * 0.7; o.vz += dz * mag * 0.7; }
+    if (hop) o.vy = Math.max(o.vy, hop);
+  };
+  o.hit = (dmg, dx, dz, px, pz, src) => {
+    shove(dx, dz, dmg * 0.09); spark(px, 0.7, pz, '#ffe2a0', 4); tone(1400 + Math.random() * 500, 0.05, 'square', 0.012, 900);
+    if (fuel && src !== 'ally') { o.hp -= dmg; if (!o.lit && o.hp <= 0) phyIgnite(o, 1.3); else if (!o.lit) { o.leak = (o.leak || 0) + 1; for (let k = 0; k < 3; k++) spark(px, 0.6, pz, '#3a2a10', 2); } }
+  };
+  o.blast = (bx, bz, r) => {
+    if (o.gone) return; const dx = o.x - bx, dz = o.z - bz, d = Math.hypot(dx, dz) || 0.01; if (d > r + 1.4) return;
+    if (fuel && !o.lit) { phyIgnite(o, rand(0.25, 0.6)); }
+    shove(dx / d, dz / d, (r + 1.4 - d) * 4, 3 + (r - d));
+  };
+  o.tick = (dt) => {
+    if (o.gone) return;
+    if (o.tipT > 0 && o.lie < 1) { o.lie = Math.min(1, o.lie + dt / 0.32); if (o.lie >= 1) { SFX.thump(); dust(o.x + fwdX(o.F) * 0.4, o.z + fwdZ(o.F) * 0.4, 1.4); const sg = Math.random() < 0.5 ? 1 : -1, r0 = rand(2.2, 3.6); o.vx += -fwdZ(o.F) * sg * r0; o.vz += fwdX(o.F) * sg * r0; } }
+    o.push *= Math.exp(-2 * dt);
+    o.wobV -= o.wob * 60 * dt; o.wobV *= Math.exp(-5 * dt); o.wob = clamp(o.wob + o.wobV * dt * 0.02, -0.25, 0.25);
+    if (o.y > 0 || o.vy > 0) { o.vy -= 22 * dt; o.y += o.vy * dt; if (o.y <= 0) { o.y = 0; o.vy = o.vy < -3 ? -o.vy * 0.25 : 0; if (o.vy) SFX.thump(); } }
+    const sp = Math.hypot(o.vx, o.vz);
+    if (sp > 0.02) {
+      if (o.lie >= 1) { const fx = fwdX(o.F), fz = fwdZ(o.F), al = o.vx * fx + o.vz * fz, px = o.vx - al * fx, pz = o.vz - al * fz, ka = Math.exp(-5 * dt), kp = Math.exp(-0.8 * dt); o.vx = al * ka * fx + px * kp; o.vz = al * ka * fz + pz * kp; o.roll += Math.sign(px * Math.cos(o.F) - pz * Math.sin(o.F)) * Math.hypot(px, pz) * dt / 0.38; }
+      else { const k = Math.exp(-6 * dt); o.vx *= k; o.vz *= k; }
+      o.x += o.vx * dt; o.z += o.vz * dt;
+      // 벽·차·다른 소품에 부딪히면 튕김
+      const rr = o.lie >= 1 ? 0.44 : 0.38;
+      for (const b of OBST) { if (b === o.ob) continue; const cx = clamp(o.x, b.x0, b.x1), cz = clamp(o.z, b.z0, b.z1), ddx = o.x - cx, ddz = o.z - cz, d2 = ddx * ddx + ddz * ddz; if (d2 < rr * rr && d2 > 1e-6) { const dd = Math.sqrt(d2), nx = ddx / dd, nz = ddz / dd; o.x += nx * (rr - dd); o.z += nz * (rr - dd); const vn = o.vx * nx + o.vz * nz; if (vn < 0) { o.vx -= 1.5 * vn * nx; o.vz -= 1.5 * vn * nz; if (vn < -2.5) { SFX.thump(); if (b.phy && b.phy.blast && b.phy.kind === 'crate') b.phy.hit(30, -nx, -nz, cx, cz, 'player'); } } } }
+      o.x = clamp(o.x, BOUNDS.x0 + 0.5, BOUNDS.x1 - 0.5); o.z = clamp(o.z, BOUNDS.z0 + 0.5, BOUNDS.z1 - 0.5);
+      // 굴러가는 드럼에 치이면
+      if (sp > 3.5) for (const e of G.actors) { if (!e.alive || e.removed || e.team !== FOE || e.static || e.boss) continue; if ((e.x - o.x) ** 2 + (e.z - o.z) ** 2 < 0.7 && (e.drumT || 0) < G.t) { e.drumT = G.t + 0.8; hurt(e, 12 + sp * 4, 'player', { kb: [o.vx * 0.8, o.vz * 0.8], by: '분대장' }); if (e.alive) e.stunT = Math.max(e.stunT, 0.8); } }
+      box();
+    }
+    if (o.lit) {
+      o.lit -= dt; o.jetT -= dt;
+      if (o.jetT <= 0) { o.jetT = 0.06; xfxTex(); xSprite({ hot: true, x: o.x + rand(-0.15, 0.15), y: (o.lie >= 1 ? 0.5 : 1.05), z: o.z + rand(-0.15, 0.15), s0: 0.35, s1: 1.1, life: 0.45, op: 0.9, col: Math.random() < 0.5 ? '#ffb24a' : '#ff7a2a', vy: rand(1.5, 3), vx: rand(-0.5, 0.5), vz: rand(-0.5, 0.5), drag: 2 }); }
+      if (o.L) o.L.intensity = 26 + Math.random() * 14;
+      if (o.lit <= 0) phyExplode(o);
+    }
+    pose();
+  };
+  o.reset(); PHY.list.push(o); return o;
+}
+function phyIgnite(o, fuse) {
+  if (o.lit || o.gone) return; o.lit = fuse; noise(1.4, 0.05, 3200, 'highpass'); tone(160, 0.4, 'sawtooth', 0.02, 90);
+  const L = LPOOL[lpi++ % LPOOL.length]; L.color.set('#ff8a3a'); L.distance = 9; L.position.set(o.x, 1.4, o.z); L.intensity = 30; o.L = L;
+  dnum(o.x, 1.9, o.z, '불붙음!', 'tag gold');
+}
+function phyExplode(o) {
+  if (o.gone) return; o.gone = true; o.lit = 0; o.piv.visible = false; obOff(o.ob); if (o.L) { o.L.intensity = 0; o.L = null; }
+  boom(o.x, o.z, 3.8, '#ffb25a'); blast(o.x, o.z, 3.8, 150, true, { src: 'player', by: '분대장', stag: 80, stun: 1.2 }); scorch(o.x, o.z, 2.4);
+  addZone(o.x, o.z, 2.2, 5, 35); G.shake = Math.max(G.shake, 0.55);
+  if (P.a && Math.hypot(P.a.x - o.x, P.a.z - o.z) < 3.2) hurt(P.a, 28, 'foe', {});
+  const dm = mat('#5a2a1e', { roughness: 0.6, metalness: 0.4 });
+  for (let k = 0; k < 7; k++) { const a = rand(0, TAU), sp = rand(4, 9); phyDeb(new THREE.BoxGeometry(rand(0.2, 0.42), 0.03, rand(0.15, 0.3)), dm, o.x, 0.8, o.z, Math.cos(a) * sp, rand(5, 10), Math.sin(a) * sp, 12, 0.015); }
+}
+// ---- 나무 궤짝: 맞으면 맞은 쪽으로 판자가 튀며 부서짐
+const _plankGeo = new THREE.BoxGeometry(0.5, 0.035, 0.11), _plankGeo2 = new THREE.BoxGeometry(0.32, 0.03, 0.09);
+function phyCrate(g, ob) {
+  const o = { kind: 'crate', g, ob, x: (ob.x0 + ob.x1) / 2, z: (ob.z0 + ob.z1) / 2 }; ob.phy = o;
+  o.reset = () => { o.hp = 26 * g.children.length; o.gone = false; g.visible = true; obOn(ob); };
+  const brk = (dx, dz, sp0) => {
+    o.gone = true; g.visible = false; obOff(ob); const W = m3Mats().wood;
+    g.updateMatrixWorld(true); const v = new THREE.Vector3();
+    for (const c of g.children) { c.getWorldPosition(v); const n = 6; for (let k = 0; k < n; k++) { const s = sp0 * rand(0.6, 1.3); phyDeb(k % 2 ? _plankGeo : _plankGeo2, W, v.x + rand(-0.25, 0.25), v.y + rand(-0.2, 0.2), v.z + rand(-0.25, 0.25), dx * s + rand(-2, 2), rand(2, 5.5), dz * s + rand(-2, 2), 10, 0.018); } }
+    noise(0.35, 0.09, 900); noise(0.2, 0.06, 2600, 'highpass'); dust(o.x, o.z, 2.2);
+  };
+  o.hit = (dmg, dx, dz, px, pz) => { if (o.gone) return; o.hp -= dmg; for (let k = 0; k < 3; k++) spark(px, 0.7, pz, '#c49a66', 4); tone(300 + Math.random() * 120, 0.04, 'triangle', 0.02); if (o.hp <= 0) brk(dx, dz, 4.5); };
+  o.blast = (bx, bz, r) => { if (o.gone) return; const dx = o.x - bx, dz = o.z - bz, d = Math.hypot(dx, dz) || 0.01; if (d < r + 0.9) brk(dx / d, dz / d, 5 + (r + 0.9 - d) * 2.5); };
+  o.reset(); PHY.list.push(o); return o;
+}
+// ---- 장독: 항아리마다 깨짐(파편 + 장이 쏟아진 얼룩). 다 깨지면 돌 단은 넘어갈 수 있음
+const _shardGeo = new THREE.BoxGeometry(0.13, 0.025, 0.09), _shardGeo2 = new THREE.BoxGeometry(0.08, 0.02, 0.06);
+function phyJang(jars, ob) {
+  const o = { kind: 'jang', jars, ob, decs: [], x: (ob.x0 + ob.x1) / 2, z: (ob.z0 + ob.z1) / 2 }; ob.phy = o;
+  o.reset = () => { for (const j of jars) { j.alive = true; j.g.visible = true; } for (const d of o.decs) SW.g.remove(d); o.decs = []; o.gone = false; obOn(ob); };
+  const smash = (j, dx, dz, sp0) => {
+    j.alive = false; j.g.visible = false; const M = m3Mats(), n = 9 + Math.round(j.h * 6);
+    for (let k = 0; k < n; k++) { const a = rand(0, TAU), s = sp0 * rand(0.4, 1.2); phyDeb(k % 3 ? _shardGeo : _shardGeo2, k % 4 === 0 ? M.lid : M.glaze, j.x + Math.cos(a) * 0.2, 0.22 + rand(0.1, j.h), j.z + Math.sin(a) * 0.2, dx * s + Math.cos(a) * 1.5, rand(1.5, 4), dz * s + Math.sin(a) * 1.5, 12, 0.013); }
+    const dec = decal(0, j.x + dx * 0.5, j.z + dz * 0.5, 0.9 + j.h * 0.9, null, 0.85, SW.g); dec.position.y = 0.235; o.decs.push(dec);
+    noise(0.3, 0.08, 3400, 'highpass'); tone(1900, 0.09, 'triangle', 0.025, 800); tone(1200, 0.12, 'triangle', 0.02, 500, 0.04);
+    if (jars.every((q) => !q.alive)) { o.gone = true; obOff(ob); }
+  };
+  o.hit = (dmg, dx, dz, px, pz) => {
+    let best = null, bd = 1e9; for (const j of jars) { if (!j.alive) continue; const d = (j.x - px) ** 2 + (j.z - pz) ** 2; if (d < bd) { bd = d; best = j; } }
+    if (best && bd < 1.2) smash(best, dx, dz, 2.5); else spark(px, 0.3, pz, '#cfd6e6', 3);
+  };
+  o.blast = (bx, bz, r) => { for (const j of jars) { if (!j.alive) continue; const dx = j.x - bx, dz = j.z - bz, d = Math.hypot(dx, dz) || 0.01; if (d < r + 0.6) smash(j, dx / d, dz / d, 3 + (r + 0.6 - d) * 2); } };
+  o.reset(); PHY.list.push(o); return o;
+}
+function phyTick(dt) { for (const o of PHY.list) if (o.tick) o.tick(dt); phyDebTick(dt); }
+
+// ================= 밤거리 분위기: 가설 전구 줄, 여관 간판, 담벼락 표어, 연탄 굴뚝 연기
+function swString(ax, ay, az, bx, by, bz, n, sag) {
+  const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new THREE.Vector3(ax + (bx - ax) * t, ay + (by - ay) * t - Math.sin(t * Math.PI) * sag, az + (bz - az) * t)); }
+  const wire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.012, 4, false), mat('#141414', { roughness: 0.8 })); SW.g.add(wire);
+  const bm = new THREE.MeshBasicMaterial({ color: '#ffd08a' }), hm = new THREE.SpriteMaterial({ map: pfTex(), color: '#ffb35a', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+  for (let i = 1; i < n; i++) { const t = i / n, p = new THREE.Vector3(ax + (bx - ax) * t, ay + (by - ay) * t - Math.sin(t * Math.PI) * sag - 0.12, az + (bz - az) * t); const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), bm); b.position.copy(p); SW.g.add(b); const h = new THREE.Sprite(hm); h.position.copy(p); h.scale.setScalar(0.7); SW.g.add(h); }
+  const mx = (ax + bx) / 2, mz = (az + bz) / 2, L = new THREE.PointLight('#ffb468', 6, 9, 1.6); L.position.set(mx, (ay + by) / 2 - sag - 0.3, mz); SW.g.add(L);
+  SW.lamps.push({ x: mx, z: mz, r: 3.4, on: true, L, i: 6, bulb: { material: bm }, flick: false, str: true });
+}
+function swWallText(B, lines, x, y, z, w, h, o) {
+  o = o || {};
+  const H0 = Math.round(512 * h / w), t = canvasTex(512, H0, (c, W, H) => {
+    if (o.paper) { c.fillStyle = '#d8ccae'; c.fillRect(0, 0, W, H); c.fillStyle = '#9b2a22'; c.fillRect(0, 0, W, H * 0.16); c.fillStyle = '#f1e6c8'; c.font = `900 ${H * 0.09}px 'Noto Sans KR',sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.head || '', W / 2, H * 0.08); }
+    if (o.neon) { c.fillStyle = '#1b0f13'; c.fillRect(0, 0, W, H); c.strokeStyle = '#ff6a8a'; c.lineWidth = 10; c.shadowColor = '#ff2a5a'; c.shadowBlur = 30; c.strokeRect(14, 14, W - 28, H - 28); }
+    c.textAlign = 'center'; c.textBaseline = 'middle'; const top = o.paper ? H * 0.2 : 0, avail = H - top, fs = Math.min(W * (o.neon ? 0.62 : 0.9) / Math.max(...lines.map((L) => L.length)), avail / lines.length * 0.72);
+    c.font = `900 ${fs}px 'Black Han Sans','Noto Sans KR',sans-serif`;
+    if (o.neon) { c.shadowColor = '#ff2a5a'; c.shadowBlur = 40; c.fillStyle = '#ffb3c4'; } else { c.shadowBlur = 0; c.fillStyle = o.color || 'rgba(236,232,220,.92)'; }
+    lines.forEach((L, i) => { c.fillText(L, W / 2, top + avail * (i + 0.5) / lines.length); if (o.neon) c.fillText(L, W / 2, top + avail * (i + 0.5) / lines.length); });
+    if (!o.neon) { c.shadowBlur = 0; c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 1400; i++) { c.fillStyle = `rgba(0,0,0,${Math.random() * (o.paper ? 0.35 : 0.7)})`; c.beginPath(); c.arc(Math.random() * W, Math.random() * H, Math.random() * 3 + 0.4, 0, TAU); c.fill(); } }
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const m = o.neon ? new THREE.MeshBasicMaterial({ map: t, transparent: true }) : new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); pl.position.set(x, y, z); if (o.ry) pl.rotation.y = o.ry; SW.g.add(pl);
+  if (B) { B.fade.push(pl); B.fadeM.push(m); m.opacity = 1; }
+  if (o.neon) { const L = new THREE.PointLight('#ff4a78', 3.5, 6, 1.6); L.position.set(x, y, z + 0.7); SW.g.add(L); SW.lamps.push({ x, z: z + 0.6, r: 2.4, on: true, L, i: 3.5, bulb: m, flick: true, neon: true }); }
+  return pl;
+}
+const SW_CHIM = [];
+function swChimney(B) {
+  const x = B.x1 - 1.1, z = (B.z0 + B.z1) / 2 - (B.z1 - B.z0) / 4, mt = mat('#5a4438', { roughness: 0.95 });
+  const c = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.5, 0.38), mt); c.position.set(x, B.h + 0.75, z); c.castShadow = true; SW.g.add(c);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 0.48), mat('#3a2c24')); cap.position.set(x, B.h + 1.52, z); SW.g.add(cap);
+  B.fade.push(c, cap); B.fadeM.push(c.material, cap.material); c.material.transparent = cap.material.transparent = true;
+  SW_CHIM.push({ x, y: B.h + 1.6, z, B });
+}
+function swAtmo1() {
+  const by = (n) => SW.blds.find((b) => b.name === n);
+  const A = by('계곡 민가'), C2 = by('골목 안 민가'), WH = by('연탄 창고'), L1 = by('계곡 외딴집');
+  // 전구 줄: 가게 앞 처마, 길 건너 전봇대 → 가게 모서리
+  swString(6.3, 2.55, 8.45, 13.7, 2.55, 8.45, 9, 0.35);
+  swString(-4.2, 4.5, 14.0, 6.2, 2.6, 8.45, 10, 0.85);
+  // 여관 간판(네온), 표어, 포스터
+  if (A) { swWallText(A, ['여', '관'], -8.1, 1.75, A.z1 + 0.14, 0.52, 1.25, { neon: true }); swWallText(A, ['반공 방첩'], -14.9, 1.55, A.z1 + 0.13, 2.9, 0.62); }
+  if (C2) swWallText(C2, ['자수하여', '광명 찾자'], -16.9, 1.45, C2.z1 + 0.13, 0.95, 1.3, { paper: true, head: '공 고', color: '#1d1b1a' });
+  if (WH) swWallText(WH, ['연탄 · 숯'], 10.9, 1.7, WH.z1 + 0.13, 2.2, 0.72, { color: 'rgba(150,40,30,.9)' });
+  // 굴뚝 연기
+  SW_CHIM.length = 0; for (const B of [A, C2, L1]) if (B) swChimney(B);
+}
+function swAtmoTick() { if (!rl('chim', 420)) return; for (const c of SW_CHIM) if (c.B.k < 0.5) puff(c.x + rand(-0.05, 0.05), c.y, c.z, 0.32, 3.4, WX.wind * 0.6 + 0.18, 0.6, rand(-0.05, 0.05), 0.24); }
 
 // 집 안팎 길찾기: 다른 쪽에 있으면 문으로, 칸막이에 막히면 틈으로
 function swIn(x, z) { for (const B of SW.blds) if (x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1) return B; return null; }
@@ -7673,7 +7855,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
