@@ -3834,6 +3834,11 @@ function swBuilding(o) {
     for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(W, 0.14, sl), [B.capM, B.capM, rm, B.capM, B.capM, B.capM]); r.position.set(cx, B.h + Math.sin(pitch) * half / 2 + 0.05, cz + s * half / 2); r.rotation.x = s * pitch; r.castShadow = r.receiveShadow = true; SW.g.add(r); B.rf.push(r); }
     const ridge = new THREE.Mesh(new THREE.BoxGeometry(W + 0.1, 0.22, 0.34), mat('#3b3a3a', { roughness: 0.8 })); ridge.position.set(cx, B.h + Math.sin(pitch) * half + 0.1, cz); ridge.castShadow = true; SW.g.add(ridge); B.rf.push(ridge);
     for (const s of [-1, 1]) { const gs = new THREE.Shape(); gs.moveTo(-half, 0); gs.lineTo(half, 0); gs.lineTo(0, Math.sin(pitch) * half); gs.closePath(); const gm = new THREE.Mesh(new THREE.ShapeGeometry(gs), B.capM); gm.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2; gm.position.set(s > 0 ? B.x1 : B.x0, B.h, cz); SW.g.add(gm); B.rf.push(gm); }
+  } else if (o.roof === 'choga') {
+    const rm = a2Mat(strawTex(), { roughness: 1 });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 10, 0, TAU, 0, Math.PI / 2), rm); dome.scale.set(W / 2 + 0.25, 1.3, Dd / 2 + 0.3); dome.position.set(cx, B.h - 0.12, cz); dome.castShadow = dome.receiveShadow = true; SW.g.add(dome); B.rf.push(dome);
+    const eave = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.24, 26, 1, true), rm); eave.scale.set(W / 2 + 0.24, 1, Dd / 2 + 0.29); eave.position.set(cx, B.h - 0.1, cz); SW.g.add(eave); B.rf.push(eave);
+    const rope = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 4, 26), mat('#3a2c18')); rope.rotation.x = Math.PI / 2; rope.scale.set(W / 2 - 0.2, Dd / 2 - 0.15, 1); rope.position.set(cx, B.h + 0.62, cz); SW.g.add(rope); B.rf.push(rope);
   } else {
     const rm = swTexM(o.roofTex || 'tex_sw_slate.jpg', [W / 2.2, Dd / 2.2], o.roofTint || '#8d9196', { roughness: 0.7, metalness: 0.15 });
     const r = new THREE.Mesh(new THREE.BoxGeometry(W, 0.16, Dd), [B.capM, B.capM, rm, B.capM, B.capM, B.capM]); r.position.set(cx, B.h + 0.2, cz); r.rotation.x = -0.06; r.castShadow = r.receiveShadow = true; SW.g.add(r); B.rf.push(r);
@@ -4151,6 +4156,7 @@ function swCivFound(a) {
 }
 function swCivTick(a, dt) {
   const c = a.cv; if (a.removed) return;
+  if (c.st === 'tied') { collide(a); return; }
   if (c.st === 'hide') { if (flLit(a, true) || (P.a && Math.hypot(P.a.x - a.x, P.a.z - a.z) < 4.5 && !blocked(P.a.x, P.a.z, a.x, a.z))) swCivFound(a); return; }
   const pt = c.path[c.i] || SW_DEF[SW.act].extract, dx = pt[0] - a.x, dz = pt[1] - a.z, d = Math.hypot(dx, dz);
   if (d < 0.7) { c.i++; if (c.i >= c.path.length && Math.hypot(a.x - SW_DEF[SW.act].extract[0], a.z - SW_DEF[SW.act].extract[1]) < 2.5) { c.done = true; a.alive = false; a.removed = true; removeBody(a.ch); if (a.label) { a.label.remove(); a.label = null; } SW.saved++; feed('민간인 대피 ' + SW.saved, 'good'); gainXp(25); } return; }
@@ -5209,6 +5215,278 @@ SW_DEF[67] = {
     radio('분대장', '손전등 끈다. 억새 속으로 붙어서 간다. 탐조등 조심해.');
   },
   other: ['1막 · 1·21 사태로', () => { swExit(); R.act = 1; saveGame(); showTitle(); }]
+};
+
+// ================= 2막 소탕전 '고비골 소탕' (1968.11.3 새벽, 삼척 산골 마을 · 가상의 마을)
+const SKY_T2 = { bg: '#070b12', fn: 27, hs: '#56668e', hg: '#1d1c14', hi: 0.98, sc: '#bcc6e6', si: 1.12, ex: 1.18, day: false };
+const T2 = { yard: [0.5, -0.2], hut: [-12.4, -26.2], rx: [], crumbs: [], fireL: null, hutFire: null, freed: false, hutDone: false };
+const T2_PATH = [[0.5, -10.2], [1.6, -13.2], [5, -16.4], [5.6, -19.6], [1.4, -22.8], [-3.6, -24.4], [-8.8, -25.2]];
+const T2_HIST = [
+  '1968년 10월 30일부터 11월 2일까지 북한 124군부대 무장공비 120명이 울진·삼척 해안으로 침투했습니다. 태백산맥에 유격 거점을 만들려던 작전이었습니다.',
+  '이들은 산골 마을에 들어가 주민들을 한데 모아 위협했고, 따르지 않는 주민을 해쳤습니다.',
+  '살아남은 주민들의 신고로 군경과 향토예비군의 소탕 작전이 곧바로 시작됐습니다. 1·21 사태 뒤 만들어진 향토예비군은 길목 매복과 산악 수색에 나섰습니다.',
+  '소탕 작전은 58일 동안 이어졌습니다. 120명 가운데 111명이 사살되고 5명이 생포됐으며 2명은 자수했습니다. 1968년 11월 29일 대간첩대책본부 발표로는 민간인 16명을 포함해 49명이 목숨을 잃었습니다.'
+];
+function t2Wall(x0, z0, x1, z1, h) {
+  h = h || 1.15; const m = swTexM('tex_stonewall.jpg', [Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0)) / 2, h / 2], '#9a9284');
+  const L = Math.hypot(x1 - x0, z1 - z0), along = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+  return swBox(along ? L : 0.55, h, along ? 0.55 : L, m, (x0 + x1) / 2, h / 2, (z0 + z1) / 2, 'wall');
+}
+function t2Hay(x, z, s) {
+  s = s || 1; const m = a2Mat(strawTex(), { roughness: 1 });
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.85 * s, 0.95 * s, 1.1 * s, 14), m); c.position.set(x, 0.55 * s, z); c.castShadow = c.receiveShadow = true; SW.g.add(c);
+  const t = new THREE.Mesh(new THREE.ConeGeometry(1.0 * s, 0.9 * s, 14), m); t.position.set(x, 1.1 * s + 0.42 * s, z); t.castShadow = true; SW.g.add(t);
+  SW.obst.push({ x0: x - 0.8 * s, x1: x + 0.8 * s, z0: z - 0.8 * s, z1: z + 0.8 * s, kind: 'crate', low: true });
+}
+function t2Jangseung(x, z, top, txt, col) {
+  const t = canvasTex(128, 512, (c, W, H) => {
+    c.fillStyle = '#6b5a44'; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 260; i++) { c.strokeStyle = Math.random() < 0.5 ? 'rgba(40,30,20,.35)' : 'rgba(150,130,100,.25)'; c.beginPath(); const y = Math.random() * H; c.moveTo(0, y); c.lineTo(W, y + rand(-6, 6)); c.stroke(); }
+    c.fillStyle = col; c.fillRect(8, 6, W - 16, 120);
+    c.fillStyle = '#1c140c'; c.beginPath(); c.ellipse(40, 58, 13, 9, 0, 0, TAU); c.ellipse(88, 58, 13, 9, 0, 0, TAU); c.fill();
+    c.fillStyle = '#efe4c8'; c.fillRect(36, 96, 56, 14); c.fillStyle = '#1c140c'; for (let k = 0; k < 6; k++) c.fillRect(37 + k * 9.4, 96, 2, 14);
+    c.fillStyle = '#1c140c'; c.font = "900 54px 'Black Han Sans','Noto Sans KR',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle';
+    [...txt].forEach((ch, i) => c.fillText(ch, W / 2, 168 + i * 66));
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 2.6, 10), [new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), mat('#4a3c2a'), mat('#4a3c2a')]); p.position.set(x, 1.3, z); p.rotation.y = Math.PI; p.castShadow = true; SW.g.add(p);
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.3, 10), mat(top)); hat.position.set(x, 2.72, z); SW.g.add(hat);
+  SW.obst.push({ x0: x - 0.25, x1: x + 0.25, z0: z - 0.25, z1: z + 0.25, kind: 'pole' });
+}
+function t2Fire(x, z, r, i) {
+  const lm = mat('#3b2a1a', { roughness: 0.9 });
+  for (let k = 0; k < 5; k++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.9, 6), lm); lg.rotation.set(Math.PI / 2 - 0.35, k * TAU / 5, 0, 'YXZ'); lg.position.set(x, 0.18, z); SW.g.add(lg); }
+  for (let k = 0; k < 8; k++) { const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14, 0), mat('#5e5a54')); st.position.set(x + Math.cos(k * TAU / 8) * 0.55, 0.07, z + Math.sin(k * TAU / 8) * 0.55); SW.g.add(st); }
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffb24a' })); core.position.set(x, 0.25, z); SW.g.add(core);
+  const L = new THREE.PointLight('#ff9a3c', i, r * 1.6, 1.5); L.position.set(x, 1.0, z); SW.g.add(L);
+  const l = { x, z, r, on: true, L, i, i0: i, bulb: core, str: true, fire: true }; SW.lamps.push(l);
+  SW.obst.push({ x0: x - 0.5, x1: x + 0.5, z0: z - 0.5, z1: z + 0.5, kind: 'crate', low: true });
+  return l;
+}
+function t2Tracks() {
+  const geo = new THREE.PlaneGeometry(0.13, 0.26), m = new THREE.MeshBasicMaterial({ color: '#1b150e', transparent: true, opacity: 0.55, depthWrite: false });
+  const pts = [];
+  for (let i = 0; i < T2_PATH.length - 1; i++) { const [ax, az] = T2_PATH[i], [bx, bz] = T2_PATH[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.floor(L / 0.62); for (let k = 0; k < n; k++) pts.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n, Math.atan2(bx - ax, bz - az)]); }
+  const im = new THREE.InstancedMesh(geo, m, pts.length * 2), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), sc = new THREE.Vector3(1, 1, 1), pv = new THREE.Vector3();
+  let n = 0;
+  pts.forEach(([x, z, yaw], i) => { for (const lane of [-0.5, 0.5]) { const side = (i % 2 ? 1 : -1) * 0.13 + lane; e3.set(-Math.PI / 2, yaw + rand(-0.15, 0.15), 0, 'YXZ'); q.setFromEuler(e3); pv.set(x + Math.cos(yaw) * side, 0.018, z - Math.sin(yaw) * side); m4.compose(pv, q, sc); im.setMatrixAt(n++, m4); } });
+  im.count = n; SW.g.add(im); T2.trackM = m;
+}
+function t2Hut(x, z) {
+  const m = a2Mat(strawTex(), { roughness: 1, color: '#8a7a5a' }), lm = mat('#3a2c1c', { roughness: 0.9 });
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.12, 2.0), m); p.position.set(x, 0.85, z + s * 0.62); p.rotation.x = s * 0.95; p.castShadow = p.receiveShadow = true; SW.g.add(p); }
+  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 6), lm); ridge.rotation.z = Math.PI / 2; ridge.position.set(x, 1.62, z); SW.g.add(ridge);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 2.2), m); back.position.set(x - 1.85, 0.75, z); SW.g.add(back);
+  SW.obst.push({ x0: x - 1.95, x1: x + 1.95, z0: z - 1.35, z1: z - 0.95, kind: 'wall' });
+  SW.obst.push({ x0: x - 2.0, x1: x - 1.7, z0: z - 1.2, z1: z + 0.6, kind: 'wall' });
+  swSacks3D(x + 0.6, z - 0.55, 0, 2); swCrates(x + 2.6, z + 0.8, [[0, 0, 0, 0.6], [0.6, 0, 0, 0.55]]);
+}
+function buildT2() {
+  const g = SW.g;
+  SW.bounds = { x0: -26, x1: 27, z0: -31, z1: 26 };
+  const ground = skin(mat('#857f5c', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#958e66' });
+  swPlane(130, 130, ground, 0, -3, -0.004);
+  const hill = skin(mat('#5c5a3e', { roughness: 1 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [12, 4], tint: '#6f6c4a' });
+  swPlane(70, 22, hill, 0, -24, 0.003);
+  const dirt = (rx, rz) => skin(mat('#6d604c', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [rx, rz], tint: '#86786a' });
+  swPlane(3.2, 22, dirt(1, 7), 0, 15, 0.01); swPlane(40, 2.4, dirt(13, 1), 0, 5.6, 0.011); swPlane(2.2, 9, dirt(1, 3), -13.6, 9.4, 0.011); swPlane(2.2, 9, dirt(1, 3), 12.4, 9.6, 0.012);
+  swPlane(2.2, 9, dirt(1, 3), -6.4, -8, 0.011); swPlane(2.2, 9, dirt(1, 3), 8, -8, 0.011);
+  for (let i = 0; i < T2_PATH.length - 1; i++) { const [ax, az] = T2_PATH[i], [bx, bz] = T2_PATH[i + 1], L = Math.hypot(bx - ax, bz - az); const p = swPlane(1.6, L + 0.8, dirt(1, L / 3), (ax + bx) / 2, (az + bz) / 2, 0.013); p.rotation.z = Math.atan2(bx - ax, bz - az); }
+  // 논 (추수 끝, 그루터기) + 논두렁
+  const stub = canvasTex(256, 256, (c, W, H) => { c.fillStyle = '#5f5638'; c.fillRect(0, 0, W, H); for (let y = 6; y < H; y += 16) for (let x = 4; x < W; x += 9) { c.strokeStyle = 'rgba(196,170,104,.55)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + rand(-2, 2), y - 6); c.stroke(); } for (let i = 0; i < 200; i++) { c.fillStyle = 'rgba(30,24,14,.2)'; c.fillRect(Math.random() * W, Math.random() * H, 6, 3); } });
+  stub.wrapS = stub.wrapT = THREE.RepeatWrapping;
+  const dm = mat('#6a5c44', { roughness: 1 });
+  for (const [x0, x1, z0, z1] of [[-24, -2.4, 9, 17], [-24, -2.4, 18, 25.5], [2.4, 26, 9, 17], [2.4, 26, 18, 25.5]]) {
+    const t = stub.clone(); t.needsUpdate = true; t.repeat.set((x1 - x0) / 4, (z1 - z0) / 4);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); pl.rotation.x = -Math.PI / 2; pl.position.set((x0 + x1) / 2, 0.006, (z0 + z1) / 2); pl.receiveShadow = true; g.add(pl);
+    for (const [a, b, c, d] of [[x0, x1, z0, z0], [x0, x1, z1, z1], [x0, x0, z0, z1], [x1, x1, z0, z1]]) { const dk = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.36, b - a), 0.2, Math.max(0.36, d - c)), dm); dk.position.set((a + b) / 2, 0.1, (c + d) / 2); dk.receiveShadow = true; g.add(dk); }
+  }
+  for (const [x, z, s] of [[-18, 13, 1], [-15.6, 14.2, 0.85], [-9, 21.6, 1], [11, 13.6, 1], [13.4, 12.6, 0.9], [19, 22, 1], [8, 22.8, 0.8]]) t2Hay(x, z, s);
+  // 장승: 마을 입구
+  t2Jangseung(-2.4, 16.6, '#3d2f22', '천하대장군', '#b04a32'); t2Jangseung(2.4, 16.6, '#3d2f22', '지하여장군', '#3f6a8a');
+  // 집: 흙벽 초가 (들어갈 수 있음)
+  const wall = 'tex_sw_plaster.jpg', fl = 'tex_sw_floor_a.jpg';
+  const H1 = swBuilding({ name: '이장 집', x0: -4.5, z0: -9.2, x1: 5.5, z1: -3.6, ext: wall, outTint: '#b49a72', inside: 'tex_sw_paper.jpg', inTint: '#cdb990', floor: fl, floorTint: '#a8885a', roof: 'choga', doors: [['s', 0.5, 1.3], ['n', 0.5, 1.1]], parts: [[0.5, -9.2, 0.5, -3.6, [[0.5, 1.1]]]], bulb: [[-2, -6.4, 0.32], [3, -6.4, 0.28]] });
+  swBuilding({ name: '아랫집', x0: -17, z0: -2, x1: -10.6, z1: 2.6, ext: wall, outTint: '#ab9470', inside: 'tex_sw_paper.jpg', inTint: '#c7b48c', floor: fl, floorTint: '#9c7f55', roof: 'choga', doors: [['s', 0.5, 1.3]], parts: [], bulb: [[-13.8, 0.3, 0.25]] });
+  swBuilding({ name: '감나무집', x0: 9.6, z0: -1.2, x1: 16, z1: 3.4, ext: wall, outTint: '#b09872', inside: 'tex_sw_paper.jpg', inTint: '#c7b48c', floor: fl, floorTint: '#9c7f55', roof: 'choga', doors: [['s', 0.4, 1.3]], parts: [], bulb: [[12.8, 1.1, 0.25]] });
+  swBuilding({ name: '윗집', x0: -16, z0: -15.2, x1: -9.6, z1: -10.6, ext: wall, outTint: '#a8916e', inside: 'tex_sw_paper.jpg', inTint: '#c2af88', floor: fl, floorTint: '#987b52', roof: 'choga', doors: [['e', 0.5, 1.3]], parts: [], bulb: [[-12.8, -12.9, 0.2]] });
+  swBuilding({ name: '외딴 초가', x0: 10.6, z0: -14.4, x1: 17, z1: -9.8, ext: wall, outTint: '#a58f6c', inside: 'tex_sw_paper.jpg', inTint: '#c2af88', floor: fl, floorTint: '#987b52', roof: 'choga', doors: [['w', 0.5, 1.3]], parts: [], bulb: [[13.8, -12.1, 0.2]] });
+  // 집 안 살림: 밥상·이불·자루
+  const tm = mat('#5c3f26', { roughness: 0.8 }), qm = mat('#7d3a3a', { roughness: 1 }), qm2 = mat('#3a5a7d', { roughness: 1 });
+  swBox(1.0, 0.32, 0.7, tm, -2.2, 0.16, -5.6, false); swBox(1.4, 0.3, 0.6, qm, -3.4, 0.15, -8.4, false); swBox(1.4, 0.3, 0.6, qm2, 3.8, 0.15, -8.4, false);
+  swSacks3D(3.6, -4.6, 0, 3); swSacks3D(-15.6, -14.2, 0, 2); swSacks3D(15.6, -10.6, 0, 2); swBox(1.2, 0.3, 0.6, qm, -15.4, 1.6, 0.15, false); swBox(1.2, 0.3, 0.6, qm2, 14.6, 2.6, 0.15, false);
+  // 이장 집 마당: 돌담 + 싸리문, 모닥불
+  t2Wall(-5.6, -3.4, -5.6, 3.8); t2Wall(6.6, -3.4, 6.6, 3.8); t2Wall(-5.6, 3.8, -0.4, 3.8); t2Wall(1.6, 3.8, 6.6, 3.8);
+  t2Wall(-17.6, 3.2, -10, 3.2, 1.05); t2Wall(9.2, 4.0, 16.6, 4.0, 1.05); t2Wall(-17, -16, -9.6, -16, 1.05);
+  T2.fireL = t2Fire(0.5, -0.2, 7.5, 9);
+  // 장독대·장작·지게
+  swJangdok(-14.6, 4.8, 2.4, 1.1, 6); swJangdok(13.6, 5.6, 2.2, 1.0, 5); swJangdok(-1.8, -10.8, 2.2, 1.0, 5);
+  const lw = mat('#5a4430', { roughness: 0.9 });
+  for (const [x, z] of [[-17.8, -0.4], [16.8, 1.2], [6.0, -6.2]]) { for (let r = 0; r < 4; r++) for (let k = 0; k < 6 - r; k++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.3, 7), lw); lg.rotation.set(0, 0, 0); lg.rotation.x = Math.PI / 2; lg.position.set(x + (k - (5 - r) / 2) * 0.21, 0.1 + r * 0.19, z); lg.castShadow = true; g.add(lg); } SW.obst.push({ x0: x - 0.7, x1: x + 0.7, z0: z - 0.7, z1: z + 0.7, kind: 'crate', low: true }); }
+  // 우물
+  const wl = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.85, 0.8, 16, 1, true), swTexM('tex_stonewall.jpg', [3, 0.5], '#9a9284')); wl.position.set(-6.8, 0.4, 7.4); wl.material.side = THREE.DoubleSide; g.add(wl);
+  const wtr = new THREE.Mesh(new THREE.CircleGeometry(0.75, 16), new THREE.MeshStandardMaterial({ color: '#0b1218', roughness: 0.1, metalness: 0.6 })); wtr.rotation.x = -Math.PI / 2; wtr.position.set(-6.8, 0.3, 7.4); g.add(wtr);
+  for (const s of [-1, 1]) swBox(0.12, 1.8, 0.12, lw, -6.8 + s * 0.85, 0.9, 7.4, false); swBox(1.9, 0.12, 0.14, lw, -6.8, 1.8, 7.4, false);
+  SW.obst.push({ x0: -7.7, x1: -5.9, z0: 6.5, z1: 8.3, kind: 'crate', low: true });
+  // 외양간
+  for (const [x, z] of [[18.4, 4.2], [23.6, 4.2], [18.4, 8.6], [23.6, 8.6]]) swBox(0.16, 2.3, 0.16, lw, x, 1.15, z, false);
+  const sr = new THREE.Mesh(new THREE.BoxGeometry(6, 0.16, 5.2), a2Mat(strawTex(), { roughness: 1 })); sr.position.set(21, 2.4, 6.4); sr.rotation.x = 0.18; sr.castShadow = true; g.add(sr);
+  swBox(5.4, 1.3, 0.12, lw, 21, 0.65, 8.6, 'wall'); t2Hay(20, 7.2, 0.6); t2Hay(22.4, 7.4, 0.55);
+  // 산속 은신처 (움막) + 모닥불
+  t2Hut(T2.hut[0], T2.hut[1]); T2.hutFire = t2Fire(-9.8, -24.0, 5, 4);
+  t2Tracks();
+  // 바위·나무
+  const rk = skin(mat('#6f6c66', { roughness: 1 }), 'tex_stonewall.jpg', { wrap: 'mirror', rep: [1, 1], tint: '#7b7870' });
+  for (const [x, z, s] of [[-20, -19, 1.6], [16, -22, 1.4], [22, -16, 1.2], [-4.6, -18.6, 1.0], [9.4, -26, 1.3], [-21, -8, 1.2], [21, -4, 1.0], [-6, -29, 1.4]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rk); r.position.set(x, s * 0.45, z); r.rotation.set(rand(0, 3), rand(0, 3), 0); r.scale.y = 0.6; r.castShadow = r.receiveShadow = true; g.add(r); SW.obst.push({ x0: x - s * 0.75, x1: x + s * 0.75, z0: z - s * 0.75, z1: z + s * 0.75, kind: 'rock' }); }
+  const T = [];
+  for (let i = 0; i < 70; i++) { const x = rand(-34, 34), z = rand(-46, -28); T.push({ x, z, h: rand(6, 9.5), v: Math.floor(rand(0, 4)) }); }
+  for (let i = 0; i < 28; i++) { const x = rand(-25, 26), z = rand(-27.5, -16.5); if (Math.hypot(x - T2.hut[0], z - T2.hut[1]) < 4.6 || T2_PATH.some(([px, pz]) => Math.hypot(px - x, pz - z) < 2.4) || (x > 9.5 && x < 18 && z > -16)) continue; T.push({ x, z, h: rand(5, 8), v: Math.floor(rand(0, 4)) }); SW.obst.push({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3, kind: 'tree' }); }
+  for (let i = 0; i < 18; i++) T.push({ x: rand(-40, -27.5), z: rand(-31, 26), h: rand(5, 8), v: Math.floor(rand(0, 4)) });
+  for (let i = 0; i < 18; i++) T.push({ x: rand(28, 40), z: rand(-31, 26), h: rand(5, 8), v: Math.floor(rand(0, 4)) });
+  buildTrees(T, 'sw', 'tex_trees.webp', '#4a5560');
+  const fls = [], fx = () => (Math.random() < 0.5 ? -1 : 1);
+  for (const [x, z] of [[-8.4, -1.6], [8.4, 4.6], [-18.6, 6.4], [17.8, -6], [-7.8, -13.8], [8.6, -15.2], [-19.4, -12], [24.4, 1.2]]) fls.push({ x, z, v: 0, h: rand(5.8, 7.4), fx: fx() });
+  for (let i = 0; i < 46; i++) { const x = rand(-25, 26), z = rand(-27, -15); if (Math.hypot(x - T2.hut[0], z - T2.hut[1]) < 3.6) continue; fls.push({ x, z, v: Math.random() < 0.6 ? 3 : 2, h: rand(1.0, 2.2), fx: fx() }); }
+  for (let i = 0; i < 22; i++) { const x = rand(-25, 26), z = rand(5, 9); if (Math.abs(x) < 8) continue; fls.push({ x, z, v: 3, h: rand(0.8, 1.4), fx: fx() }); }
+  rdBillboards('tex2_flora.webp', fls, '#b3aa8c');
+  makeCar('jeep', SW_DEF[2].jeep[0], SW_DEF[2].jeep[1], SW_DEF[2].jeep[2], true);
+  for (let i = 0; i < 14; i++) decal(pick([0, 1, 3]), rand(-20, 20), rand(-26, 22), rand(1.6, 3), null, 0.4, g);
+}
+// ---- 향토예비군 2명: 지나온 길을 따라오고, 들킨 적만 쏜다
+function t2Allies(x, z) {
+  T2.rx = [];
+  ['예비군 1', '예비군 2'].forEach((n, i) => {
+    const a = newActor({ name: n, x: x + (i ? 0.9 : -0.9), z: z + 1.8, team: FRIEND, hp: 140, maxhp: 140, t2x: true, ri: i, yaw: Math.PI, cd: rand(0.3, 0.8), r: 0.38 });
+    a.ch = makeBody('swat', { skin: SKIN.unit.reserve, gun: 'k1a', ring: '#4fb6ff', ringA: 0.6, scale: 0.97 }); play(a.ch, 'idle');
+    addLabel(a, 'nm', '예비군'); T2.rx.push(a);
+  });
+}
+function t2Ally(a, dt) {
+  const p = P.a; if (!p) return;
+  a.cd -= dt;
+  const tg = nearest(a, FOE, 16, true, (e) => !e.hid && e.sw && e.sw.st === 'alert');
+  const C = T2.crumbs, lag = 3 + a.ri * 3, pt = VEH.cur ? null : C.length > lag ? C[C.length - 1 - lag] : null;
+  let gx = pt ? pt[0] : p.x + (a.ri ? 1 : -1) * 1.2, gz = pt ? pt[1] : p.z + 1.8;
+  const dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz);
+  let mv = 0;
+  if (d > 16 && !tg) { a.x = gx; a.z = gz; }
+  else if (d > 0.5 && !(tg && d < 5)) { mv = Math.min(5.2, d * 2.4); steer(a, dx / d, dz / d, mv, dt); } else collide(a);
+  if (tg) {
+    const yaw = angTo(tg.x - a.x, tg.z - a.z); a.yaw = angLerp(a.yaw, yaw, 1 - Math.exp(-12 * dt));
+    if (a.cd <= 0) { a.cd = rand(0.45, 0.75); fire(a, yaw + rand(-0.07, 0.07), { spd: 60, range: 17, dmg: 11, stag: 1 }); if (rl('t2S', 90)) SFX.eshot(); }
+  } else if (mv > 0.3) a.yaw = angLerp(a.yaw, angTo(dx, dz), 1 - Math.exp(-8 * dt));
+  if (a.ch.lockT > 0) a.ch.lockT -= dt;
+  else if (mv > 0.3) play(a.ch, tg ? 'runGun' : 'walk', tg ? mv / NAT.runGun : mv / NAT.walk); else play(a.ch, tg ? 'aim' : 'idle');
+}
+function t2YardGuards() { return SW.enemies.filter((e) => e.alive && e.sw && e.sw.yard && !e.sw.surrT); }
+function t2NearYard() { const p = P.a; return !T2.freed && p && Math.hypot(p.x - T2.yard[0], p.z - T2.yard[1]) < 3.2; }
+function t2Release() {
+  if (T2.freed) return;
+  if (t2YardGuards().length) { feed('마당 감시병이 남아 있습니다', 'bad'); return; }
+  T2.freed = true; SFX.pin(); gainXp(80); banner('주민 구출', '붙잡혀 있던 주민 6명을 풀어 줬습니다');
+  for (const a of SW.civs) if (a.alive && a.cv && a.cv.st === 'tied') { a.cv.st = 'run'; SW.found++; if (a.label) { a.label.remove(); a.label = null; } addLabel(a, 'nm civ', a.cv.hurt ? '부상 주민' : '주민'); }
+  radio('이장', '고맙소… 저놈들 셋이 산으로 올라갔소. 발자국이 남았을 거요.');
+  radio('분대장', '주민들은 신작로로 내려보내. 번개, 냄새 맡아. 발자국 따라간다.');
+  if (T2.trackM) T2.trackM.opacity = 0.85;
+  if (!T2.hutDone) setMarker(T2.hut[0] + 1.5, T2.hut[1] + 2, '산속 은신처');
+}
+function t2Use() {
+  const v = vehNear(); if (v) { vehEnter(v); return; }
+  if (t2NearYard()) t2Release();
+}
+function t2Hint() {
+  if (VEH.cur) return ['<kbd>G</kbd> 내리기', '내리기 버튼', '내리기'];
+  if (vehNear()) return ['<kbd>G</kbd> 지프 타기', '타기 버튼 · 지프', '타기'];
+  if (t2NearYard()) return t2YardGuards().length ? ['마당 감시병부터 처리하세요 (' + t2YardGuards().length + '명)', '감시병부터 처리', '구출'] : ['<kbd>G</kbd> 주민 풀어 주기', '구출 버튼 · 주민 풀어 주기', '구출'];
+  return ['', '', '구출'];
+}
+function t2CanUse() { return !!VEH.cur || !!vehNear() || t2NearYard(); }
+function t2Tick(dt) {
+  const p = P.a; if (!p) return;
+  const C = T2.crumbs, last = C[C.length - 1];
+  if (!VEH.cur && (!last || (p.x - last[0]) ** 2 + (p.z - last[1]) ** 2 > 0.6)) { C.push([p.x, p.z]); if (C.length > 60) C.shift(); }
+  for (const l of [T2.fireL, T2.hutFire]) if (l) { l.ft = (l.ft || 0) - dt; if (l.ft <= 0) { l.ft = rand(0.05, 0.14); l.i = l.i0 * rand(0.7, 1.15); } if (rl('t2f' + l.x, 130)) { xfxTex(); xSprite({ hot: true, x: l.x + rand(-0.15, 0.15), y: 0.35, z: l.z + rand(-0.15, 0.15), s0: 0.35, s1: 0.9, life: 0.5, op: 0.85, col: Math.random() < 0.5 ? '#ffb24a' : '#ff7a2a', vy: rand(1.2, 2.2) }); } if (rl('t2s' + l.x, 520)) puff(l.x, 1.4, l.z, rand(0.8, 1.3), 2.6, rand(-0.2, 0.2), 0.9, rand(-0.2, 0.2), 0.35); }
+  // 붙잡힌 주민: 감시병이 들키면 엎드린다
+  const alarmY = SW.enemies.some((e) => e.alive && e.sw && e.sw.yard && e.sw.st === 'alert');
+  for (const a of SW.civs) if (a.alive && a.cv && a.cv.st === 'tied') play(a.ch, alarmY ? 'kneel' : 'kneelUp');
+  // 은신처
+  const hutE = SW.enemies.filter((e) => e.sw && e.sw.hut), hutLeft = hutE.filter((e) => e.alive && !e.sw.surrT).length;
+  if (!T2.hutDone && hutE.length && hutLeft === 0) { T2.hutDone = true; banner('은신처 소탕', '산속 움막의 무장공비를 소탕했습니다'); SFX.clear(); gainXp(80); radio('통제실', '확인했다, 알파1. 이 무리는 끝났다.'); if (!T2.freed) { radio('분대장', '마을에 아직 붙잡힌 주민이 있다. 내려간다.'); setMarker(T2.yard[0], T2.yard[1] + 2, '이장 집 마당'); } }
+  if (SW.ph === 'search' && T2.freed && T2.hutDone) { SW.ph = 'extract'; const X = SW_DEF[2].extract; setMarker(X[0], X[1], '신작로 집결지'); banner('작전 완료', '신작로 집결지로 돌아가세요'); radio('통제실', '수고했다. 주민들은 신작로에서 인계한다. 집결지로 와라.'); }
+  if (SW.ph === 'extract') { const X = SW_DEF[2].extract; if (Math.hypot(p.x - X[0], p.z - X[1]) < 3.4) { SW.ph = 'done'; setTimeout(() => endGame(true), 600); } }
+  for (const a of T2.rx) if (!a.alive && !a.rxDead) { a.rxDead = true; T2.lost = (T2.lost || 0) + 1; feed(a.name + ' 전사', 'bad'); radio('분대장', '예비군이 당했다! 엄폐해!'); }
+}
+function t2Setup() {
+  Object.assign(T2, { crumbs: [], freed: false, hutDone: false, lost: 0 });
+  if (T2.trackM) T2.trackM.opacity = 0.5;
+  t2Allies(SW_DEF[2].start[0], SW_DEF[2].start[1]);
+  // 이장 집 마당: 감시병 3 + 싸리문 1
+  swHide('rifle', -3.6, 0.8, -Math.PI * 0.6, { yard: true, pose: 'idle', react: 0.9 });
+  swHide('grunt', 4.6, -1.4, Math.PI * 0.55, { yard: true, pose: 'idle', react: 0.9 });
+  swHide('nader', 1.2, -2.7, 0.2, { yard: true, pose: 'idle', react: 1.0 });
+  swHide('grunt', 0.5, 4.6, 0, { yard: true, pose: 'idle', react: 0.8 });
+  // 집 안: 뒤지는 중
+  swHide('grunt', -12.6, -13.1, Math.PI / 2, { bld: '윗집' });
+  swHide('rusher', 14, -12.4, -Math.PI / 2, { bld: '외딴 초가' });
+  // 산길 보초
+  swHide('grunt', 5.4, -19.8, 0.15, { react: 0.9 });
+  // 산속 움막
+  swHide('rifle', -12.2, -26.0, 0.4, { hut: true, pose: 'kneelUp', react: 1.2 });
+  swHide('nader', -9.0, -22.8, Math.PI * 0.1, { hut: true, react: 1.0 });
+  swHide('sniper', -15.4, -23.2, 0.3, { hut: true, react: 1.1 });
+  // 붙잡힌 주민 6명: 모닥불 둘레
+  const path = [[0.5, 4.4], [0.5, 7], [0, 12], [0, 18], SW_DEF[2].extract];
+  [['woman', '할머니'], ['office', '이장'], ['student', '학생'], ['woman', '아주머니'], ['office', '아저씨'], ['student', '소년']].forEach(([k, n], i) => {
+    const an = i * TAU / 6 + 0.3, x = T2.yard[0] + Math.cos(an) * 1.9, z = T2.yard[1] + Math.sin(an) * 1.6;
+    const a = swCiv(k, n, x, z, angTo(T2.yard[0] - x, T2.yard[1] - z), path); a.cv.st = 'tied'; a.hid = false; if (a.ch.ring) a.ch.ring.material.opacity = 0.6; addLabel(a, 'nm civ', '붙잡힌 주민');
+  });
+  setMarker(T2.yard[0], T2.yard[1] + 2, '이장 집 마당');
+}
+function t2Objs() {
+  const p = P.a, r = [], hutE = SW.enemies.filter((e) => e.sw && e.sw.hut), hutN = hutE.filter((e) => !e.alive || e.sw.surrT).length, alive = T2.rx.filter((a) => a.alive).length;
+  r.push(['붙잡힌 주민 구출 (G)', T2.freed ? '완료' : t2YardGuards().length ? '감시병 ' + t2YardGuards().length + '명' : '풀어 주세요', T2.freed ? 'done' : '']);
+  r.push(['주민 대피', SW.saved + ' / 6', SW.saved >= 6 ? 'done' : '']);
+  r.push(['마을 집 확인', SW.searched + ' / 5', SW.searched >= 5 ? 'done' : '']);
+  r.push(['발자국 따라 은신처 소탕', hutN + ' / 3', T2.hutDone ? 'done' : '']);
+  if (SW.ph === 'extract') { const X = SW_DEF[2].extract; r.push(['신작로 집결지로', Math.round(Math.hypot(p.x - X[0], p.z - X[1])) + 'm', '']); }
+  r.push(['예비군 생존', alive + ' / 2', alive === 2 ? 'done' : alive ? '' : 'bad']);
+  return r;
+}
+function t2Result(win) {
+  const alive = T2.rx.filter((a) => a.alive).length, hutN = SW.enemies.filter((e) => e.sw && e.sw.hut && (!e.alive || e.sw.surrT)).length;
+  let pts = SW.saved * 0.5 + (T2.hutDone ? 1 : 0) + Math.min(1, (SW.sneak || 0) * 0.2) - SW.civHit + alive * 0.3 + (G.taken < 150 ? 1 : G.taken < 350 ? 0.5 : 0) + (SW.t < 480 ? 0.5 : 0);
+  const rank = !win ? '-' : pts >= 6 ? 'S' : pts >= 4.5 ? 'A' : pts >= 2.5 ? 'B' : 'C';
+  const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60);
+  return {
+    rank, h1: win ? '고비골 <span>소탕 완료</span>' : '작전 <span>실패</span>',
+    rows: [['주민 구출', SW.saved + ' / 6'], ['마을 수색', SW.searched + ' / 5'], ['은신처 소탕', hutN + ' / 3'], ['처치', SW.killed + '명 (기습 ' + (SW.sneak || 0) + ')'], ['민간인 오인 사격', SW.civHit ? SW.civHit + '회' : '없음'], ['예비군 생존', alive + ' / 2'], ['받은 피해', Math.round(G.taken)], ['작전 시간', mm + '분 ' + ss + '초']],
+    histHead: '실제 울진·삼척 소탕 작전', hist: T2_HIST,
+    note: '이 장면은 실제 사건을 바탕으로 다시 꾸민 가상의 전투입니다. 고비골은 가상의 마을입니다.</p><p class="note">군견 3D 모델: Low poly fox by PixelMannen (CC0) · 리깅·애니메이션 @tomkranis (CC BY 4.0) · 셰퍼드 색으로 바꿔 사용'
+  };
+}
+function t2Radar(X, Y, k) {
+  rx.fillStyle = 'rgba(40,74,52,.34)'; rx.fillRect(X(-40), Y(-46), 80 * k, 30 * k);
+  rx.fillStyle = 'rgba(150,130,80,.22)'; for (const [x0, x1, z0, z1] of [[-24, -2.4, 9, 25.5], [2.4, 26, 9, 25.5]]) rx.fillRect(X(x0), Y(z0), (x1 - x0) * k, (z1 - z0) * k);
+  rx.strokeStyle = 'rgba(200,180,140,.55)'; rx.lineWidth = 2.5; rx.beginPath(); rx.moveTo(X(0), Y(26)); rx.lineTo(X(0), Y(4)); rx.moveTo(X(-20), Y(5.6)); rx.lineTo(X(20), Y(5.6)); rx.stroke();
+  rx.setLineDash([3, 3]); rx.strokeStyle = T2.freed ? 'rgba(255,210,74,.8)' : 'rgba(200,180,140,.4)'; rx.beginPath(); T2_PATH.forEach(([x, z], i) => (i ? rx.lineTo(X(x), Y(z)) : rx.moveTo(X(x), Y(z)))); rx.stroke(); rx.setLineDash([]);
+  for (const B of SW.blds) { rx.fillStyle = B.searched ? 'rgba(120,170,220,.55)' : 'rgba(200,150,100,.6)'; rx.fillRect(X(B.x0), Y(B.z0), (B.x1 - B.x0) * k, (B.z1 - B.z0) * k); }
+  rx.strokeStyle = T2.freed ? 'rgba(95,224,138,.8)' : 'rgba(255,140,90,.85)'; rx.lineWidth = 1.5; rx.strokeRect(X(-5.6), Y(-3.4), 12.2 * k, 7.2 * k);
+  if (T2.freed || T2.hutDone) { rx.fillStyle = T2.hutDone ? '#5fe08a' : '#ffd24a'; rx.beginPath(); rx.arc(X(T2.hut[0]), Y(T2.hut[1]), 3.2, 0, TAU); rx.fill(); }
+}
+SW_DEF[2] = {
+  name: '고비골 소탕', kick: '2막 · 작전명 태백', sub: '1968.11.3 새벽 · 삼척 산골 마을', h1: '고비골 <span>소탕전</span>',
+  clock0: 260, extract: [0, 21.4], start: [0, 20.2], jeep: [2.8, 19.2, Math.PI], snow: 0, sky: SKY_T2,
+  build: buildT2, setup: t2Setup, tick: t2Tick, objs: t2Objs, hint: t2Hint, use: t2Use, canUse: t2CanUse, radar: t2Radar, result: t2Result,
+  kia: '소탕 <b id="swK">0</b> / <b id="swT">10</b> · 주민 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
+  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·산탄총·주무기) · R 재장전 · T 손전등 · G 지프·주민 풀어 주기 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지',
+  pauseH2: () => '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 ' + (T2.freed ? SW.saved + ' / 6 대피' : '붙잡혀 있음') + ' · 예비군 ' + T2.rx.filter((a) => a.alive).length + ' / 2',
+  intro() {
+    banner('고비골 소탕', '1968.11.3 새벽 · 붙잡힌 주민을 구하고 은신처를 찾아라'); SFX.horn();
+    radio('통제실', '알파1, 삼척 고비골 주민 신고다. 무장공비들이 이장 집 마당에 주민들을 모아 놓았다. 주민부터 구해라. 확인하고 쏴라.');
+    radio('예비군 1', '이 동네 길은 우리가 압니다. 모닥불 피운 집이 이장 집이오. 싸리문엔 보초가 섰으니 돌담 옆으로 돌아가시오.');
+    radio('분대장', '번개, 가자. 마당 감시병은 소리 없이 처리한다. 권총은 소음기, 칼은 등 뒤에서.');
+  },
+  other: ['2막 방어전', () => { swExit(); startDefense(); }]
 };
 
 // 집 안팎 길찾기: 다른 쪽에 있으면 문으로, 칸막이에 막히면 틈으로
@@ -7322,6 +7600,7 @@ function tick(dt) {
     if (!a.alive) { a.deadT += dt; if (a.kbx || a.kbz) { a.x += a.kbx * dt; a.z += a.kbz * dt; a.kbx *= Math.exp(-5 * dt); a.kbz *= Math.exp(-5 * dt); } if (a.ch && !a.static) bodyUpdate(a.ch, a.x, a.z, a.yaw, dt); if (a.vy != null && a.ch) { a.yOff = (a.yOff || 0) + a.vy * dt; a.vy -= 20 * dt; if (a.yOff <= 0 && a.vy < 0) { a.yOff = 0; a.vy = null; dust(a.x, a.z, 1.4); } a.ch.root.position.y = a.yOff; a.ch.root.rotation.x += (a.spin || 0) * dt * 0.4; } if (a.deadT > 4 && a.team === FOE) { removeBody(a.ch); a.removed = true; } else if (a.deadT > 10 && (a.civ || a.police)) { removeBody(a.ch); a.removed = true; } continue; }
     if (a.ally) updateAlly(a, dt);
     else if (a.rx) rdAlly(a, dt);
+    else if (a.t2x) t2Ally(a, dt);
     else if (a.police) updatePolice(a, dt);
     else if (a.civ) updateCiv(a, dt);
     else if (a.team === FOE && !a.static) updateEnemy(a, dt);
@@ -8433,7 +8712,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
