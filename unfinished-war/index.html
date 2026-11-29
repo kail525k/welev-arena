@@ -632,7 +632,7 @@ function makeTruckBody(v, parts) {
 }
 
 // ================= Meshy 3D 차량(GLB): 지프·택시·군용 트럭·연탄 리어카. 오기 전엔 사진 상자를 쓰고, 도착하면 바꿔 끼운다
-const VMOD = { files: { jeep: 'models/veh_jeep.json', taxi: 'models/veh_taxi.json', truck: 'models/veh_truck.json' }, src: {}, p: {} };
+const VMOD = { files: { jeep: 'models/veh_jeep.json', taxi: 'models/veh_taxi.json', truck: 'models/veh_truck.json', cart: 'models/veh_cart.json' }, src: {}, p: {} };
 function vmodLoad(k) {
   if (VMOD.p[k]) return VMOD.p[k];
   const loader = new GLTFLoader(); loader.register((parser) => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'img_textures' }; });
@@ -3878,7 +3878,7 @@ function buildSweep1() {
   const plaster = 'tex_sw_plaster.jpg', paper = 'tex_sw_paper.jpg';
   swBuilding({ name: '세검정상회', x0: 6, z0: 1, x1: 14, z1: 8, ext: plaster, front: plaster, inside: paper, outTint: '#cfc6b4', inTint: '#d8cfb8', floor: 'tex_sw_floor_b.jpg', floorTint: '#a9a49a', roof: 'flat', doors: [['s', 0.5, 1.8], ['w', 0.35, 1.3]], parts: [[6, 4, 14, 4, [[0.8, 1.3]]]], sign: { t: '세검정 상회', bg: '#1f3a6a', fg: '#f4ead0', w: 4.4, h: 0.72, x: 10, y: 2.42 }, bulb: [10, 6] });
   swBuilding({ name: '계곡 민가', x0: -17, z0: 0, x1: -7, z1: 8, ext: plaster, inside: paper, outTint: '#d6d0c2', inTint: '#e2d8bc', floor: 'tex_sw_floor_a.jpg', floorTint: '#d1b37a', roof: 'gable', doors: [['s', 0.5, 1.4], ['e', 0.3, 1.2]], parts: [[-17, 4, -7, 4, [[0.25, 1.2], [0.75, 1.2]]], [-12, 0, -12, 4, []]], bulb: [[-12, 6.4, 0.55]] });
-  swBuilding({ name: '연탄 창고', x0: 9, z0: -15, x1: 19, z1: -8, ext: plaster, inside: plaster, outTint: '#8f8a82', inTint: '#9c968c', floor: 'tex_sw_floor_b.jpg', floorTint: '#77736c', roof: 'flat', roofTint: '#7f8389', doors: [['s', 0.5, 2.6], ['w', 0.45, 1.3]], parts: [[14, -15, 14, -11.5, []]] });
+  swBuilding({ name: '연탄 창고', x0: 9, z0: -15, x1: 19, z1: -8, ext: plaster, inside: plaster, outTint: '#8f8a82', inTint: '#9c968c', floor: 'tex_sw_floor_b.jpg', floorTint: '#77736c', roof: 'flat', roofTint: '#7f8389', doors: [['s', 0.5, 2.6], ['w', 0.45, 1.3]], parts: [[14, -15, 14, -11.5, []]], bulb: [[12.2, -9.6, 0.5], [16.6, -12.6, 0.45]] });
   swBuilding({ name: '골목 안 민가', x0: -19, z0: -16, x1: -9, z1: -9, ext: plaster, inside: paper, outTint: '#cfc8b8', inTint: '#d9cfb0', floor: 'tex_sw_floor_a.jpg', floorTint: '#caa970', roof: 'gable', doors: [['s', 0.72, 1.4], ['e', 0.5, 1.2]], parts: [[-14, -16, -14, -9, [[0.3, 1.2]]]], bulb: [[-11.5, -12, 0.5]] });
   swBuilding({ name: '계곡 외딴집', x0: -4, z0: -27, x1: 4, z1: -21, ext: plaster, inside: paper, outTint: '#c9c2b2', inTint: '#d4c9a8', floor: 'tex_sw_floor_a.jpg', floorTint: '#c4a467', roof: 'gable', doors: [['s', 0.5, 1.3]], parts: [] });
   // 장독대·연탄·리어카 같은 소품, 세워 둔 차
@@ -3922,21 +3922,82 @@ function swProp(key, x, z, ry, w, block) {
   if (block) { const c = Math.abs(Math.cos(ry || 0)), sn = Math.abs(Math.sin(ry || 0)), dd = Math.max(0.5, depth), ex = c * W / 2 + sn * dd / 2, ez = sn * W / 2 + c * dd / 2; SW.obst.push({ x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez, kind: block, low: H < 1.3 }); }
   return g;
 }
+
+// ---- 진짜 입체 소품: GPT 재질 아틀라스(옹기 유약·연탄 윗면·연탄 옆면·나무판) + 돌려 깎은 모양
+const M3 = { mats: null };
+function m3Mats() {
+  if (M3.mats) return M3.mats;
+  const q = (u, v, rep, o) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: '#ffffff', roughness: 0.85 }, o || {})); loadTex('tex_sw_mats.jpg').then((b) => { const t = b.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(0.5 * (rep ? rep[0] : 1), 0.5 * (rep ? rep[1] : 1)); t.offset.set(u * 0.5, (1 - v) * 0.5); m.map = t; m.needsUpdate = true; }).catch(() => {}); return m; };
+  M3.mats = {
+    glaze: q(0, 0, null, { roughness: 0.32, metalness: 0.08 }),
+    lid: q(0, 0, [0.5, 0.5], { roughness: 0.4, metalness: 0.05, color: '#c9b7a8' }),
+    btop: q(1, 0, null, { roughness: 0.95, color: '#8c8c8c' }),
+    bside: q(0, 1, null, { roughness: 0.97, color: '#7a7a7a' }),
+    wood: q(1, 1, null, { roughness: 0.9 }),
+    stone: mat('#6e6a64', { roughness: 0.95 })
+  };
+  return M3.mats;
+}
+// 옹기 항아리 한 개: 높이 h, 배 지름 r
+const _jarGeo = {};
+function jarGeo(kind) {
+  if (_jarGeo[kind]) return _jarGeo[kind];
+  const P = kind === 'tall' ? [[0, 0], [0.34, 0], [0.42, 0.05], [0.5, 0.28], [0.54, 0.5], [0.52, 0.68], [0.44, 0.84], [0.34, 0.94], [0.33, 1.0], [0, 1.0]] : [[0, 0], [0.36, 0], [0.46, 0.06], [0.56, 0.3], [0.58, 0.48], [0.54, 0.66], [0.42, 0.84], [0.36, 0.92], [0.35, 0.98], [0, 0.98]];
+  const g = new THREE.LatheGeometry(P.map(([x, y]) => new THREE.Vector2(x, y)), 28); _jarGeo[kind] = g; return g;
+}
+function swJar(x, z, h, kind, ry) {
+  const M = m3Mats(), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry || rand(0, TAU);
+  const body = new THREE.Mesh(jarGeo(kind), M.glaze); body.scale.set(h, h, h); body.castShadow = body.receiveShadow = true; g.add(body);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.38 * h, 0.4 * h, 0.07 * h, 24), M.lid); lid.position.y = h * (kind === 'tall' ? 1.02 : 1.0); lid.castShadow = true; g.add(lid);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07 * h, 12, 8), M.lid); knob.position.y = lid.position.y + 0.06 * h; g.add(knob);
+  SW.g.add(g); return g;
+}
+// 장독대: 낮은 돌 단 위에 항아리 여러 개
+function swJangdok(x, z, w, d, n) {
+  const M = m3Mats(), base = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, d), M.stone); base.position.set(x, 0.11, z); base.castShadow = base.receiveShadow = true; SW.g.add(base);
+  const spots = [];
+  for (let i = 0; i < n * 40 && spots.length < n; i++) { const h = spots.length < 2 ? rand(0.68, 0.82) : rand(0.4, 0.62), px = x + rand(-w / 2 + h * 0.6, w / 2 - h * 0.6), pz = z + rand(-d / 2 + h * 0.6, d / 2 - h * 0.6); if (spots.every((s) => Math.hypot(s[0] - px, s[1] - pz) > (s[2] + h) * 0.6)) spots.push([px, pz, h]); }
+  spots.sort((a, b) => a[1] - b[1]);
+  for (const [px, pz, h] of spots) { const j = swJar(px, pz, h, h > 0.7 ? 'tall' : 'round'); j.position.y = 0.22; }
+  SW.obst.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, kind: 'crate', low: true });
+}
+// 연탄 더미: 줄·층 단위로 쌓은 원기둥(윗면은 구멍 난 연탄 사진)
+function swBriqStack(x, z, cols, rows, lay, ry) {
+  const M = m3Mats(), r = 0.075, hh = 0.142, g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry || 0;
+  const geo = new THREE.CylinderGeometry(r, r, hh, 16), n = cols * rows * lay, im = new THREE.InstancedMesh(geo, [M.bside, M.btop, M.btop], n);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1); let i = 0;
+  for (let k = 0; k < lay; k++) for (let a = 0; a < cols; a++) for (let b = 0; b < rows; b++) { if (k === lay - 1 && Math.random() < 0.2) { sc.setScalar(0); } else sc.setScalar(1); e.set(0, rand(0, TAU), 0); q.setFromEuler(e); p.set((a - (cols - 1) / 2) * r * 2.04 + rand(-0.005, 0.005), hh / 2 + k * hh * 1.01, (b - (rows - 1) / 2) * r * 2.04); m4.compose(p, q, sc); im.setMatrixAt(i++, m4); }
+  im.castShadow = im.receiveShadow = true; g.add(im); SW.g.add(g);
+  const W = cols * r * 2.04, D = rows * r * 2.04, c = Math.abs(Math.cos(ry || 0)), s = Math.abs(Math.sin(ry || 0)), ex = c * W / 2 + s * D / 2, ez = s * W / 2 + c * D / 2;
+  SW.obst.push({ x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez, kind: 'crate', low: lay * hh < 1.3 });
+  return g;
+}
+// 나무 궤짝 쌓기
+function swCrates(x, z, list, ry) {
+  const M = m3Mats(), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry || 0; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, top = 0;
+  for (const [ox, oz, oy, s] of list) { const b = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.78, s * 0.82), M.wood); b.position.set(ox, oy + s * 0.39, oz); b.rotation.y = rand(-0.12, 0.12); b.castShadow = b.receiveShadow = true; g.add(b); x0 = Math.min(x0, ox - s / 2); x1 = Math.max(x1, ox + s / 2); z0 = Math.min(z0, oz - s * 0.41); z1 = Math.max(z1, oz + s * 0.41); top = Math.max(top, oy + s * 0.78); }
+  SW.g.add(g); const c = Math.abs(Math.cos(ry || 0)), sn = Math.abs(Math.sin(ry || 0)), W = x1 - x0, D = z1 - z0, cx = x + (x0 + x1) / 2, cz = z + (z0 + z1) / 2, ex = c * W / 2 + sn * D / 2, ez = sn * W / 2 + c * D / 2;
+  SW.obst.push({ x0: cx - ex, x1: cx + ex, z0: cz - ez, z1: cz + ez, kind: 'crate', low: top < 1.3 });
+}
+// Meshy 연탄 리어카(GLB). 오기 전엔 사진 소품
+function swCart(x, z, ry, L) {
+  const fb = swProp('cart', x, z, ry, L, 'crate'); if (fb) vmodSwap(fb, 'cart', L);
+}
 function swProps1() {
   // 가게: 북쪽 벽 진열장, 남쪽 방 계산대(주인이 뒤에 숨음)
   swProp('shelf', 7.4, 1.45, 0, 1.9, 'crate'); swProp('shelf', 9.6, 1.45, 0, 1.9, 'crate'); swProp('sacks', 12.6, 1.8, 0, 1.5, 'crate');
   swProp('counter', 8.2, 5.95, 0, 2.2, 'crate'); swProp('crates', 13.2, 7.2, 0, 1.0, 'crate');
-  // 민가: 장독대·자전거·쌀가마
-  swProp('jars', -15.0, 9.7, 0, 2.3, 'crate'); swProp('bike', -5.4, 6.4, 0, 1.8, false);
-  swProp('crates', -8.4, 1.2, 0, 1.1, 'crate'); swProp('sacks', -16.0, 5.4, 0, 1.4, 'crate');
-  // 창고: 연탄 더미·나무상자, 앞마당 리어카
-  swProp('briq', 17.8, -14.0, 0, 1.4, 'crate'); swProp('briq', 10.3, -14.0, 0, 1.4, 'crate'); swProp('briq', 16.5, -9.3, 0, 1.2, 'crate');
-  swProp('crates', 12.2, -11.6, 0, 1.15, 'crate');
-  swProp('cart', 6.9, -6.8, 0, 2.5, 'crate'); swProp('cart', -21.4, -2.2, 0, 2.3, 'crate');
+  // 민가: 장독대(입체 옹기)·자전거·쌀가마
+  swJangdok(-15.0, 9.9, 2.6, 1.3, 7); swProp('bike', -5.4, 6.4, 0, 1.8, false);
+  swCrates(-8.4, 1.2, [[0, 0, 0, 0.7], [0.62, 0.05, 0, 0.6], [0.3, 0, 0.55, 0.55]]); swProp('sacks', -16.0, 5.4, 0, 1.4, 'crate');
+  // 창고: 연탄 더미(입체)·나무궤짝, 앞마당 연탄 리어카(Meshy)
+  swBriqStack(17.6, -14.0, 9, 4, 7, 0); swBriqStack(10.5, -14.0, 8, 4, 6, 0); swBriqStack(16.5, -9.4, 6, 3, 4, 0.1);
+  swCrates(12.2, -11.6, [[0, 0, 0, 0.8], [0.75, 0.1, 0, 0.7], [0.35, 0, 0.62, 0.65]]);
+  swCart(6.9, -6.8, 0, 2.6); swCart(-21.4, -2.2, Math.PI / 2, 2.4);
   // 골목 안 민가
-  swProp('jars', -10.6, -17.6, 0, 2.0, 'crate'); swProp('crates', -17.6, -10.2, 0, 1.05, 'crate'); swProp('bike', -8.0, -7.3, 0, 1.75, false);
+  swJangdok(-10.6, -17.7, 2.2, 1.2, 5); swCrates(-17.6, -10.2, [[0, 0, 0, 0.62], [0.05, 0, 0.5, 0.52]]); swProp('bike', -8.0, -7.3, 0, 1.75, false);
   // 외딴집 앞
-  swProp('jars', 3.0, -19.7, 0, 1.5, 'crate'); swProp('briq', -3.2, -19.8, 0, 1.0, 'crate');
+  swJangdok(3.0, -19.8, 1.6, 1.0, 3); swBriqStack(-3.2, -19.8, 5, 3, 5, 0.2);
 }
 
 // ---- 숨은 적·민간인
