@@ -3683,10 +3683,10 @@ function skillSmoke() {
 
 // ================= 차량: 세워 둔 차는 엄폐물, 지프는 직접 운전
 const VEH = { list: [], cur: null, eng: null };
-const VSPEC = { jeep: { tex: 'jeep2', L: 3.7, W: 1.78, H: 1.92 }, taxi: { tex: 'taxi', L: 4.1, W: 1.62, H: 1.62 } };
+const VSPEC = { jeep: { tex: 'jeep2', L: 3.7, W: 1.78, H: 1.92 }, taxi: { tex: 'taxi', L: 4.1, W: 1.62, H: 1.62 }, gaz: { tex: 'gaz', L: 3.85, W: 1.76, H: 1.45 } };
 function makeCar(kind, x, z, yaw, drive) {
   const S = VSPEC[kind], g = new THREE.Group();
-  const body = texBox(S.W, S.H, S.L, vehicleFaces(S.tex, 'webp'), true); body.position.y = S.H / 2; g.add(body); vmodSwap(body, kind, S.L);
+  const body = texBox(S.W, S.H, S.L, vehicleFaces(S.tex, 'webp'), true); body.position.y = S.H / 2; g.add(body); if (VMOD.files[kind]) vmodSwap(body, kind, S.L);
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(S.W + 0.5, S.L + 0.5), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.3, depthWrite: false }));
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; g.add(sh);
   g.position.set(x, 0, z); g.rotation.y = yaw; SW.g.add(g);
@@ -5836,7 +5836,7 @@ function buildM684() {
   L.hit = (dmg, dx, dz, px, pz, src) => { if (!L.on || src !== 'player') return; L.on = false; spark(L.x, 5.7, L.z + 0.9, '#fff6d8', 10); noise(0.2, 0.08, 3200, 'highpass'); tone(2600, 0.07, 'square', 0.03, 900); wsNoise(7); feed('탐조등 파괴', 'good'); radio('부대원 1', '탐조등 꺼졌습니다.', true); gainXp(20); };
   // 해안 초소 + 전화선 전봇대
   const conc = 'tex_sw_plaster.jpg';
-  swBuilding({ name: '해안 초소', x0: 12, z0: -1.2, x1: 19, z1: 4.2, ext: conc, inside: conc, outTint: '#7d8274', inTint: '#888b80', floor: 'tex_sw_floor_b.jpg', floorTint: '#6b6860', roof: 'flat', roofTint: '#686e62', doors: [['w', 0.6, 1.3]], parts: [], bulb: [[15.5, 1.5, 0.35]] });
+  swBuilding({ name: '해안 초소', x0: 12, z0: -1.2, x1: 19, z1: 4.2, ext: 'tex_nkwall.webp', inside: conc, outTint: '#aeb1a2', inTint: '#888b80', floor: 'tex_sw_floor_b.jpg', floorTint: '#6b6860', roof: 'flat', roofTint: '#686e62', doors: [['w', 0.6, 1.3]], parts: [], bulb: [[15.5, 1.5, 0.35]] });
   const wd = mat('#4a3c2c', { roughness: 0.95 }), wireM = mat('#1c1c1c', { roughness: 0.6 });
   const poles = [[M6.pole.x, M6.pole.z], [7.4, -6.6], [3.4, -13.4], [3.0, -19.6]];
   for (const [x, z] of poles) { swBox(0.2, 5.4, 0.2, wd, x, 2.7, z, true); swBox(1.3, 0.1, 0.1, wd, x, 5.1, z, false); }
@@ -5870,9 +5870,9 @@ function buildM684() {
   for (let i = 0; i < 9; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.2, 0.45), 0), wM); r.position.set(M6.breachX + rand(-1.4, 1.4), 0.15, M6.wallZ + rand(-1.2, 1.2)); r.rotation.set(rand(0, 3), rand(0, 3), 0); g.add(r); }
   swBox(1.0, 0.7, 0.36, wM, M6.breachX - 0.9, 0.35, M6.wallZ, false);
   // 기지 안 건물 3동 (+ 표적)
-  const HQ = swBuilding({ name: '경비 사령부', x0: -3.5, z0: -27, x1: 8.5, z1: -20.2, ext: conc, inside: 'tex_sw_paper.jpg', outTint: '#878876', inTint: '#b3aa8c', floor: 'tex_sw_floor_a.jpg', floorTint: '#8a7652', roof: 'gable', roofTex: 'tex_sw_slate.jpg', roofTint: '#6f776f', doors: [['n', 0.3, 1.3], ['e', 0.5, 1.2]], parts: [[2.5, -27, 2.5, -20.2, [[0.5, 1.2]]]], bulb: [[0, -23.6, 0.3], [5.5, -23.6, 0.35]] });
-  swBuilding({ name: '통신소', x0: 12.5, z0: -25, x1: 20, z1: -19.4, ext: conc, inside: conc, outTint: '#7d8276', inTint: '#8a8c82', floor: 'tex_sw_floor_b.jpg', floorTint: '#6b6861', roof: 'flat', roofTint: '#696f65', doors: [['n', 0.4, 1.3]], parts: [], bulb: [[16.2, -22.2, 0.35]] });
-  swBuilding({ name: '유류고', x0: -18, z0: -25, x1: -11, z1: -19.4, ext: conc, inside: conc, outTint: '#7f8476', inTint: '#878a7e', floor: 'tex_sw_floor_b.jpg', floorTint: '#6d6a62', roof: 'flat', roofTint: '#6a7064', doors: [['e', 0.5, 1.3]], parts: [], bulb: [[-14.5, -22.2, 0.35]] });
+  const HQ = swBuilding({ name: '경비 사령부', x0: -3.5, z0: -27, x1: 8.5, z1: -20.2, ext: 'tex_nkwall.webp', inside: 'tex_sw_paper.jpg', outTint: '#c2c0b2', inTint: '#b3aa8c', floor: 'tex_sw_floor_a.jpg', floorTint: '#8a7652', roof: 'gable', roofTex: 'tex_sw_slate.jpg', roofTint: '#6f776f', doors: [['n', 0.3, 1.3], ['e', 0.5, 1.2]], parts: [[2.5, -27, 2.5, -20.2, [[0.5, 1.2]]]], bulb: [[0, -23.6, 0.3], [5.5, -23.6, 0.35]] });
+  swBuilding({ name: '통신소', x0: 12.5, z0: -25, x1: 20, z1: -19.4, ext: 'tex_nkwall.webp', inside: conc, outTint: '#aab0a2', inTint: '#8a8c82', floor: 'tex_sw_floor_b.jpg', floorTint: '#6b6861', roof: 'flat', roofTint: '#696f65', doors: [['n', 0.4, 1.3]], parts: [], bulb: [[16.2, -22.2, 0.35]] });
+  swBuilding({ name: '유류고', x0: -18, z0: -25, x1: -11, z1: -19.4, ext: 'tex_nkwall.webp', inside: conc, outTint: '#a3a698', inTint: '#878a7e', floor: 'tex_sw_floor_b.jpg', floorTint: '#6d6a62', roof: 'flat', roofTint: '#6a7064', doors: [['e', 0.5, 1.3]], parts: [], bulb: [[-14.5, -22.2, 0.35]] });
   const bunkM = mat('#5a4632', { roughness: 0.9 }), blM = mat('#55604a', { roughness: 1 });
   swBox(4.4, 0.42, 1.4, bunkM, -0.6, 0.21, -26.0, false); swBox(4.2, 0.08, 1.2, blM, -0.6, 0.46, -26.0, false);
   const board = (B, txt, x, y, z, w, h) => { const bb = swBox(w + 0.2, h + 0.16, 0.06, mat('#8a1d18', { roughness: 0.8 }), x, y, z, false); B.fade.push(bb); B.fadeM.push(bb.material); bb.material.transparent = true; swWallText(B, [txt], x, y, z - 0.05, w, h, { color: '#f1d65a' }); };
@@ -5886,7 +5886,7 @@ function buildM684() {
   for (const [x, z] of [[19.2, -26.9], [24.8, -26.9]]) swBox(0.14, 2.2, 0.14, mat('#3d3f38'), x, 1.1, z, false);
   swPlane(6, 4.4, skin(mat('#4f4b42', { roughness: 0.95 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [2, 2], tint: '#5a554b' }), 22, -28.7, 0.014);
   rdSign(24.6, -26.2, ['차고'], '#26302a', '#e8dfc4', 0.8, 0.4, 1.6, Math.PI);
-  makeCar('jeep', SW_DEF[684].jeep[0], SW_DEF[684].jeep[1], SW_DEF[684].jeep[2], true);
+  makeCar('gaz', SW_DEF[684].jeep[0], SW_DEF[684].jeep[1], SW_DEF[684].jeep[2], true);
   rdSign(-23.4, -26.6, ['← 평양 방향', '평양·사리원 국도'], '#1f3a5c', '#f0ead6', 1.25, 0.64, 1.35, Math.PI);
   swLamp(-6.6, -18.6, true); swLamp(10.6, -18.6, true, true); swLamp(-12.4, -27.2, false);
   phyDrum(-10.2, -19.4, true); phyDrum(-9.6, -20.2, true); phyDrum(-10.4, -24.6, false); phyDrum(11.6, -26.4, true);
@@ -8955,11 +8955,8 @@ function opDragRelease(t) { if (t.drag) { const s = t.drag; s.dragged = false; s
 // 장갑차: 정문 철문을 밀고 들어오려 한다 (막으면 멈춘다)
 function opApc() {
   const g = new THREE.Group();
-  const hull = texBox(3.3, 1.5, 6.6, vehicleFaces('k2hull', 'webp'), true); hull.position.y = 1.15; g.add(hull);
-  const wm = mat('#15181b', { roughness: 0.9 });
-  for (const s of [-1, 1]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 6.8), wm); tr.position.set(s * 1.55, 0.38, 0); g.add(tr); }
-  const hatch = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 0.35, 12), mat('#3b4334', { roughness: 0.7 })); hatch.position.set(0, 2.05, -0.8); g.add(hatch);
-  const L = new THREE.SpotLight('#fff2d0', 80, 28, 0.55, 0.6, 1.3); L.position.set(0, 1.4, 3.3); L.target.position.set(0, 0, 15); g.add(L); g.add(L.target);
+  const hull = texBox(2.6, 2.15, 5.6, vehicleFaces('k200', 'webp'), true); hull.position.y = 1.1; g.add(hull);
+  const L = new THREE.SpotLight('#fff2d0', 80, 28, 0.55, 0.6, 1.3); L.position.set(0, 1.3, 2.9); L.target.position.set(0, 0, 15); g.add(L); g.add(L.target);
   g.rotation.y = Math.PI; scene.add(g); OP.meshes.push(g);
   OP.trucks.push({ g, x: 0, z: 70, st: 'in', blockT: 0, crowd: [], stopZ: 33.2, apc: true });
   banner('장갑차 돌진', '정문 철문을 밀고 들어오려 합니다 · 시민을 모아 막으세요'); SFX.horn(); G.shake = Math.max(G.shake, 0.3);
