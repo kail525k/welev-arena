@@ -1222,7 +1222,8 @@ const AT_MAP6 = [['북악산 능선', '북측 고지'], ['북악 능선', '북�
 const AT_MAP7 = AT_MAP3.map(([a, b]) => [a, b.replace(/미루나무/g, '자유의집').replace(/작업 현장/g, '자유의집').replace(/작업조/g, '경비대').replace(/북한 경비조/g, '북한 추격조')]);
 const AT_MAP8 = [['탈취 트럭', '북측 트럭'], ['북악산 능선', '북측 GP 고지'], ['북악 능선', '북측 GP 고지'], ['정문으로', 'GP 정문으로'], ['정문은', 'GP 정문은'], ['청와대 정문', 'GP 정문'], ['청와대 방어선', 'GP 방어선'], ['청와대 쪽', 'GP 쪽'], ['청와대 앞', 'GP 앞'], ['청와대 좌표', 'GP 좌표'], ['청와대 담장', 'GP 철책'], ['청와대', 'GP'], ['자하문 검문소', 'GP 입구 초소'], ['자하문 고개', '서쪽 능선'], ['자하문', 'GP 입구'], ['북악산', '북측 GP'], ['북악', '북측 GP'], ['삼청동', '동쪽 능선'], ['효자로', '남쪽 보급로'], ['시내버스', '보급 트럭'], ['버스 정류장', '보급 트럭'], ['버스', '보급 트럭'], ['승객', 'GP 대원'], ['시민', 'GP 대원'], ['정문', 'GP 정문']];
 const AT_MAP9 = [['탈취 트럭', '침투조 트럭'], ['북악산 능선', '북쪽 능선'], ['북악 능선', '북쪽 능선'], ['정문으로', '진지 입구로'], ['정문은', '진지 입구는'], ['청와대 정문', '진지 입구'], ['청와대 방어선', '방공 진지 방어선'], ['청와대 쪽', '방공 진지 쪽'], ['청와대 앞', '방공 진지 앞'], ['청와대 좌표', '방공 진지 좌표'], ['청와대 담장', '진지 철조망'], ['청와대', '방공 진지'], ['자하문 검문소', '진지 입구 초소'], ['자하문 고개', '김포 쪽 도로'], ['자하문', '진지 입구'], ['북악산', '북쪽 능선'], ['북악', '북쪽 능선'], ['삼청동', '동쪽 마을'], ['효자로', '서울 쪽 도로'], ['시내버스', '보급 차량'], ['버스 정류장', '보급 차량'], ['버스', '보급 차량'], ['승객', '주민'], ['시민', '주민'], ['정문', '진지 입구']];
-const AT_MAPS = { 9: AT_MAP9, 8: AT_MAP8, 2: AT_MAP2, 3: AT_MAP3, 4: AT_MAP4, 5: AT_MAP5, 6: AT_MAP6, 7: AT_MAP7, 155: [], 67: [], 684: [] };
+const AT_MAP10 = [['탈취 트럭', '침투조 트럭'], ['북악산 능선', '북쪽 능선'], ['북악 능선', '북쪽 능선'], ['정문으로', '대피소 입구로'], ['정문은', '대피소 입구는'], ['청와대 정문', '대피소 입구'], ['청와대 방어선', '대피소 방어선'], ['청와대 쪽', '대피소 쪽'], ['청와대 앞', '대피소 앞'], ['청와대 좌표', '대피소 좌표'], ['청와대 담장', '마을 담장'], ['청와대', '대피소'], ['자하문 검문소', '마을 입구 초소'], ['자하문 고개', '서쪽 논둑길'], ['자하문', '마을 입구'], ['북악산', '북쪽 능선'], ['북악', '북쪽 능선'], ['삼청동', '동쪽 마을'], ['효자로', '파주 시내 쪽 도로'], ['시내버스', '군 트럭'], ['버스 정류장', '군 트럭'], ['버스', '군 트럭'], ['승객', '주민'], ['시민', '주민'], ['정문', '대피소 입구']];
+const AT_MAPS = { 10: AT_MAP10, 9: AT_MAP9, 8: AT_MAP8, 2: AT_MAP2, 3: AT_MAP3, 4: AT_MAP4, 5: AT_MAP5, 6: AT_MAP6, 7: AT_MAP7, 155: [], 67: [], 684: [] };
 function AT(s) { if (!ACT || ACT.id === 1 || typeof s !== 'string') return s; for (const [a, b] of (AT_MAPS[ACT.id] || AT_MAP2)) if (s.indexOf(a) >= 0) s = s.split(a).join(b); return s; }
 const SPEAK = { '해경 경비정': '#9fe8ff', '의무병': '#9fe8b8', '적 무전': '#ff8a7a', '통제실': '#8fc6ff', '본부': '#8fc6ff', '경비병': '#ff8a7a', '부대원 1': '#9fe8b8', '알파2': '#9fe8b8', '알파3': '#9fe8b8', '알파4': '#9fe8b8', '경찰관': '#ffd24a', '분대장': '#ffffff' };
 const RQ = []; let rCur = null;
@@ -1310,6 +1311,7 @@ function kill(a, by) {
   if (a.type === 'truck') { truckBoom(a, false); return; }
   if (a.type === 'boat') { boatSunk(a, by); return; }
   if (a.type === 'drone') { droneDown9(a, by); return; }
+  if (a.type === 'balloon') { balloonPop10(a, by); return; }
   if (a.type === 'fmine') { fmineSafe(a, by); return; }
   if (a.type === 'mortar') {
     boom(a.x, a.z, 4.5, '#ffb25a'); removeBody(a.ch); a.removed = true; scorch(a.x, a.z, 2.6);
@@ -1934,7 +1936,7 @@ function updatePlayer(dt) {
   const low = a.hp < a.maxhp * 0.35;
   if (low) { P.hbT -= dt; if (P.hbT <= 0) { P.hbT = 0.75; SFX.heart(); } }
   if (low !== !!P.lowOn) { P.lowOn = low; $('vign').classList.toggle('low', low); }
-  ray.setFromCamera(new THREE.Vector2(mouse.nx, mouse.ny), camera); ray.ray.intersectPlane(aimPlane, aimPt); ray.ray.intersectPlane(gndPlane, gndPt); if (DRONES9.length) droneAim9();
+  ray.setFromCamera(new THREE.Vector2(mouse.nx, mouse.ny), camera); ray.ray.intersectPlane(aimPlane, aimPt); ray.ray.intersectPlane(gndPlane, gndPt); if (DRONES9.length || BAL10.length) droneAim9();
   if (window.__QA && window.__QA.aim) { const t = window.__QA.aim(); if (t) { aimPt.set(t[0], 1.2, t[1]); gndPt.set(t[0], 0, t[1]); } }
   if (TC.on && !(D.on && D.st === 'place')) touchAim(a, dt); else if (TC.on) { TC.mv = [0, 0]; mouse.down = false; }
   const aimYaw = angTo(aimPt.x - a.x, aimPt.z - a.z);
@@ -8393,7 +8395,7 @@ function drones9Clear() { for (const a of DRONES9) { if (!a.dr.gone) { scene.rem
 // 마우스가 무인기 근처면 그 무인기(그림자 위치)를 조준
 function droneAim9() {
   let best = null, bd = 0.1;
-  for (const a of DRONES9) { if (!a.alive || a.removed || a.dr.fall !== undefined) continue; _v9.copy(a.ch.root.position).project(camera); const d = Math.hypot(_v9.x - mouse.nx, (_v9.y - mouse.ny) * 0.7); if (d < bd) { bd = d; best = a; } }
+  for (const a of DRONES9.concat(BAL10)) { if (!a.alive || a.removed || a.dr.fall !== undefined) continue; _v9.copy(a.ch.root.position); if (a.dr.bal) _v9.y += 1.5; _v9.project(camera); const d = Math.hypot(_v9.x - mouse.nx, (_v9.y - mouse.ny) * 0.7); if (d < bd) { bd = d; best = a; } }
   if (best) { aimPt.set(best.x, 1.2, best.z); gndPt.set(best.x, 0, best.z); }
 }
 // 10:25 첫 포착 → 두루미 발령 전까지 발칸 사격 대기
@@ -8424,13 +8426,168 @@ function m9Objs() {
   return r;
 }
 function m9Reset() { drones9Clear(); M9.dur = false; M9.down = 0; M9.home = 0; M9.pass = 0; M9.ka1 = false; for (const m of M9.vuls) { m.lock = true; m.heat = 0; m.over = 0; } }
+// ================= 챕터 10 · 작전명 풍선: 2024.5.28 밤 북한 오물풍선 살포. 접경 마을 대피소를 지키며 풍선을 떨어뜨리고 낙하물을 수거 (침투조는 가상 설정)
+const M10 = { piles: [], pop: 0, drop: 0, clean: 0, blink: 0 };
+const BAL10 = [];
+function prismRoof10(w, d, h, col) { const geo = new THREE.CylinderGeometry(1, 1, w, 3); geo.rotateZ(Math.PI / 2); geo.rotateX(-Math.PI / 2); const m = new THREE.Mesh(geo, mat(col, { roughness: 0.7, metalness: 0.2 })); m.scale.set(1, h / 1.5, d / 1.732); return m; }
+function house10(x, z, w, d, h, roof, rot) {
+  const wallM = a2Glow(a2Mat(concreteTex(pick(['#d9d2c2', '#cfc6b4', '#e0dccf', '#c8c0ae']), false)), 0.1);
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot || 0; ARENA.g.add(g);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallM); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; g.add(b);
+  const r = prismRoof10(w + 0.5, d + 0.6, 1.3, roof); r.position.y = h + 0.42; r.castShadow = true; g.add(r);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), new THREE.MeshBasicMaterial({ color: Math.random() < 0.6 ? '#ffd9a0' : '#2a3342' })); win.position.set(w * 0.2, h * 0.55, d / 2 + 0.01); g.add(win);
+  const hw = rot ? d : w, hd = rot ? w : d; ARENA.obst.push({ x0: x - hw / 2, x1: x + hw / 2, z0: z - hd / 2, z1: z + hd / 2, kind: 'house' });
+}
+function buildArena10() {
+  ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.act = 10; ARENA.flag = null; ARENA.bus = { x: -24, z: 18 };
+  M10.piles.length = 0;
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), skin(mat('#2f3d26', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [26, 26], tint: '#6d7f52' }));
+  g.rotation.x = -Math.PI / 2; g.position.y = -0.004; g.receiveShadow = true; ARENA.g.add(g);
+  // 모내기철 무논 (물 댄 논)
+  const paddyM = new THREE.MeshStandardMaterial({ color: '#3e5566', roughness: 0.14, metalness: 0.3, emissive: '#1a2838', emissiveIntensity: 0.6 });
+  const rowT = canvasTex(128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(96,140,70,.38)'; for (let i = 6; i < w; i += 16) for (let j = 2; j < h; j += 6) x.fillRect(i + (j % 12 ? 0 : 1), j, 2, 2); }); rowT.wrapS = rowT.wrapT = THREE.RepeatWrapping;
+  M10.paddies = [[-24, -26, 18, 14], [18, -28, 20, 12], [24, 6, 14, 16], [-26, -4, 12, 12], [16, 30, 18, 12]];
+  for (const [x, z, w, d] of M10.paddies) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), paddyM); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.01, z); p.receiveShadow = true; ARENA.g.add(p);
+    const t = rowT.clone(); t.needsUpdate = true; t.repeat.set(w / 3, d / 3); const s = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.55, depthWrite: false })); s.rotation.x = -Math.PI / 2; s.position.set(x, 0.02, z); ARENA.g.add(s);
+    for (const [bw, bd, bx, bz] of [[w + 0.6, 0.5, x, z - d / 2], [w + 0.6, 0.5, x, z + d / 2], [0.5, d, x - w / 2, z], [0.5, d, x + w / 2, z]]) abox(bw, 0.25, bd, mat('#4a4a32'), bx, 0.12, bz);
+  }
+  const asp = grainTex('#3d4146', 2600, '#5a5f66', '#24272b', [1, 6]);
+  const road = (w, len, x, z, alongX) => { const t = asp.clone(); t.needsUpdate = true; t.repeat.set(w / 8, len / 8); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), a2Mat(t)); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
+  road(4.6, 90, -3, 0, false); road(4.6, 90, 0, 13, true);
+  // 북쪽 능선(북한 쪽)과 먼 산
+  const hillM = a2Mat(grainTex('#1d2a1a', 3000, '#33452c', '#0c120a', [3, 3]));
+  for (let i = 0; i < 10; i++) { const x = -95 + i * 21 + rand(-5, 5), z = -80 + rand(-8, 6), r = rand(20, 30), h = rand(14, 22); const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), hillM); m.position.set(x, h / 2 - 4, z); ARENA.g.add(m); }
+  // 마을 대피소
+  const yard = new THREE.Mesh(new THREE.CircleGeometry(CORE.r + 2.2, 48), a2Mat(grainTex('#5d5f62', 2600, '#7f8286', '#36383b', [5, 5])));
+  yard.rotation.x = -Math.PI / 2; yard.position.y = 0.018; yard.receiveShadow = true; ARENA.g.add(yard);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(CORE.r - 0.12, CORE.r + 0.12, 96), new THREE.MeshBasicMaterial({ color: '#4fb6ff', transparent: true, opacity: 0.38, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ARENA.g.add(ring);
+  { const cm = a2Glow(a2Mat(concreteTex('#9a9d96', false)), 0.15); const c = new THREE.Mesh(new THREE.BoxGeometry(7, 3, 4.6), cm); c.position.set(0, 1.5, -0.4); c.castShadow = c.receiveShadow = true; ARENA.g.add(c);
+    ARENA.obst.push({ x0: -3.5, x1: 3.5, z0: -2.7, z1: 1.9, kind: 'house' }); abox(7.3, 0.3, 4.8, mat('#a3a69f'), 0, 3.15, -0.4);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.62), new THREE.MeshBasicMaterial({ map: signTex('마을 대피소', '#1f7a3a', '#ffffff') })); sg.position.set(0.6, 2.1, 1.91); ARENA.g.add(sg);
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.0), new THREE.MeshBasicMaterial({ color: '#ffe1a6' })); door.position.set(-2.0, 1.0, 1.91); ARENA.g.add(door);
+    const dl = new THREE.PointLight('#ffd9a0', 14, 10, 1.6); dl.position.set(-2, 2.8, 3.2); ARENA.g.add(dl); }
+  // 마을 집 (양철 지붕)
+  const roofs = ['#3f6fa8', '#a8423a', '#4f7f5a', '#7a5a8a', '#3f6fa8'];
+  for (const [x, z, w, d, h, rot] of [[-14, -14, 6, 4.4, 2.8, 0], [-22, -12, 5, 4, 2.6, 0.2], [12, -16, 6, 4.4, 2.8, -0.15], [21, -14, 5.4, 4.2, 2.7, 0], [-16, 26, 6, 4.4, 2.8, 0], [12, 24, 5.4, 4, 2.6, 0.1], [22, 20, 6, 4.4, 2.8, 0], [-30, 10, 5, 4, 2.6, Math.PI / 2], [30, -2, 5, 4, 2.6, Math.PI / 2], [-12, 30, 5, 4, 2.6, 0]]) house10(x, z, w, d, h, pick(roofs), rot);
+  // 가로등
+  for (const [x, z] of [[-6, -14], [-6, 6], [6, 15.6], [-14, 15.6], [-6, 26], [16, 15.6]]) { abox(0.12, 4.2, 0.12, mat('#555a60'), x, 2.1, z); const l = new THREE.PointLight('#ffcf8a', 10, 13, 1.5); l.position.set(x, 4.1, z); ARENA.g.add(l); const b = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffe3b0' })); b.position.set(x, 4.15, z); ARENA.g.add(b); }
+  for (const [x, z, yaw] of [[-1, -7.6, Math.PI], [7.8, 1, Math.PI / 2], [-7.8, 1, -Math.PI / 2]]) { makeMG(x, z, yaw); const m = MGS.pop(); ARENA.g.add(m.piv.parent); ARENA.mgs.push(m); }
+  for (const a of [0.25, 0.75]) { const ang = a * Math.PI * 2 - Math.PI / 2, x = Math.cos(ang) * 13.5, z = Math.sin(ang) * 13.5; sandbagWall(x, z, 3, -ang + Math.PI / 2, true); }
+  const mb = ARENA.bus; const tk = texBox(2.4, 2.6, 6.2, vehicleFaces('m35', 'webp'), true); tk.position.set(mb.x, 1.3, mb.z); tk.rotation.y = Math.PI / 2; ARENA.g.add(tk);
+  ARENA.obst.push({ x0: mb.x - 3.1, x1: mb.x + 3.1, z0: mb.z - 1.3, z1: mb.z + 1.3, kind: 'bus' });
+  for (const [x, z, t] of [[3.4, -22, '북쪽 · 접경 ↑'], [-9, 15.6, '← 파주 시내']]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.45), new THREE.MeshBasicMaterial({ map: signTex(t, '#1f5a3a', '#ffffff') })); m.position.set(x, 1.8, z + 0.05); ARENA.g.add(m); abox(0.1, 1.6, 0.1, mat('#666'), x, 0.8, z); }
+  const spots = []; let guard = 0;
+  while (spots.length < 70 && guard++ < 6000) { const x = rand(-46, 46), z = rand(-46, 46); if (Math.hypot(x, z) < CORE.r + 5) continue; if (Math.abs(x + 3) < 4 || Math.abs(z - 13) < 4) continue; if (M10.paddies.some(([px, pz, w, d]) => Math.abs(x - px) < w / 2 + 1.5 && Math.abs(z - pz) < d / 2 + 1.5)) continue; if (arenaFree(x, z, 1.2)) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(5, 8.5) }); }
+  for (const sp of spots) if (Math.abs(sp.x) < 36 && Math.abs(sp.z) < 36) ARENA.trees.push({ x: sp.x, z: sp.z, r: 0.5 });
+  buildTrees(spots, 'def', 'tex3_trees.webp', '#9fb0a2');
+  arenaBeams([[-3, -6, 0.2, 0.4], [6, 9, -0.3, 2.4]]);
+  ADECO.bodies.length = 0; ADECO.helis.length = 0;
+  arCtx(() => {
+    for (const [x, z, yaw] of [[-1, -6.6, Math.PI], [4.6, 3.6, 0.4]]) arBody('swat', SKIN.unit.rifle, x, z, yaw, 'aim', 'k1a');
+    for (let i = 0; i < 6; i++) decal(pick([0, 1, 3]), rand(-18, 18), rand(-18, 18), rand(1.4, 2.6), null, 0.2, ARENA.g);
+  });
+  arHeli();
+}
+// 오물풍선: 흰 풍선 + 끈 + 비닐 봉지(타이머 불빛). 그림자는 떨어질 자리
+function balloonMesh10() {
+  const g = new THREE.Group();
+  const bm = new THREE.MeshStandardMaterial({ color: '#e8ecf2', roughness: 0.35, transparent: true, opacity: 0.9, emissive: '#7b86a8', emissiveIntensity: 0.35 });
+  const b = new THREE.Mesh(new THREE.SphereGeometry(1.05, 16, 12), bm); b.scale.y = 1.15; b.position.y = 2.1; g.add(b);
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.7, 4), mat('#cfcfcf')); st.position.y = 0.95; g.add(st);
+  const bag = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.6), mat('#4a4a3c', { roughness: 0.9 })); bag.position.y = 0.0; g.add(bag);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff3a2a' })); led.position.set(0.31, 0.12, 0); g.add(led);
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return { g, bag, led, ball: b };
+}
+function balloonSpawn10() {
+  if (!D.on || G.state !== 'play') return;
+  const x = rand(-30, 30), z = -47, hp = 40 * DIFF[R.diff].hp * (1 + D.wave * 0.05);
+  const a = newActor({ type: 'balloon', name: '오물풍선', x, z, team: FOE, hp, maxhp: hp, r: 1.15, static: true, fly: true, cd: 0, yaw: 0 });
+  const { g, bag, led, ball } = balloonMesh10(); const alt = rand(5.0, 6.0); g.position.set(x, alt, z); scene.add(g);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(0.9, 18), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.35, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(x, 0.06, z); scene.add(sh);
+  a.ch = { root: g, model: null, mixer: null, holder: null, lockT: 0, mats: [], actions: {} };
+  const tx = clamp(x * 0.5 + rand(-12, 12), -30, 30), relZ = rand(-20, 12);
+  a.dr = { vx: (tx - x) / 60, vz: rand(1.5, 2.1), alt, ph: rand(0, 6), sh, bag, led, ball, relZ, bal: true };
+  addLabel(a, 'ehp'); BAL10.push(a);
+}
+function ballo(t0, n, gap) { for (let i = 0; i < n; i++) devt(t0 + i * (gap || 2.4), () => balloonSpawn10()); devt(t0, () => { banner('대남 풍선 ' + n + '개 접근', '쏘면 그 자리에 낙하물이 떨어집니다 · 대피소 위가 아니라 논밭 위에서 쏘세요'); if (rl('balR', 12000)) radio('통제실', '북쪽에서 풍선이 넘어온다! 대피소 위로 떨어지기 전에 논밭 위에서 터뜨려!', true); SFX.alarm(); }); }
+function pile10(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  const sack = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.32, 0.6), mat('#4a4a3c', { roughness: 0.95 })); sack.position.y = 0.16; sack.rotation.y = rand(0, 3); g.add(sack);
+  for (let i = 0; i < 9; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(rand(0.18, 0.34), rand(0.14, 0.26)), new THREE.MeshBasicMaterial({ color: pick(['#d8d4c8', '#b9b29a', '#7c6a4a', '#e6e2d6']), side: THREE.DoubleSide })); p.rotation.set(-Math.PI / 2, 0, rand(0, 3)); p.position.set(rand(-1.1, 1.1), 0.03, rand(-1.1, 1.1)); g.add(p); }
+  const rg = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.42, 28), new THREE.MeshBasicMaterial({ color: '#ffd24a', transparent: true, opacity: 0.7, depthWrite: false })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.05; g.add(rg);
+  const P10 = { x, z, g, rg, fix: 0 }; M10.piles.push(P10); M10.drop++;
+  dust(x, z, 0.9);
+  if (Math.hypot(x - CORE.x, z - CORE.z) < CORE.r) { const gp = Math.round(2.2 * gateMul() * 10) / 10; G.gate = Math.max(0, G.gate - gp); HST.gate.bal = (HST.gate.bal || 0) + gp; dnum(x, 1.8, z, '대피소 낙하 -' + gp + '%', 'hurt'); if (rl('balIn', 12000)) radio('알파2', '대피소 앞마당에 떨어졌습니다! 빨리 치워야 해요!', true); }
+  else if (rl('pileR', 14000)) radio('알파3', '낙하물 떨어졌습니다! 옆에 서 있으면 수거합니다!', true);
+}
+function updateBal10(dt) {
+  if (BAL10.length) for (const a of BAL10) {
+    const g = a.ch.root, Rr = a.dr;
+    if (Rr.gone) continue;
+    if (Rr.bagFall !== undefined) {
+      Rr.bagFall += dt; const b = Rr.bag; b.position.y -= dt * (2 + Rr.bagFall * 12); b.rotation.x += dt * 2.5;
+      if (b.position.y <= 0.3) { scene.remove(b); pile10(b.position.x, b.position.z); Rr.bagFall = undefined; Rr.bagDone = true; }
+    }
+    if (Rr.free) {
+      if (!Rr.gFree) { if (Rr.popped) g.position.y -= dt * 6; else { g.position.y += dt * 2.4; g.position.x += Rr.vx * dt; g.position.z += Rr.vz * 1.6 * dt; } if ((Rr.popped && g.position.y < 0.3) || g.position.y > 22 || g.position.z > 52) { scene.remove(g); Rr.gFree = true; } }
+      if (Rr.gFree && Rr.bagDone) { Rr.gone = true; scene.remove(Rr.sh); }
+      continue;
+    }
+    if (!a.alive || a.removed) continue;
+    Rr.ph += dt; a.x += Rr.vx * dt; a.z += Rr.vz * dt;
+    g.position.set(a.x, Rr.alt + Math.sin(Rr.ph * 0.8) * 0.3, a.z); g.rotation.y = Math.sin(Rr.ph * 0.4) * 0.4; g.rotation.z = Math.sin(Rr.ph * 0.7) * 0.06;
+    Rr.sh.position.set(a.x, 0.06, a.z);
+    const left = (Rr.relZ - a.z) / Rr.vz, warn = left < 3;
+    Rr.led.visible = Math.sin(G.t * (warn ? 18 : 6)) > 0;
+    Rr.sh.material.color.set(warn && Math.sin(G.t * 14) > 0 ? '#ff3a2a' : '#000000'); Rr.sh.material.opacity = warn ? 0.6 : 0.35;
+    if (a.z >= Rr.relZ) balRelease10(a, false);
+  }
+  for (let i = BAL10.length - 1; i >= 0; i--) if (BAL10[i].dr.gone) BAL10.splice(i, 1);
+  // 낙하물 수거: 옆에 1.5초 서 있기
+  const p = P.a;
+  for (let i = M10.piles.length - 1; i >= 0; i--) {
+    const q = M10.piles[i];
+    q.rg.material.opacity = 0.45 + Math.sin(G.t * 4 + i) * 0.25;
+    if (p && p.alive && !isDown(p) && !P.mg && Math.hypot(p.x - q.x, p.z - q.z) < 1.9) {
+      q.fix += dt / 1.5; if (rl('pfx', 500)) dnum(q.x, 1.4, q.z, '수거 ' + Math.round(q.fix * 100) + '%', 'tag');
+      if (q.fix >= 1) { scene.remove(q.g); M10.piles.splice(i, 1); M10.clean++; gainXp(12); if (M10.clean % 3 === 0) { D.pts += 1; feed('낙하물 3개 수거 · 보급 점수 +1', 'gold'); } else feed('낙하물 수거', 'gold'); continue; }
+    }
+    if (Math.hypot(q.x - CORE.x, q.z - CORE.z) < CORE.r) { const dg = 0.06 * gateMul() * dt; G.gate = Math.max(0, G.gate - dg); HST.gate.bal = (HST.gate.bal || 0) + dg; }
+  }
+}
+function balRelease10(a, shot) {
+  const Rr = a.dr; if (Rr.free) return;
+  Rr.free = true; Rr.popped = shot; a.alive = false; a.removed = true; if (a.label) { a.label.remove(); a.label = null; }
+  const g = a.ch.root, b = Rr.bag; g.remove(b); b.position.set(a.x, g.position.y, a.z); scene.add(b); Rr.bagFall = 0; Rr.led.visible = false; Rr.sh.visible = false;
+  if (shot) { Rr.ball.visible = false; spark(a.x, Rr.alt + 2, a.z, '#ffffff', 8); for (let i = 0; i < 8; i++) puff(a.x + rand(-0.6, 0.6), Rr.alt + 2, a.z + rand(-0.6, 0.6), 0.2, 0.6, rand(-1, 1), rand(-0.5, 0.5), rand(-1, 1), 0.7); }
+  else { if (rl('relR', 10000)) radio('알파2', '타이머가 터졌습니다! 봉지가 떨어져요!', true); }
+}
+function balloonPop10(a, by) { M10.pop++; gainXp(10); feed(byName(by) + ' ▸ 오물풍선 격추 · 낙하물이 떨어집니다', 'gold'); SFX.thump(); balRelease10(a, true); }
+function bal10Clear() { for (const a of BAL10) { if (!a.dr.gone) { scene.remove(a.ch.root); scene.remove(a.dr.sh); scene.remove(a.dr.bag); } if (a.label) { a.label.remove(); a.label = null; } } BAL10.length = 0; for (const q of M10.piles) scene.remove(q.g); M10.piles.length = 0; }
+function m10Open() { banner('21:00 · 대남 풍선 포착', '재난문자 발송 · 야외활동 자제 · 낙하물은 만지지 말고 군이 수거'); SFX.alarm(); radio('분대장', '풍선이다! 논밭 위에서 터뜨리고, 떨어진 건 우리가 치운다!'); }
+function m10Tick(dt) {
+  if (!ACT || ACT.id !== 10 || !D.on) return; updateBal10(dt);
+  M10.crrt = (M10.crrt || 0) + dt;
+  if (M10.crrt > 25) { const q = M10.piles.find((q) => Math.hypot(q.x - CORE.x, q.z - CORE.z) < CORE.r); if (q) { M10.crrt = 0; scene.remove(q.g); M10.piles.splice(M10.piles.indexOf(q), 1); feed('화생방신속대응팀이 대피소 안 낙하물을 수거했습니다', 'gold'); if (rl('crrtR', 30000)) radio('통제실', '화생방신속대응팀 도착. 대피소 안 낙하물부터 치운다!', true); } else M10.crrt = 18; }
+}
+function m10Objs() {
+  const r = [], n = BAL10.filter((a) => a.alive && !a.removed).length; if (n) r.push(['하늘의 풍선', n + '개', 'bad']);
+  const pl = M10.piles.length, near = M10.piles.filter((q) => Math.hypot(q.x - CORE.x, q.z - CORE.z) < CORE.r).length;
+  r.push(['낙하물', pl ? pl + '개 · 옆에 서서 수거' + (near ? ' · 대피소 안 ' + near : '') : '없음', near ? 'bad' : 'ok']);
+  r.push(['격추 · 수거', M10.pop + ' · ' + M10.clean, 'ok']);
+  return r;
+}
+function m10Reset() { bal10Clear(); M10.pop = 0; M10.drop = 0; M10.clean = 0; M10.crrt = 0; }
 function ensureArena() {
   if (ARENA.built && ARENA.act === ACT.id) return;
   if (ARENA.g) scene.remove(ARENA.g);
   for (const m of MAPMESH.def) scene.remove(m); MAPMESH.def.length = 0;
   Object.assign(ARENA, { g: null, obst: [], trees: [], mgs: [], built: false, beams: null, fire: null, poplar: null, poplarM: null, fallStart: 0 });
   ARENA.act = ACT.id;
-  if (ACT.id === 155) buildArena155(); else if (ACT.id === 7) { A3V.v7 = true; try { buildArena3(); } finally { A3V.v7 = false; } } else if (ACT.id === 9) buildArena9(); else if (ACT.id === 8) buildArena8(); else if (ACT.id === 6) buildArena6(); else if (ACT.id === 5) buildArena5(); else if (ACT.id === 4) buildArena4(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
+  if (ACT.id === 155) buildArena155(); else if (ACT.id === 7) { A3V.v7 = true; try { buildArena3(); } finally { A3V.v7 = false; } } else if (ACT.id === 10) buildArena10(); else if (ACT.id === 9) buildArena9(); else if (ACT.id === 8) buildArena8(); else if (ACT.id === 6) buildArena6(); else if (ACT.id === 5) buildArena5(); else if (ACT.id === 4) buildArena4(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
 }
 const SUNO = [-24, -5, 15];
 const SKY_NIGHT = { bg: '#0a0e1c', fn: 42, hs: '#6f7db0', hg: '#171a28', hi: 0.76, sc: '#d0d9ff', si: 1.95, ex: 1.1, day: false };
@@ -9748,7 +9905,7 @@ function updateLabels() {
   for (const a of G.actors) {
     if (!a.label) continue;
     if (!a.alive) { a.label.remove(); a.label = null; continue; }
-    const [sx, sy, sz] = toScreen(a.x, a.fly ? a.ch.root.position.y + 1.0 : a.type === 'mortar' ? 2.2 : 2.3, a.z);
+    const [sx, sy, sz] = toScreen(a.x, a.fly ? a.ch.root.position.y + (a.dr && a.dr.bal ? 3.5 : 1.0) : a.type === 'mortar' ? 2.2 : 2.3, a.z);
     if (sz > 1 || a.hid) { a.label.style.display = 'none'; continue; }
     if (!OP.on) {
       const c = a.label.className, foe = a.team === FOE, p = P.a;
@@ -9821,7 +9978,7 @@ function drawEdge() {
     if (sx > m && sx < W - m && sy > m && sy < H - m) continue;
     const obj = a.type === 'mortar' || a.type === 'truck';
     const run = a.type === 'runner';
-    arrow(sx, sy, a.boss ? 'rgba(255,60,40,.95)' : obj || run ? 'rgba(255,154,58,.95)' : a.grunt ? 'rgba(255,80,64,.5)' : 'rgba(255,80,64,.8)', a.boss || a.type === 'truck' ? 18 : run ? 10 : a.grunt ? 8 : 11, a.boss ? '지휘관' : a.type === 'drone' ? '무인기' : a.type === 'mortar' ? (a.zpu ? '고사총' : '박격포') : a.type === 'truck' ? '트럭' : a.type === 'sniper' ? '저격수' : '');
+    arrow(sx, sy, a.boss ? 'rgba(255,60,40,.95)' : obj || run ? 'rgba(255,154,58,.95)' : a.grunt ? 'rgba(255,80,64,.5)' : 'rgba(255,80,64,.8)', a.boss || a.type === 'truck' ? 18 : run ? 10 : a.grunt ? 8 : 11, a.boss ? '지휘관' : a.type === 'drone' ? '무인기' : a.type === 'balloon' ? '풍선' : a.type === 'mortar' ? (a.zpu ? '고사총' : '박격포') : a.type === 'truck' ? '트럭' : a.type === 'sniper' ? '저격수' : '');
   }
   if (P.a && !P.mg) for (const g of MGS) { if (Math.hypot(g.x - P.a.x, g.z - P.a.z) > (TC.on ? 2.6 : 7)) continue; const [sx, sy] = toScreen(g.x, 1.9, g.z); ex.font = '700 14px "Noto Sans KR", sans-serif'; ex.textAlign = 'center'; ex.strokeStyle = 'rgba(0,0,0,.8)'; ex.lineWidth = 4; ex.fillStyle = (g.k6 && g.jam) || g.lock ? '#ff8a6a' : '#ffd24a'; const gl = g.vul ? (g.lock ? '발칸 · 두루미 발령 대기' : (TOUCH ? '[거치] 발칸' : '[G] 발칸 대공포')) : g.k6 ? (g.jam ? (M8.ordered ? 'K-6 공이 파손 · 옆에 서면 교체 ' + Math.round(g.fix * 100) + '%' : 'K-6 원격 사격 대기') : (TOUCH ? '[거치] K-6' : '[G] K-6 중기관총')) : (TOUCH ? '[거치] 버튼' : '[G] 거치 기관총'); ex.strokeText(gl, sx, sy); ex.fillText(gl, sx, sy); }
   if (P.hm > 0 || P.hmK > 0) { const hx = (mouse.nx + 1) / 2 * W, hy = (1 - mouse.ny) / 2 * H, k = P.hmK > 0, r = k ? 11 : 8; ex.strokeStyle = k ? '#ff4b3a' : '#ffffff'; ex.lineWidth = k ? 3 : 2; ex.beginPath(); for (const [ax, ay] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { ex.moveTo(hx + ax * 4, hy + ay * 4); ex.lineTo(hx + ax * r, hy + ay * r); } ex.stroke(); }
@@ -9867,7 +10024,7 @@ function tick(dt) {
     p.x -= dx / d * push * wp; p.z -= dz / d * push * wp; q.x += dx / d * push * wq; q.z += dz / d * push * wq;
   }
   G.actors = G.actors.filter((a) => !a.removed);
-  updateBullets(dt); updateNades(dt); updateTeles(dt); updateFx(dt); updateFlare(dt); updateRadio(dt); fmineTick(dt); ch5Tick(dt); m7Tick(dt); m8Tick(dt); m9Tick(dt); if (D.on) updateDefense(dt); else if (SW.on) swTick(dt); else updateMission(dt); updateZones(dt); smokeTick(dt); xfxTick(dt); flTick(dt); updateLoot(dt);
+  updateBullets(dt); updateNades(dt); updateTeles(dt); updateFx(dt); updateFlare(dt); updateRadio(dt); fmineTick(dt); ch5Tick(dt); m7Tick(dt); m8Tick(dt); m9Tick(dt); m10Tick(dt); if (D.on) updateDefense(dt); else if (SW.on) swTick(dt); else updateMission(dt); updateZones(dt); smokeTick(dt); xfxTick(dt); flTick(dt); updateLoot(dt);
   for (const m of G.meds) { m.t += dt; m.m.rotation.y += dt * 2; m.m.position.y = 0.35 + Math.sin(m.t * 3) * 0.08; if (D.on && m.t > 30) { m.dead = true; scene.remove(m.m); } }
   if (D.on) { G.meds = G.meds.filter((m) => !m.dead); for (const d of G.decals) { d.userData.t = (d.userData.t || 0) + dt; if (d.userData.t > 22) d.material.opacity = Math.max(0, 0.7 * (1 - (d.userData.t - 22) / 6)); if (d.userData.t > 28) { scene.remove(d); d.userData.gone = true; } } G.decals = G.decals.filter((d) => !d.userData.gone); }
 }
@@ -10113,6 +10270,31 @@ ACTS[9] = { id: 9, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, snow: false, kick: '�
   sky: { bg: '#bccad6', fn: 52, hs: '#eef4fa', hg: '#7d8794', hi: 1.25, sc: '#fff3e2', si: 1.85, ex: 0.98, day: true },
   intro: '알파1, 방공 진지다. 경기 북부에서 미상 항적이 잡혔다. 무인기다. 하늘을 주시해라.', winH: '서울 하늘 <span>사수</span>', bossDown: '무인기 유도조 지휘관 제압', histHead: '실제 북한 무인기 영공 침범 사건', histEnd: HIST_END9,
   waves: WAVES_A9, hist: HIST_A9, counters: {}, fname: FRONT_NAME_A9, fronts: WAVE_FRONTS_A9, objs: () => m9Objs() };
+// ---- 챕터 10 · 작전명 풍선: 2024.5.28 밤 북한 오물풍선 살포. 접경 마을 대피소 (침투조는 가상 설정)
+const WAVES_A10 = [
+  { name: '오물풍선', intel: '풍선을 쏘면 그 자리에 낙하물 · 논밭 위에서 쏘세요 · 그림자가 빨갛게 깜빡이면 곧 떨어짐 · 낙하물은 옆에 서서 수거', build() {
+    devt(0.3, () => m10Open()); ballo(3, 4, 2.6); dsch(9, 'rifle', 'north'); dsch(10, 'rifle', 'north'); ballo(18, 4, 2.2); dpack(24, 8, 'north', 0.3); } },
+  { name: '혼란 속 침투', intel: '풍선 사이로 침투조가 섞여 들어옵니다 · 낙하물은 대피소 안부터 치우기', build() {
+    ballo(2, 5, 2.0); dpack(3, 12, 'north', 0.22); dpack(6, 10, 'west', 0.25); dsch(9, 'sniper', 'ridgeE'); drun(11, 5, 'north'); dsch(14, 'shield', 'north'); dpack(16, 12, 'nw', 0.22); dsch(19, 'nader', 'north'); ballo(20, 4, 2.0); dpack(23, 12, 'north', 0.2); drun(27, 4, 'sideE'); } },
+  { name: '침투조 지휘관', intel: '지휘관을 잡으면 승리 · 파란 돌진은 [E] 카운터 · 풍선도 계속 넘어옵니다', boss: true, build() {
+    devt(2, () => { spawnEnemy('boss', [4, -30]); $('bossName').textContent = '침투조 지휘관'; radio('통제실', '풍선 틈에 숨어 들어온 침투조 지휘관이다! 놈만 잡으면 끝이다!'); banner('침투조 지휘관 출현', '파란빛 돌진은 [E] 카운터 · 폭약 설치는 스킬로 무력화'); });
+    ballo(4, 4, 2.2); dpack(1, 14, 'north', 0.2); drun(6, 6, 'north'); dsch(10, 'sniper', 'ridgeW'); dpack(12, 10, 'west', 0.25); dpack(14, 10, 'east', 0.25); ballo(18, 3, 2.4); } }
+];
+const FRONT_NAME_A10 = { N: '북쪽 접경', W: '서쪽 논밭', E: '동쪽 마을길', S: '남쪽 파주 시내' };
+const WAVE_FRONTS_A10 = [null, ['N'], ['N', 'W', 'E'], ['N', 'W', 'E']];
+// 챕터 10 기록: 뉴시스(2024.5.29·6.2·6.9) 기준. 풍선 틈 침투조는 가상 설정
+const HIST_A10 = [
+  ['2024년 5월 28일 밤 9시', '우리 군이 북한에서 날아오는 대남 풍선을 포착했다. 서울·경기·강원 등에는 야외활동을 자제하고 발견하면 군부대에 신고하라는 재난문자가 발송됐다.'],
+  ['하루 260여 개', '29일 오후 4시 기준 군이 식별한 오물풍선은 260여 개로, 하루 기준 역대 최다였다. 풍선에는 거름과 담배꽁초·폐종이·비닐 같은 쓰레기가 들어 있었다.'],
+  ['떨어진 뒤 수거', '군은 화생방신속대응팀과 폭발물처리반을 보내 떨어진 풍선과 내용물을 수거했다. 타이머를 단 풍선은 남쪽 지방까지 날아갔다.'],
+  ['이어진 살포', '북한은 6월 1~2일 720여 개를 다시 날렸다. 6월 9일까지 세 차례에 걸쳐 식별된 풍선은 모두 1300여 개였다.']
+];
+const HIST_END10 = '2024년 5월 28일 밤, 북한이 남쪽으로 오물풍선을 날리기 시작했습니다. 하루 만에 260여 개가 식별됐고, 서울·경기·강원에는 재난문자가 발송됐습니다. 군은 화생방신속대응팀과 폭발물처리반을 보내 떨어진 풍선을 수거했습니다. 북한은 6월에도 살포를 이어가 6월 9일까지 1300여 개가 식별됐습니다. 이 챕터의 침투조는 가상 설정입니다.';
+const STORY_DEF10 = '2024년 5월 28일 밤, 북한이 날린 오물풍선이 바람을 타고 남쪽 하늘을 뒤덮었습니다. 그 혼란을 틈타 침투조가 섞여 들어온다면? 알파 분대는 접경 마을 대피소를 지켜야 합니다. 풍선은 논밭 위에서 터뜨리고, 떨어진 낙하물은 직접 수거하세요.';
+ACTS[10] = { id: 10, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, snow: false, kick: '챕터 10 · 작전명 풍선', sub: '2024.5.28 · 북한 오물풍선 살포', h1: '접경 마을 <span>풍선 방어전</span>', hud: '챕터 10 · 풍선 방어전', go: '출동 · 풍선 방어전', core: '마을 대피소', story: STORY_DEF10,
+  sky: { bg: '#0b1120', fn: 46, hs: '#7a88b8', hg: '#1a1f2e', hi: 0.95, sc: '#c2cff5', si: 1.05, ex: 1.05, day: false },
+  intro: '알파1, 접경 마을이다. 북쪽에서 풍선이 넘어온다. 주민은 대피소로 들어갔다. 하늘을 주시해라.', winH: '접경 마을 <span>사수</span>', bossDown: '침투조 지휘관 제압', histHead: '실제 북한 오물풍선 살포', histEnd: HIST_END10,
+  waves: WAVES_A10, hist: HIST_A10, counters: {}, fname: FRONT_NAME_A10, fronts: WAVE_FRONTS_A10, objs: () => m10Objs() };
 ACTS[684] = Object.assign({}, ACTS[1], { id: 684, snow: false, swOnly: true, kick: '특수작전 · 작전명 684', sub: '1971 · 북한 침투', h1: '작전명 <span>684</span>', hud: '특수작전 · 684 북한 침투', go: '출동 · 684 북한 침투', story: '' });
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
 function setAct(id) {
@@ -10126,6 +10308,7 @@ function setAct(id) {
   for (const k in SORTIES) { const o = TXT0.so[k]; SORTIES[k].n = AT(o.n); SORTIES[k].d = AT(o.d); SORTIES[k].reward = AT(o.reward); }
   for (const k in CARDS) { const o = TXT0.cd[k]; if (typeof o.n === 'string') CARDS[k].n = AT(o.n); if (typeof o.d === 'string') CARDS[k].d = AT(o.d); }
   if (ACT.id === 2) { const r = EVENTS.find((e) => e.id === 'refugee'); if (r) r.d = '서쪽 정미소에 주민들이 고립됐다는 무전입니다. 적 경보병이 다가오고 있습니다.'; }
+  if (ACT.id === 10) { const r = EVENTS.find((e) => e.id === 'refugee'); if (r) r.d = '마을 서쪽 길에 멈춘 군 트럭에 대피하던 주민들이 고립됐다는 무전입니다. 침투조가 다가오고 있습니다.'; }
   if (ACT.id === 9) { const r = EVENTS.find((e) => e.id === 'refugee'); if (r) r.d = '김포 쪽 도로에 멈춘 보급 차량에 주민들이 고립됐다는 무전입니다. 침투조가 다가오고 있습니다.'; }
   if (ACT.id === 8) { const r = EVENTS.find((e) => e.id === 'refugee'); if (r) r.d = '서쪽 능선 보급로에 멈춘 보급 트럭에 GP 대원들이 고립됐다는 무전입니다. 북한군이 다가오고 있습니다.'; }
   if (ACT.id === 7) { const r = EVENTS.find((e) => e.id === 'refugee'); if (r) r.d = '서쪽 고장 난 수송차에 견학 온 사람들이 고립됐다는 무전입니다. 추격조가 다가오고 있습니다.'; }
@@ -10186,12 +10369,12 @@ function showInterlude(i) {
 function titleHTML(loading) {
   const nu = nextUnlock();
   const card = (id) => '<button class="actb' + (ACT.id === id ? ' on' : '') + (ACTS[id].swOnly ? ' sp' : '') + '" data-act="act:' + id + '"><b>' + ACTS[id].kick + '</b><span>' + ACTS[id].sub + '</span></button>';
-  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + card(4) + card(5) + card(6) + card(7) + card(8) + card(9) + '<div class="actb soon"><b>챕터 10 · 제작 예정</b><span>다음 도발 사건</span></div><button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
+  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + card(4) + card(5) + card(6) + card(7) + card(8) + card(9) + card(10) + '<div class="actb soon"><b>챕터 11 · 제작 예정</b><span>다음 도발 사건</span></div><button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
   return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts + '<div class="kick">' + ACT.kick + '</div><h1>' + ACT.h1 + '</h1>' +
     '<p>' + (ACT.swOnly ? SW_DEF[ACT.id].story : ACT.story) + '</p>' + charBox() +
     '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + (ACT.swOnly ? '' : '<button class="btn" id="camp"' + (loading ? ' disabled' : '') + '>캠페인 챕터 1 (이전 버전)</button>') + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
-    '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : ACT.id === 6 ? ' · 길목에 <b>목함지뢰</b>가 숨겨져 있어요. 가까이 가면 빨간 표시가 보이고, 쏘면 안전하게 제거돼요' : ACT.id === 9 ? ' · 무인기는 <b>바닥 그림자</b>를 보고 쏘세요. 마우스를 무인기에 대면 자동으로 조준돼요. <b>주황 구역</b>은 민가라 거기서 떨어뜨리면 잔해 피해가 나요. <b>두루미</b>가 발령되면 [G]로 <b>발칸 대공포</b>를 쓸 수 있어요' : ACT.id === 8 ? ' · 북측 <b>고사총 진지</b>가 쏘기 전에 빨간 띠가 깔려요. 피하고 진지를 부수세요. 북쪽 <b>K-6 중기관총</b>은 공이가 부러져 있어요. 옆에 서 있으면 갈아 끼우고 [G]로 쏠 수 있어요' : ACT.id === 7 ? ' · 쓰러진 <b>귀순 병사</b>에게 가서 [G]로 끌고 <b>자유의집</b> 앞까지 데려오세요. 늦을수록 출혈로 위험해져요' : '') + '</li>' +
+    '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : ACT.id === 6 ? ' · 길목에 <b>목함지뢰</b>가 숨겨져 있어요. 가까이 가면 빨간 표시가 보이고, 쏘면 안전하게 제거돼요' : ACT.id === 10 ? ' · 풍선을 쏘면 <b>그 자리에 낙하물</b>이 떨어져요. 대피소 위가 아니라 <b>논밭 위</b>에서 쏘세요. 그림자가 <b>빨갛게 깜빡이면</b> 곧 타이머가 터져요. 떨어진 낙하물은 <b>옆에 서 있으면 수거</b>돼요' : ACT.id === 9 ? ' · 무인기는 <b>바닥 그림자</b>를 보고 쏘세요. 마우스를 무인기에 대면 자동으로 조준돼요. <b>주황 구역</b>은 민가라 거기서 떨어뜨리면 잔해 피해가 나요. <b>두루미</b>가 발령되면 [G]로 <b>발칸 대공포</b>를 쓸 수 있어요' : ACT.id === 8 ? ' · 북측 <b>고사총 진지</b>가 쏘기 전에 빨간 띠가 깔려요. 피하고 진지를 부수세요. 북쪽 <b>K-6 중기관총</b>은 공이가 부러져 있어요. 옆에 서 있으면 갈아 끼우고 [G]로 쏠 수 있어요' : ACT.id === 7 ? ' · 쓰러진 <b>귀순 병사</b>에게 가서 [G]로 끌고 <b>자유의집</b> 앞까지 데려오세요. 늦을수록 출혈로 위험해져요' : '') + '</li>' +
     '<li>시작할 때와 단계 사이마다 <b>무전 보급</b>을 두 번 · 3장 중 1장씩 · 분대원·진지·화력 지원·강화</li>' +
     '<li>분대원·진지는 <b>땅을 좌클릭해 배치</b>. 같은 분대원을 또 뽑으면 이병→병장 <b>진급</b></li>' +
     '<li>같은 부대 2·3명이면 <b>시너지</b> · 특전사·해병대·향토방위</li>' +
@@ -10236,7 +10419,7 @@ function pause(on) {
 }
 const curStep = () => (M.step >= 0 ? M.step : Math.max(0, Math.min(STEPS.length - 1, M.next)));
 function clearWorld() {
-  fmineClear(); m7Reset(); m8Reset(); m9Reset();
+  fmineClear(); m7Reset(); m8Reset(); m9Reset(); m10Reset();
   for (const a of G.actors) { if (a.ch) removeBody(a.ch); if (a.label) a.label.remove(); }
   for (const b of G.bullets) scene.remove(b.m); for (const t of G.teles) killTele(t); for (const n of G.nades) scene.remove(n.m);
   for (const f of G.fx) { scene.remove(f.m); if (f.L) f.L.intensity = 0; } for (const m of G.meds) scene.remove(m.m);
@@ -10908,7 +11091,7 @@ function opPlayer(dt) {
   for (const k in OP.cd) OP.cd[k] = Math.max(0, OP.cd[k] - dt);
   OP.dodgeCd = Math.max(0, OP.dodgeCd - dt);
   if (TC.on) touchAim(a, dt);
-  ray.setFromCamera(new THREE.Vector2(mouse.nx, mouse.ny), camera); ray.ray.intersectPlane(aimPlane, aimPt); ray.ray.intersectPlane(gndPlane, gndPt); if (DRONES9.length) droneAim9();
+  ray.setFromCamera(new THREE.Vector2(mouse.nx, mouse.ny), camera); ray.ray.intersectPlane(aimPlane, aimPt); ray.ray.intersectPlane(gndPlane, gndPt); if (DRONES9.length || BAL10.length) droneAim9();
   if (window.__QA && window.__QA.aim) { const t = window.__QA.aim(); if (t) { aimPt.set(t[0], 1.2, t[1]); gndPt.set(t[0], 0, t[1]); } }
   if (OP.downT > 0) { OP.downT -= dt; if (OP.downT <= 0) { OP.stam = 60; play(a.ch, 'idle'); dnum(a.x, 2.4, a.z, '다시 일어섰어요', 'tag'); } mouse.down = false; return; }
   const aimYaw = angTo(aimPt.x - a.x, aimPt.z - a.z), [mx, mz] = moveInput();
@@ -11319,7 +11502,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
