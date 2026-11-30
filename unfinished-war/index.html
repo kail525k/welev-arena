@@ -8676,10 +8676,10 @@ const OP_FIELD = { x: -20, z: -21 };
 const OP_WIN = [{ x: -14.0, z: -11.2, n: '서쪽 2층 창문 A' }, { x: -14.0, z: -5.6, n: '서쪽 2층 창문 B' }];
 const OP_HYD = [[-7.5, 5.5], [7.5, 5.5], [-17, -1]];
 const OP_PH = [
-  { n: '봉쇄', c0: 0, c1: 81, dur: 200, goal: '담장을 넘는 의원을 본관까지 호위', tip: '담장 밖 의원 무리 옆에서 [G]를 누르고 있으면 담을 넘겨요' },
-  { n: '헬기', c0: 81, c1: 125, dur: 210, goal: '현관을 막고 의원 입장 지키기', tip: '헬기가 운동장에 내립니다 · [Q] 바리케이드로 현관을 막으세요' },
-  { n: '창문', c0: 125, c1: 143, dur: 180, goal: '2층 창문 돌파 막기', tip: '서쪽 창문 앞에서 [G]를 누르면 방화문을 닫아요' },
-  { n: '표결', c0: 143, c1: 154, dur: 140, goal: '본회의장 문 사수 · 정족수 150', tip: '정전입니다 · 끝까지 현관을 지키세요' }
+  { n: '봉쇄', c0: 0, c1: 81, dur: 125, d0: 200, goal: '담장을 넘는 의원을 본관까지 호위', tip: '담장 밖 의원 무리 옆에서 [G]를 누르고 있으면 담을 넘겨요' },
+  { n: '헬기', c0: 81, c1: 125, dur: 130, d0: 210, goal: '현관을 막고 의원 입장 지키기', tip: '헬기가 운동장에 내립니다 · [Q] 바리케이드로 현관을 막으세요' },
+  { n: '창문', c0: 125, c1: 143, dur: 115, d0: 180, goal: '2층 창문 돌파 막기', tip: '서쪽 창문 앞에서 [G]를 누르면 방화문을 닫아요' },
+  { n: '표결', c0: 143, c1: 154, dur: 100, d0: 140, goal: '본회의장 문 사수 · 정족수 150', tip: '정전입니다 · 끝까지 현관을 지키세요' }
 ];
 const OP_CARDS = {
   staff: { n: '보좌진 증원', d: '함께 막는 동료가 1명 늘어요', ic: '👥' },
@@ -8709,6 +8709,7 @@ const OP_TOOLS = [
   { id: 'e', k: 'E', n: '생중계', cd: 16, ic: '<rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="currentColor"/><circle cx="18.5" cy="5" r="2" fill="#ff4b3a"/>' },
   { id: 'f', k: 'F', n: '인간띠', cd: 24, ic: '<circle cx="5" cy="7" r="2.4" fill="currentColor"/><circle cx="12" cy="7" r="2.4" fill="currentColor"/><circle cx="19" cy="7" r="2.4" fill="currentColor"/><path d="M3 20v-6l4-3 5 3 5-3 4 3v6" stroke="currentColor" stroke-width="2.2" fill="none"/>' },
   { id: 'c', k: 'C', n: '확성기', cd: 14, ic: '<path d="M3 10v4h4l7 5V5L7 10z" fill="currentColor"/><path d="M17 8c2 2 2 6 0 8" stroke="currentColor" stroke-width="2" fill="none"/>' },
+  { id: 'r', k: 'R', n: '몸싸움', ic: '<path d="M4 13c2-1 4-1 6 0l3-6 2 1-2 5h5l1 2-6 3-6 1z" fill="currentColor"/><path d="M15 4l3-2M18 7l3-1M16 1l1-1" stroke="currentColor" stroke-width="1.8"/>' },
   { id: 'g', k: 'G', n: '돕기·방화문', ic: '<path d="M7 12l3 3 7-8" stroke="currentColor" stroke-width="2.6" fill="none"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/>' },
   { id: 'v', k: 'V', n: '소총', ic: '<rect x="2" y="10" width="16" height="3" rx="1" fill="currentColor"/><path d="M18 11h4M7 13l-2 6M12 13l1 3" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16" stroke="#ff6a5a" stroke-width="2.2"/>' }
 ];
@@ -8854,6 +8855,66 @@ function opBlocker(x, z) {
   addLabel(a, 'nm', '통제 인력'); OP.blockers.push(a); return a;
 }
 
+// ---------- 몸싸움: 실제로 그날 밤 보좌진과 계엄군 사이에 몸싸움이 있었다 (게임에선 크게 과장)
+function opShove() {
+  const a = P.a; if (!a || OP.cd.r > 0 || OP.downT > 0 || OP.pick || OP.over || OP.dodge) return;
+  if (OP.stam < 12) { dnum(a.x, 2.4, a.z, '숨이 차요', 'tag'); return; }
+  const aim = angTo(aimPt.x - a.x, aimPt.z - a.z); a.yaw = aim; OP.cd.r = 0.75; OP.stam -= 9;
+  play(a.ch, 'throw', 1.9); a.ch.lockT = 0.28; noise(0.12, 0.1, 520);
+  let n = 0;
+  for (const t of OP.troops) {
+    if (!t.alive || t.st === 'retreat' || t.st === 'escort' || !opInCone(a, aim, t, 2.4, 0.8)) continue;
+    const d = Math.hypot(t.x - a.x, t.z - a.z) || 1, k = t.type === 'lead' ? 6 : 10;
+    t.kbx = (t.x - a.x) / d * k; t.kbz = (t.z - a.z) / d * k; t.stunT = t.type === 'lead' ? 0.45 : 0.95; t.hitT = 0.14; n++;
+    opWill(t, t.type === 'lead' ? 16 : 24, '몸싸움'); dnum(t.x, 2.5, t.z, pick(['퍽!', '밀어내!', '비켜요!', '나가!']), 'tag gold');
+    for (const g of OP.groups) if (g.st === 'held' && g.by === t) { g.st = 'walk'; g.by = null; g.caughtT = 0; dnum(g.x, 2.7, g.z, '빼냈어요!', 'tag'); }
+  }
+  if (n) { G.shake = Math.max(G.shake, 0.22 + n * 0.08); OP.shoves += n; SFX.thump(); if (n >= 3) banner('몸싸움', n + '명을 한꺼번에 밀어냈어요'); }
+  else dust(a.x + fwdX(aim) * 1.2, a.z + fwdZ(aim) * 1.2, 1);
+}
+// ---------- 정전 때 계엄군 총구 조명
+function opTorch(t) {
+  const cg = new THREE.ConeGeometry(1.5, 7.5, 14, 1, true); cg.translate(0, -3.75, 0); cg.rotateX(-Math.PI / 2);
+  const c = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: '#eaf2ff', transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  c.position.set(0.15, 1.3, 0.45); t.ch.root.add(c);
+  const lens = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })); lens.position.set(0.15, 1.3, 0.45); t.ch.root.add(lens);
+  t.torch = c;
+}
+// ---------- 군용 트럭 행렬: 실제로 국회 앞에서 시민들이 군 차량을 몸으로 막아섰다
+function opConvoy(n) {
+  for (let i = 0; i < n; i++) {
+    const tr = makeTruckBody('m35', M35_PARTS); tr.root.rotation.y = Math.PI; tr.root.scale.setScalar(0.92); scene.add(tr.root); OP.meshes.push(tr.root); vmodSwap(tr.root, 'truck', 6.1);
+    const x = n > 1 ? (i ? 1.7 : -1.7) : 0, z = 64 + i * 9;
+    tr.root.position.set(x, 0, z);
+    const hl = new THREE.SpotLight('#fff2d0', 60, 26, 0.5, 0.6, 1.3); hl.position.set(0, 1.4, 3.2); hl.target.position.set(0, 0, 14); tr.root.add(hl); tr.root.add(hl.target);
+    OP.trucks.push({ g: tr.root, x, z, st: 'in', blockT: 0, crowd: [], stopZ: 37 + i * 7.5 });
+  }
+  banner('군용 트럭 진입', '정문 앞 · 시민들을 모아 막으세요 (확성기 C · 인간띠 F)'); SFX.horn();
+  radio('국회 사무처', '정문 쪽으로 군용 트럭이 들어오려 합니다! 시민들이 몸으로 막고 있어요!');
+  pingAt(0, 33);
+}
+function opConvoyTick(dt) {
+  for (const T of OP.trucks) {
+    if (T.st === 'in') {
+      const v = T.z > T.stopZ + 8 ? 9 : 3.2; T.z = Math.max(T.stopZ, T.z - v * dt);
+      // 막는 조건: 앞에 인간띠, 근처에서 확성기, 혹은 시민이 많이 모였을 때
+      const chainNear = OP.chain.some((c) => c.alive && Math.abs(c.x - T.x) < 3.2 && c.z > 30 && c.z < T.z + 1);
+      const hornNear = OP.horn && OP.horn.t < 0.2 && Math.hypot(OP.horn.x - T.x, OP.horn.z - T.z) < OP.horn.R;
+      if (chainNear || hornNear || OP.citizens > 46) { T.rally = (T.rally || 0) + (chainNear || hornNear ? 1 : 0.4); }
+      if (T.rally >= 1 && !T.crowdOn) { T.crowdOn = true; for (let k = 0; k < 7; k++) { const c = opActor({ name: '', chainM: true, static: true, x: T.x + rand(-1.8, 1.8), z: Math.max(30.4, T.z - 4.4 + rand(-0.6, 0.6)), yaw: 0, life: 30, r: 0.42 }, pick(['office', 'woman', 'student']), '#ffd24a', 0.45); play(c.ch, 'idle'); T.crowd.push(c); } dnum(T.x, 3.6, T.z - 4, '시민들이 막아섰다!', 'tag gold'); tone(520, 0.2, 'square', 0.03); }
+      if (T.crowdOn) { T.blockT += dt; if (rl('honk' + T.x, 1400)) tone(330, 0.35, 'sawtooth', 0.025, 300); if (T.blockT > 5) { T.st = 'out'; OP.trucksStopped++; OP.citizens += 10; banner('트럭이 물러났다', '시민들이 군용 트럭을 막아 세웠어요'); feed('군용 트럭 저지 · 시민 합류 +10', 'good'); for (const c of T.crowd) c.life = 6; } }
+      else if (T.z <= T.stopZ + 0.05) { T.st = 'unload'; T.t = 0; }
+    } else if (T.st === 'unload') {
+      T.t += dt; if (!T.done) { T.done = true; for (let k = 0; k < 4; k++) opSpawnTroop('line', T.x + rand(-1.4, 1.4), T.z - 3.4 - k * 0.5); opSpawnTroop('arrest', T.x, T.z - 4.2); banner('트럭에서 병력이 내렸다', '정문으로 들어옵니다'); }
+      if (T.t > 3) T.st = 'out';
+    } else if (T.st === 'out') {
+      T.z += 6 * dt; if (T.z > 90) { scene.remove(T.g); T.dead = true; }
+    }
+    T.g.position.set(T.x, 0, T.z);
+  }
+  OP.trucks = OP.trucks.filter((T) => !T.dead);
+  for (const f of OP.fog) f.t -= dt; OP.fog = OP.fog.filter((f) => f.t > 0);
+}
 // ---------- 시작·페이즈
 function opTitleHTML() {
   return '<div class="panel opt"><div class="logo">UNFINISHED <i>WAR</i><small>특별 작전 · 체험판</small></div>' +
@@ -8862,13 +8923,13 @@ function opTitleHTML() {
     '<p>2024년 12월 3일 밤 10시 27분, 비상계엄이 선포됐습니다. 국회가 계엄 해제를 요구하려면 재적 의원 300명의 과반, 150명이 본회의장에서 찬성해야 합니다. 당신은 국회 보좌관. 의원들이 본회의장에 들어가 표결을 마칠 때까지, 총 없이 본관을 지켜야 합니다.</p>' +
     '<div class="btns"><button class="btn pri" id="opGo"' + (CHR.loaded ? '' : ' disabled') + '>' + (CHR.loaded ? '시작 · 22시 27분' : '모델 불러오는 중…') + '</button><button class="btn" id="opMain">본편 타이틀로</button></div>' +
     '<div class="brief"><div class="box"><h3>진행 방식</h3><ol>' +
-    '<li>실제 시각을 따라 <b>봉쇄 → 헬기 → 창문 → 표결</b> 네 단계로 흘러가요 (한 판 약 13분)</li>' +
+    '<li>실제 시각을 따라 <b>봉쇄 → 헬기 → 창문 → 표결</b> 네 단계로 흘러가요 (한 판 약 8분)</li>' +
     '<li>의원 무리를 본관 현관까지 들여보내 <b>정족수 150</b>을 넘기세요. 실제 가결 인원은 190명이었어요</li>' +
     '<li>계엄군은 쓰러지지 않아요. <b>의지</b>가 꺾이면 총구를 내리고 물러나요</li>' +
     '<li>주황 링 <b>체포조</b>는 의원 무리를 노려요. 의장 일행이 잡히면 표결을 열 수 없어요</li>' +
     '<li>현관이 뚫리면(본회의장 방어선 0%) 작전 실패예요. 단계 사이에 도구 카드 1장을 골라요</li>' +
-    '<li>이 작전에서는 <b>총을 쏘지 않아요</b>. 소총에는 안전장치가 걸려 있어요</li></ol></div>' +
-    '<div class="box"><h3>조작</h3><div class="keys"><div><kbd>WASD</kbd>이동</div><div><kbd>좌클릭</kbd>소화기</div><div><kbd>Q</kbd>바리케이드</div><div><kbd>E</kbd>생중계</div><div><kbd>F</kbd>인간띠</div><div><kbd>C</kbd>확성기</div><div><kbd>G 누르기</kbd>돕기·방화문</div><div><kbd>SPC</kbd>피하기</div></div>' +
+    '<li>정문으로 들어오는 <b>군용 트럭</b>은 확성기·인간띠로 시민을 모아 막아 세울 수 있어요</li><li><b>R 몸싸움</b>으로 계엄군을 밀어내고 붙잡힌 의원을 빼내요. 소화기 분말은 하얀 구름으로 남아 앞을 가려요</li><li>이 작전에서는 <b>총을 쏘지 않아요</b>. 소총에는 안전장치가 걸려 있어요</li></ol></div>' +
+    '<div class="box"><h3>조작</h3><div class="keys"><div><kbd>WASD</kbd>이동</div><div><kbd>좌클릭</kbd>소화기</div><div><kbd>R</kbd>몸싸움</div><div><kbd>Q</kbd>바리케이드</div><div><kbd>E</kbd>생중계</div><div><kbd>F</kbd>인간띠</div><div><kbd>C</kbd>확성기</div><div><kbd>G 누르기</kbd>돕기·방화문</div><div><kbd>SPC</kbd>피하기</div></div>' +
     '<p class="note">소화기는 쓰지 않으면 천천히 차고, 빨간 소화전 옆에서는 빨리 차요. 휴대폰은 가로 화면에서 왼쪽 스틱 이동, 오른쪽 큰 버튼이 소화기예요.</p></div></div>' +
     '<p class="note">' + OP_SRC + ' · 역사 카드에는 출처가 있는 사실만 넣었어요.</p></div>';
 }
@@ -8889,7 +8950,7 @@ function opClear() {
 function opStart(ph, snap) {
   setAct(155); D.on = false; setMapMode('def');
   clearWorld(); opClear();
-  Object.assign(OP, { on: true, ph: 0, pt: 0, quorum: 0, lost: 0, door: 100, groups: [], troops: [], staff: [], blockers: [], chain: [], pings: [], sched: [], cards: {}, cd: { q: 0, e: 0, f: 0, c: 0 }, ext: 100, extMax: 100, live: 0, horn: null, holdT: 0, holdTarget: null, gun: 0, gunWarn: false, retreated: 0, used: { ext: 0, barr: 0, chain: 0, live: 0, horn: 0, fd: 0 }, winsHeld: 0, breaches: 0, pick: null, over: false, gateOpen: true, citizens: 0, dark: 0, dodge: null, dodgeCd: 0, stam: 100, downT: 0, ws: OP_WIN.map(() => ({ shutT: 0, cd: 0, broken: false, lad: false })), groupsSpawned: 0, speakerIn: false, tcHold: 0, tcGun: false, outro: false, snapPh: ph || 0 });
+  Object.assign(OP, { on: true, ph: 0, pt: 0, quorum: 0, lost: 0, door: 100, groups: [], troops: [], staff: [], blockers: [], chain: [], pings: [], sched: [], cards: {}, cd: { q: 0, e: 0, f: 0, c: 0, r: 0 }, fog: [], trucks: [], shoves: 0, trucksStopped: 0, ext: 100, extMax: 100, live: 0, horn: null, holdT: 0, holdTarget: null, gun: 0, gunWarn: false, retreated: 0, used: { ext: 0, barr: 0, chain: 0, live: 0, horn: 0, fd: 0 }, winsHeld: 0, breaches: 0, pick: null, over: false, gateOpen: true, citizens: 0, dark: 0, dodge: null, dodgeCd: 0, stam: 100, downT: 0, ws: OP_WIN.map(() => ({ shutT: 0, cd: 0, broken: false, lad: false })), groupsSpawned: 0, speakerIn: false, tcHold: 0, tcGun: false, outro: false, snapPh: ph || 0 });
   if (snap) Object.assign(OP, JSON.parse(JSON.stringify(snap)));
   OP.snap = JSON.parse(JSON.stringify({ quorum: OP.quorum, lost: OP.lost, door: OP.door, cards: OP.cards, retreated: OP.retreated, used: OP.used, winsHeld: OP.winsHeld, breaches: OP.breaches, groupsSpawned: OP.groupsSpawned, citizens: OP.citizens, speakerIn: OP.speakerIn }));
   OP.ph = ph || 0;
@@ -8906,7 +8967,7 @@ function opStart(ph, snap) {
   const h = document.createElement('div'); h.id = 'opHold'; h.hidden = true; h.innerHTML = '<span id="opHoldT"></span><i><u></u></i>'; $('hud').appendChild(h);
   document.body.classList.add('op');
   $('actTxt').textContent = '특별 작전 · 작전명 여의도'; $('gateLab').textContent = '본회의장 방어선'; $('kiaTxt').innerHTML = '물러난 계엄군 <b id="kiaN">0</b> · 체포된 의원 <b id="killN">0</b>명';
-  $('ctrlHint').textContent = 'WASD 이동 · 좌클릭 소화기 · Q 바리케이드 · E 생중계 · F 인간띠 · C 확성기 · G 누르기 돕기 · SPC 피하기 · ESC 일시정지';
+  $('ctrlHint').textContent = 'WASD 이동 · 좌클릭 소화기 · R 몸싸움 · Q 바리케이드 · E 생중계 · F 인간띠 · C 확성기 · G 누르기 돕기 · SPC 피하기 · ESC 일시정지';
   $('strat').hidden = true; $('ammoBox').hidden = true; $('wv').hidden = true; $('lvRow').hidden = true; $('heatWrap').hidden = true;
   $('skills').innerHTML = OP_TOOLS.map((s) => '<div class="sk" id="op-' + s.id + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + s.ic + '</svg><span class="k">' + s.k + '</span><span class="cd"></span><span class="nmk">' + s.n + '</span>' + (s.id === 'spray' ? '<i class="extg"><u></u></i>' : '') + '</div>').join('');
   opSquadHud(); opTcLabels(true);
@@ -8916,7 +8977,7 @@ function opStart(ph, snap) {
 }
 function opPhaseStart(i) {
   OP.ph = i; OP.pt = 0; OP.sched = [];
-  const P0 = OP_PH[i], at = (t, f) => OP.sched.push({ t, f });
+  const P0 = OP_PH[i], SC = P0.dur / P0.d0, at = (t, f) => OP.sched.push({ t: t * SC, f });
   banner((i + 1) + '단계 · ' + P0.n, P0.goal); SFX.horn();
   if (i === 0) {
     OP.gateOpen = true;
@@ -8926,6 +8987,7 @@ function opPhaseStart(i) {
     const w = ['wallE', 'wallSW', 'wallSE', 'wallW', 'wallE', 'wallSE'];
     w.forEach((k, j) => at(36 + j * 25, () => opSpawnGroup(k)));
     at(70, () => opBlocker(18, 25)); at(110, () => opBlocker(-18, 25)); at(150, () => opBlocker(24, 2));
+    at(58, () => opConvoy(2)); at(150, () => opConvoy(1));
     radio('보좌관(나)', '도구는 소화기, 책상, 휴대폰뿐이다. 그래도 문은 지킨다.');
   } else if (i === 1) {
     for (const b of OP.blockers) b.leaveT = rand(0, 4);
@@ -8936,6 +8998,7 @@ function opPhaseStart(i) {
     at(120, () => { for (let k = 0; k < 3; k++) opSpawnTroop('line', 28 - k, -26 + k * 1.2); radio('국회 사무처', '북동쪽 담을 넘어 들어오는 병력이 있습니다!'); });
   } else if (i === 2) {
     radio('국회 사무처', '서쪽 2층 창문에 사다리가 붙었습니다! 방화문을 닫아 주세요!');
+    at(70, () => opConvoy(1));
     ['wallSE', 'wallW', 'wallE', 'wallSW'].forEach((k, j) => at(12 + j * 30, () => opSpawnGroup(k)));
     [5, 50, 95, 140].forEach((t, j) => at(t, () => opHeli(6 + j)));
     for (let t = 15; t < 170; t += 28) at(t, () => { const w = OP_WIN[Math.floor(Math.random() * 2)]; opSpawnTroop('line', -24 + rand(-2, 2), -10 + rand(-6, 6), 'win'); });
@@ -8963,7 +9026,11 @@ function opHeliTick(dt) {
       const cone = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#dfeaff', transparent: true, opacity: 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); cone.position.set(0, -5, -2.5); h.g.add(cone);
       h.g.position.set(h.x - 60, 10, h.z - 40); h.g.rotation.y = Math.atan2(60, 40);
     }
-    if (h.g) { h.g.children[4].rotation.z += dt * 30; if (rl('opheli', 120)) noise(0.12, 0.05, 120); }
+    if (h.g) { h.g.children[4].rotation.z += dt * 30; if (rl('opheli', 120)) noise(0.12, 0.05, 120);
+      const hx = h.g.position.x, hz = h.g.position.z, hy = h.g.position.y;
+      if (hy < 7) { const R = 8.5;
+        for (const a of G.actors) { if (!a.alive || a.removed || a.static || a.troop || a.fol) continue; const dx = a.x - hx, dz = a.z - hz, d = Math.hypot(dx, dz); if (d > R || d < 0.1) continue; const k = (1 - d / R) * 5.5 * dt; a.x += dx / d * k; a.z += dz / d * k; if (a.player && rl('wash', 2600)) { dnum(a.x, 2.5, a.z, '헬기 바람!', 'tag gold'); G.shake = Math.max(G.shake, 0.2); } }
+        if (rl('washD', 260)) dust(hx + rand(-4, 4), hz + rand(-4, 4), 2.2); } }
     if (h.g && !h.spawned) { const k = clamp(1 - h.t / 3.2, 0, 1), e2 = 1 - (1 - k) ** 2; h.g.position.set(lrp(h.x - 60, h.x, e2), lrp(10, 3.2, e2), lrp(h.z - 40, h.z, e2)); }
     if (h.t <= 0 && !h.spawned) {
       h.spawned = true; dust(h.x, h.z, 4); dust(h.x + 2, h.z, 3);
@@ -9105,6 +9172,7 @@ function opPlayer(dt) {
   const nearHyd = OP_HYD.some(([x, z]) => (x - a.x) ** 2 + (z - a.z) ** 2 < 6);
   if (spraying) {
     OP.ext = Math.max(0, OP.ext - 15 * dt * (100 / OP.extMax)); OP.used.ext += dt; opSpray(a.x, a.z, a.yaw, 5.5, true);
+    if (rl('opfog', 170)) { const fx = a.x + fwdX(a.yaw) * rand(2.4, 3.8), fz = a.z + fwdZ(a.yaw) * rand(2.4, 3.8); OP.fog.push({ x: fx, z: fz, t: 3.4 }); if (OP.fog.length > 40) OP.fog.shift(); puff(fx, rand(0.6, 1.2), fz, rand(2.2, 3.2), 3.0, rand(-0.2, 0.2), 0.25, rand(-0.2, 0.2), 0.62); }
     if (rl('hiss', 90)) noise(0.11, 0.045, 3400, 'highpass');
     for (const t of OP.troops) if (t.alive && t.st !== 'retreat' && opInCone(a, a.yaw, t, 5.6, 0.42)) { opWill(t, 34 * dt, '보좌관'); t.slowT = 0.3; if (rl('cough' + t.id, 1400)) dnum(t.x, 2.5, t.z, '콜록', 'tag'); }
     if (OP.ext <= 0) { dnum(a.x, 2.4, a.z, '소화기가 비었어요 · 소화전으로', 'tag'); }
@@ -9222,7 +9290,11 @@ function opTroop(t, dt) {
     if (d < 2 || t.retT > 14) { t.alive = false; t.removed = true; removeBody(t.ch); }
     return;
   }
+  if (t.kbx || t.kbz) { t.x += t.kbx * dt; t.z += t.kbz * dt; t.kbx *= Math.exp(-7 * dt); t.kbz *= Math.exp(-7 * dt); if (Math.abs(t.kbx) + Math.abs(t.kbz) < 0.25) t.kbx = t.kbz = 0; opCollide(t, true); }
+  if (t.stunT > 0) { t.stunT -= dt; play(t.ch, 'stun'); return; }
   t.slowT = Math.max(0, (t.slowT || 0) - dt);
+  for (const f of OP.fog) if (f.t > 0 && (f.x - t.x) ** 2 + (f.z - t.z) ** 2 < 3.4) { t.slowT = Math.max(t.slowT, 0.45); opWill(t, 7 * dt, '소화기'); if (rl('fg' + t.id, 1700)) dnum(t.x, 2.5, t.z, pick(['콜록콜록', '앞이 안 보여!', '쿨럭']), 'tag'); if (!t.alive || t.st === 'retreat') return; break; }
+  if (OP.darkK > 0.5 && !t.torch) opTorch(t);
   const p = P.a, live = OP.live > 0 && opInCone(p, p.yaw, t, 10 * (OP.cards.press ? 1.5 : 1), 0.62);
   if (live) { opWill(t, 16 * dt, '생중계'); t.liveT = 0.3; if (rl('lv' + t.id, 2000)) dnum(t.x, 2.6, t.z, '머뭇', 'tag'); if (!t.alive || t.st === 'retreat') return; }
   t.liveT = Math.max(0, t.liveT - dt);
@@ -9243,9 +9315,10 @@ function opTroop(t, dt) {
       if ((tx - t.x) ** 2 + (tz - t.z) ** 2 < 1.3) {
         const S = OP.ws[wi]; S.lad = true; ARENA.wins[wi].lad.visible = true;
         t.breachT = (t.breachT || 0) + dt; t.yaw = Math.PI / 2; play(t.ch, 'aim');
+        if (Math.floor(t.breachT) !== Math.floor(t.breachT - dt)) { noise(0.09, 0.16, 420); dnum(w.x - 0.6, 5.8, w.z, pick(['쾅!', '쾅! 쾅!', '쩍!']), 'hurt'); G.shake = Math.max(G.shake, 0.12); }
         if (t.breachT > 7) {
           OP.breaches++; OP.door = Math.max(0, OP.door - 4); S.broken = true; ARENA.wins[wi].fr.material.emissiveIntensity = 0.05;
-          noise(0.3, 0.14, 4200, 'highpass'); tone(2600, 0.08, 'square', 0.03); spark(w.x, 5.4, w.z, '#cfe6ff', 3);
+          noise(0.5, 0.2, 4200, 'highpass'); tone(2600, 0.08, 'square', 0.03); tone(3300, 0.12, 'triangle', 0.03, 1800, 0.05); spark(w.x, 5.4, w.z, '#cfe6ff', 6); spark(w.x, 4.6, w.z + 0.6, '#ffffff', 5); G.shake = Math.max(G.shake, 0.45); dnum(w.x, 6.6, w.z, '와장창!', 'hurt');
           dnum(w.x, 6, w.z, '창문 돌파 · 방어선 -4%', 'hurt'); feed('2층 창문이 뚫렸어요', 'bad');
           if (rl('winR', 6000)) radio('직원', '2층 창문이 깨졌습니다! 복도 쪽으로 들어옵니다!');
           t.alive = false; t.removed = true; removeBody(t.ch); if (t.label) t.label.remove();
@@ -9314,7 +9387,7 @@ function opTick(dt) {
   OP.live = Math.max(0, OP.live - dt);
   if (OP.horn) { OP.horn.t += dt; if (OP.horn.t > 1.2) OP.horn = null; }
   for (const pg of OP.pings) pg.t -= dt; OP.pings = OP.pings.filter((x) => x.t > 0);
-  opHeliTick(dt); opSprayTick(dt); opCrowdTick(dt); updateFx(dt); updateRadio(dt); wxTick(dt); puffTick(dt);
+  opHeliTick(dt); opConvoyTick(dt); opSprayTick(dt); opCrowdTick(dt); updateFx(dt); updateRadio(dt); wxTick(dt); puffTick(dt);
   OP.citizens += dt * 0.12;
   // 정전 / 손전등
   const dk = OP.dark ? 1 : 0;
@@ -9360,7 +9433,7 @@ function opChoose(i) {
 function opEnd(kind, why) {
   if (OP.over) return; OP.over = true; mouse.down = false; if (kind !== 'win') G.state = 'over'; else OP.outro = true;
   const histAll = OP_HIST.map((h) => '<div class="ophc"><b>' + h[0] + '</b>' + h[1] + '</div>').join('');
-  const stats = '<div class="stats"><div><span>정족수</span><b>' + OP.quorum + ' / 190</b></div><div><span>체포된 의원</span><b>' + OP.lost + '명</b></div><div><span>본회의장 방어선</span><b>' + Math.round(OP.door) + '%</b></div><div><span>물러난 계엄군</span><b>' + OP.retreated + '명</b></div></div><p class="note">쓴 도구 · 소화기 ' + Math.round(OP.used.ext) + '초 · 바리케이드 ' + OP.used.barr + '번 · 인간띠 ' + OP.used.chain + '번 · 생중계 ' + OP.used.live + '번 · 확성기 ' + OP.used.horn + '번 · 방화문 ' + OP.used.fd + '번 · 창문 돌파 ' + OP.breaches + '번</p>';
+  const stats = '<div class="stats"><div><span>정족수</span><b>' + OP.quorum + ' / 190</b></div><div><span>체포된 의원</span><b>' + OP.lost + '명</b></div><div><span>본회의장 방어선</span><b>' + Math.round(OP.door) + '%</b></div><div><span>물러난 계엄군</span><b>' + OP.retreated + '명</b></div></div><p class="note">몸싸움으로 밀어낸 계엄군 ' + (OP.shoves || 0) + '번 · 막아 세운 군용 트럭 ' + (OP.trucksStopped || 0) + '대 · 쓴 도구 · 소화기 ' + Math.round(OP.used.ext) + '초 · 바리케이드 ' + OP.used.barr + '번 · 인간띠 ' + OP.used.chain + '번 · 생중계 ' + OP.used.live + '번 · 확성기 ' + OP.used.horn + '번 · 방화문 ' + OP.used.fd + '번 · 창문 돌파 ' + OP.breaches + '번</p>';
   const ov = $('ov');
   if (kind === 'win') {
     for (const t of OP.troops) if (t.alive && t.st !== 'retreat') opRetreat(t, '');
@@ -9421,7 +9494,7 @@ function opHud() {
     if (s.id === 'spray') { el.querySelector('.extg u').style.width = OP.ext + '%'; el.classList.toggle('ready', OP.ext > 5); continue; }
     if (s.id === 'g') { const t = OP.holdTarget; el.classList.toggle('ready', !!t); el.querySelector('.nmk').textContent = t ? t.n : '돕기·방화문'; cd.style.setProperty('--p', t ? (100 - OP.holdT / 0.9 * 100) + '%' : '0%'); continue; }
     if (s.id === 'v') { cd.style.setProperty('--p', (OP.gun / 2 * 100) + '%'); el.classList.toggle('warn', OP.gun > 0); continue; }
-    const v = OP.cd[s.id] || 0, mx = { q: 9, e: 16, f: 24, c: 14 }[s.id];
+    const v = OP.cd[s.id] || 0, mx = { q: 9, e: 16, f: 24, c: 14, r: 0.75 }[s.id];
     cd.style.setProperty('--p', (v > 0 ? v / mx * 100 : 0) + '%'); cd.textContent = v > 0 ? Math.ceil(v) : ''; el.classList.toggle('ready', v <= 0);
   }
   const pe = $('sq-' + p.id); if (pe) pe.querySelector('.bar i').style.width = OP.stam + '%';
@@ -9440,27 +9513,26 @@ function opRadar(X, Y, k) {
   OP_WIN.forEach((w, i) => { rx.fillStyle = OP.ws[i].shutT > 0 ? '#ff6a5a' : OP.ws[i].broken ? '#ffb35a' : '#9fb7d6'; rx.fillRect(X(w.x) - 2, Y(w.z) - 4, 4, 8); });
   for (const pg of OP.pings) { rx.strokeStyle = 'rgba(255,210,74,' + Math.min(1, pg.t) + ')'; rx.lineWidth = 2; rx.beginPath(); rx.arc(X(pg.x), Y(pg.z), 6 + (3 - pg.t) * 4, 0, TAU); rx.stroke(); }
 }
-const OP_TC_IC = { tFire: 'spray', tNade: 'q', tCounter: 'e', tArty: 'f', tFocus: 'c', tMG: 'g', tReload: 'v' };
+const OP_TC_IC = { tFire: 'spray', tNade: 'q', tCounter: 'e', tArty: 'f', tFocus: 'c', tMG: 'g', tReload: 'r' };
 function opTcLabels(on) {
   const tc = $('tc'); if (!tc) return;
   for (const b of tc.querySelectorAll('.tact')) { const k = OP_TC_IC[b.id]; if (!k) continue; const sv = b.querySelector('svg'); if (!sv) continue; if (!b.dataset.ic0) b.dataset.ic0 = sv.innerHTML; sv.innerHTML = on ? OP_TOOLS.find((t) => t.id === k).ic : b.dataset.ic0; }
-  const L = { tDodge: '피하기', tNade: '바리케이드', tCounter: '생중계', tReload: '소총', tFocus: '확성기', tMG: '돕기', tArty: '인간띠' };
+  const L = { tDodge: '피하기', tNade: '바리케이드', tCounter: '생중계', tReload: '몸싸움', tFocus: '확성기', tMG: '돕기', tArty: '인간띠' };
   for (const b of tc.querySelectorAll('.tact')) { const s = b.querySelector('span'); const d = TC_ACTS.find((q) => q.id === b.id); if (s && d) s.textContent = on ? (L[b.id] || d.n) : d.n; }
   if (on && !OP.tcBound) {
     OP.tcBound = true; const r = $('tReload');
-    if (r) { r.addEventListener('pointerdown', () => { if (OP.on) OP.tcGun = true; }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) r.addEventListener(ev, () => { OP.tcGun = false; }); }
   }
 }
 function opTc(a) {
   if (G.state !== 'play') return; ac(); tcBuzz(12);
   const p = P.a; if (p) { const t = tcPick(p, TC.aim, 8, false); const tx = t ? t.x : p.x + TC.aim[0] * 4, tz = t ? t.z : p.z + TC.aim[1] * 4; gndPt.set(tx, 0, tz); aimPt.set(tx, 1.2, tz); }
-  if (a === 'dodge') opDodge(); else if (a === 'q') opTool('q'); else if (a === 'e') opTool('e'); else if (a === 'c') opTool('c'); else if (a === 'f') opTool('f'); else if (a === 'g') OP.tcHold = 1.2;
+  if (a === 'dodge') opDodge(); else if (a === 'q') opTool('q'); else if (a === 'e') opTool('e'); else if (a === 'c') opTool('c'); else if (a === 'f') opTool('f'); else if (a === 'r') opShove(); else if (a === 'g') OP.tcHold = 1.2;
 }
 function opTcUI() {
   const tc = $('tc'); if (!tc) return;
   const show = G.state === 'play'; if (tc.hidden === show) tc.hidden = !show; if (!show) return;
   tc.classList.toggle('menu', !!OP.pick); $('tcGo').hidden = true;
-  const cdk = { tNade: 'q', tCounter: 'e', tFocus: 'c', tArty: 'f' };
+  const cdk = { tNade: 'q', tCounter: 'e', tFocus: 'c', tArty: 'f', tReload: 'r' };
   for (const b of tc.querySelectorAll('.tact')) {
     let t = 0, hide = false; const k = cdk[b.id]; if (k) t = OP.cd[k] || 0;
     if (b.id === 'tMG') { hide = !OP.holdTarget; } if (b.id === 'tDodge') t = OP.dodgeCd;
@@ -9476,7 +9548,7 @@ function opKey(e) {
   if (e.code === 'KeyM') { toggleMute(); return; }
   if (OP.pick) { if (/^Digit[123]$/.test(e.code)) opChoose(+e.code.slice(5) - 1); return; }
   if (e.code === 'Space') { e.preventDefault(); opDodge(); }
-  else if (e.code === 'KeyQ') opTool('q'); else if (e.code === 'KeyE') opTool('e'); else if (e.code === 'KeyF') opTool('f'); else if (e.code === 'KeyC') opTool('c');
+  else if (e.code === 'KeyQ') opTool('q'); else if (e.code === 'KeyE') opTool('e'); else if (e.code === 'KeyF') opTool('f'); else if (e.code === 'KeyC') opTool('c'); else if (e.code === 'KeyR') opShove();
 }
 
 // ================= boot
@@ -9492,7 +9564,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
