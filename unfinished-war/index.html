@@ -6170,6 +6170,146 @@ function m6Radar(X, Y, k) {
   if (M6.lite && M6.lite.on) { const L = M6.lite; rx.strokeStyle = 'rgba(255,240,200,.55)'; rx.lineWidth = 3; rx.beginPath(); rx.moveTo(X(L.x), Y(L.z)); rx.lineTo(X(L.x + fwdX(L.yaw) * 15), Y(L.z + fwdZ(L.yaw) * 15)); rx.stroke(); }
   const jv = VEH.list.find((q) => q.drive); if (jv) { rx.fillStyle = m6Ready() ? '#ffd24a' : 'rgba(255,210,74,.45)'; rx.fillRect(X(jv.x) - 3, Y(jv.z) - 4, 6, 8); }
 }
+// ================= 챕터 4 소탕전 '칠성산 수색' (1996.9.19 밤, 강릉 칠성산 자락 산골 마을)
+const SKY_T4 = { bg: '#060a12', fn: 26, hs: '#52638c', hg: '#171b14', hi: 0.95, sc: '#b8c4e6', si: 1.1, ex: 1.2, day: false };
+const T4 = { bit: [-11.6, -24.8], out: [-11.6, -20.6] };
+const T4_HIST = [
+  '1996년 9월 18일 새벽 강릉 안인진 해안에서 북한 잠수함이 발견된 뒤, 군·경찰·예비군이 강릉 일대 산을 에워쌌습니다.',
+  '같은 날 저녁 경찰이 공작원 1명을 생포했습니다. 그는 이 사건에서 붙잡힌 유일한 사람이었습니다.',
+  '9월 19일 오후 칠성산에서 수색대와 교전 끝에 3명이 사살됐습니다. 작전은 49일 동안 이어져 11월 5일에야 끝났습니다.'
+];
+function t4Greenhouse(x, z, len) {
+  const g = SW.g, hoop = mat('#cfd3d6', { metalness: 0.5, roughness: 0.4 });
+  const film = new THREE.MeshStandardMaterial({ color: '#dfe9e6', transparent: true, opacity: 0.32, roughness: 0.25, side: THREE.DoubleSide, depthWrite: false });
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, len, 18, 1, true, -Math.PI / 2, Math.PI), film); sh.rotation.x = Math.PI / 2; sh.position.set(x, 0, z); g.add(sh);
+  for (let i = 0; i <= Math.round(len / 1.5); i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.03, 4, 18, Math.PI), hoop); t.position.set(x, 0, z - len / 2 + i * len / Math.round(len / 1.5)); g.add(t); }
+  const soil = mat('#3e3224', { roughness: 1 }), leaf = mat('#3f6a33', { roughness: 0.9 });
+  for (const dx of [-1.1, 1.1]) { swBox(0.8, 0.22, len - 0.6, soil, x + dx, 0.11, z, false); for (let k = 0; k < len - 1; k += 0.7) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 5), leaf); p.position.set(x + dx + rand(-0.15, 0.15), 0.32, z - len / 2 + 0.6 + k); p.scale.y = 0.7; g.add(p); } }
+}
+function t4Bit(x, z) {
+  // 비트(은신 구덩이): 흙 둔덕·나뭇가지 위장망·입구
+  const g = SW.g, dirt = mat('#3a2f22', { roughness: 1 }), net = mat('#2f3a24', { roughness: 1 });
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(2.6, 14, 8, 0, TAU, 0, Math.PI / 2), dirt); mound.scale.set(1.2, 0.42, 1); mound.position.set(x, 0, z); mound.castShadow = mound.receiveShadow = true; g.add(mound);
+  const cover = new THREE.Mesh(new THREE.SphereGeometry(2.4, 12, 6, 0, TAU, 0, Math.PI / 2), net); cover.scale.set(1.25, 0.48, 1.05); cover.position.set(x, 0.05, z); g.add(cover);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.7, 14), new THREE.MeshBasicMaterial({ color: '#0a0806' })); hole.position.set(x, 0.5, z + 2.3); hole.rotation.x = -0.5; g.add(hole);
+  const lw = mat('#4a3a2a', { roughness: 0.95 });
+  for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 2.2, 5), lw); const a = rand(0, TAU); b.position.set(x + Math.cos(a) * 1.8, 0.7, z + Math.sin(a) * 1.4); b.rotation.set(rand(-0.9, 0.9), 0, rand(-0.9, 0.9)); g.add(b); }
+  SW.obst.push({ x0: x - 2.6, x1: x + 2.6, z0: z - 2.2, z1: z + 1.6, kind: 'wall' });
+}
+function buildT4() {
+  const g = SW.g;
+  SW.bounds = { x0: -26, x1: 27, z0: -31, z1: 26 };
+  swPlane(130, 130, skin(mat('#56603f', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#6a7a52' }), 0, -3, -0.004);
+  swPlane(70, 22, skin(mat('#3c4a30', { roughness: 1 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [12, 4], tint: '#4d5e3c' }), 0, -24, 0.003);
+  const dirt = (rx, rz) => skin(mat('#6a5e4a', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [rx, rz], tint: '#7e7262' });
+  // 임도(산길)와 마을 안길
+  swPlane(3.4, 22, dirt(1, 7), 0, 15, 0.01); swPlane(40, 2.4, dirt(13, 1), 0, 5.6, 0.011); swPlane(2.2, 9, dirt(1, 3), -13.6, 9.4, 0.011); swPlane(2.2, 9, dirt(1, 3), 12.4, 9.6, 0.012);
+  swPlane(2.2, 10, dirt(1, 3), 0.5, -8, 0.011); swPlane(2, 9, dirt(1, 3), -11.6, -16, 0.012);
+  // 집: 1990년대 산골 양옥·빈집 (들어갈 수 있음)
+  const wall = 'tex_sw_plaster.jpg', fl = 'tex_sw_floor_b.jpg';
+  swBuilding({ name: '산골 민가', x0: -5, z0: -9.4, x1: 6, z1: -3.6, ext: wall, outTint: '#cfcbbd', inside: 'tex_sw_paper.jpg', inTint: '#d6cdb2', floor: fl, floorTint: '#b49a72', roof: 'gable', roofTex: 'tex_sw_slate.jpg', roofTint: '#4a77a8', doors: [['s', 0.5, 1.3], ['n', 0.5, 1.1]], parts: [[0.5, -9.4, 0.5, -3.6, [[0.5, 1.1]]]], bulb: [[-2.2, -6.5, 0.3], [3.2, -6.5, 0.3]] });
+  swBuilding({ name: '아랫집', x0: -17.2, z0: -2, x1: -10.6, z1: 2.8, ext: wall, outTint: '#c7c1ae', inside: 'tex_sw_paper.jpg', inTint: '#cfc4a6', floor: fl, floorTint: '#a68e66', roof: 'gable', roofTex: 'tex_sw_slate.jpg', roofTint: '#a6463a', doors: [['s', 0.5, 1.3]], parts: [], bulb: [[-13.9, 0.4, 0.25]] });
+  swBuilding({ name: '빈집', x0: 9.6, z0: -14.6, x1: 16.2, z1: -9.8, ext: wall, outTint: '#9d9686', inside: 'tex_sw_paper.jpg', inTint: '#a59c82', floor: fl, floorTint: '#8a7656', doors: [['w', 0.5, 1.3]], parts: [], bulb: [] });
+  // 비닐하우스 두 동
+  t4Greenhouse(11.2, 1.0, 9); t4Greenhouse(17.4, 1.0, 9);
+  // 축사: 기둥·함석 지붕·여물통
+  const lw = mat('#5a4430', { roughness: 0.9 });
+  for (const [x, z] of [[-24, -12.4], [-18.4, -12.4], [-24, -7.6], [-18.4, -7.6]]) swBox(0.16, 2.3, 0.16, lw, x, 1.15, z, false);
+  const tin = swTexM('tex_sw_slate.jpg', [3, 2], '#7c8288', { roughness: 0.6, metalness: 0.35 }); const sr = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.1, 5.6), tin); sr.position.set(-21.2, 2.4, -10); sr.rotation.x = 0.14; sr.castShadow = true; g.add(sr);
+  swBox(5.6, 1.2, 0.14, lw, -21.2, 0.6, -12.6, 'wall'); swBox(0.14, 1.2, 4.6, lw, -24.2, 0.6, -10, 'wall'); swBox(3.2, 0.5, 0.6, mat('#6b5a44'), -21.2, 0.25, -8.4, 'crate');
+  // 경운기·드럼통·장독대·장작
+  { const t = new THREE.Group(); t.position.set(5.6, 0, 2.4); t.rotation.y = 0.5; const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 1.6), mat('#2f6a4a', { roughness: 0.6, metalness: 0.3 })); body.position.y = 0.6; t.add(body);
+    for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.25, 14), mat('#1d1d1d')); w.rotation.z = Math.PI / 2; w.position.set(s * 0.62, 0.45, 0.3); t.add(w); }
+    const cart = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.4, 2.0), lw); cart.position.set(0, 0.55, -1.9); t.add(cart); g.add(t); SW.obst.push({ x0: 4.4, x1: 6.9, z0: 0.4, z1: 4.4, kind: 'crate', low: true }); }
+  swJangdok(-14.6, 4.8, 2.4, 1.1, 6); swJangdok(-1.8, -10.9, 2.2, 1.0, 5);
+  swSacks3D(3.8, -4.6, 0, 3); swSacks3D(15.4, -10.6, 0, 2);
+  for (const [x, z] of [[-17.8, -0.4], [6.4, -6.2]]) for (let r = 0; r < 4; r++) for (let k = 0; k < 6 - r; k++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.3, 7), lw); lg.rotation.x = Math.PI / 2; lg.position.set(x + (k - (5 - r) / 2) * 0.21, 0.1 + r * 0.19, z); lg.castShadow = true; g.add(lg); }
+  // 산속 비트 (생포 대상이 숨은 곳)
+  t4Bit(T4.bit[0], T4.bit[1]);
+  // 마을 입구 표지·전봇대 백열등
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.45), new THREE.MeshBasicMaterial({ map: signTex('칠성산 등산로', '#1f5a3a', '#ffffff') })); sg.position.set(-2.6, 1.7, 12.3); g.add(sg); swBox(0.1, 1.6, 0.1, mat('#666'), -2.6, 0.8, 12.25, false);
+  for (const [x, z, on] of [[-3, 6.6, 1], [8.6, 6.8, 1], [-9.4, -12.2, 0]]) swLamp(x, z, !!on, !on);
+  // 바위·나무: 북쪽 칠성산 비탈은 빽빽하게
+  const rk = skin(mat('#6f6c66', { roughness: 1 }), 'tex_stonewall.jpg', { wrap: 'mirror', rep: [1, 1], tint: '#7b7870' });
+  for (const [x, z, s] of [[-20, -19, 1.6], [16, -22, 1.4], [22, -16, 1.2], [-4.6, -18.6, 1.0], [9.4, -26, 1.3], [-21, -4, 1.2], [21, -4, 1.0], [-2, -28, 1.4]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rk); r.position.set(x, s * 0.45, z); r.rotation.set(rand(0, 3), rand(0, 3), 0); r.scale.y = 0.6; r.castShadow = true; g.add(r); SW.obst.push({ x0: x - s * 0.8, x1: x + s * 0.8, z0: z - s * 0.8, z1: z + s * 0.8, kind: 'crate', low: s < 1.3 }); }
+  const T = [];
+  for (let i = 0; i < 70; i++) T.push({ x: rand(-34, 34), z: rand(-46, -28), h: rand(6.5, 10), v: Math.floor(rand(0, 4)) });
+  for (let i = 0; i < 30; i++) { const x = rand(-25, 26), z = rand(-27.5, -16.5); if (Math.hypot(x - T4.bit[0], z - T4.bit[1]) < 4.8 || Math.abs(x + 11.6) < 1.8 || (x > 9 && x < 17 && z > -16)) continue; T.push({ x, z, h: rand(5.5, 8.5), v: Math.floor(rand(0, 4)) }); SW.obst.push({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3, kind: 'tree' }); }
+  for (let i = 0; i < 18; i++) T.push({ x: rand(-40, -27.5), z: rand(-31, 26), h: rand(5, 8), v: Math.floor(rand(0, 4)) });
+  for (let i = 0; i < 18; i++) T.push({ x: rand(28, 40), z: rand(-31, 26), h: rand(5, 8), v: Math.floor(rand(0, 4)) });
+  buildTrees(T, 'sw', 'tex3_trees.webp', '#56614f');
+  const fls = [], fx = () => (Math.random() < 0.5 ? -1 : 1);
+  for (let i = 0; i < 50; i++) { const x = rand(-25, 26), z = rand(-27, -15); if (Math.hypot(x - T4.bit[0], z - T4.bit[1]) < 3.6) continue; fls.push({ x, z, v: Math.random() < 0.6 ? 3 : 2, h: rand(1.0, 2.2), fx: fx() }); }
+  for (let i = 0; i < 24; i++) { const x = rand(-25, 26), z = rand(8, 24); if (Math.abs(x) < 3) continue; fls.push({ x, z, v: Math.random() < 0.5 ? 3 : 1, h: rand(0.8, 1.6), fx: fx() }); }
+  rdBillboards('tex3_flora.webp', fls, '#8e9a84');
+  makeCar('jeep', SW_DEF[4].jeep[0], SW_DEF[4].jeep[1], SW_DEF[4].jeep[2], true);
+  for (let i = 0; i < 14; i++) decal(pick([0, 1, 3]), rand(-20, 20), rand(-26, 22), rand(1.6, 3), null, 0.4, g);
+}
+function t4Setup() {
+  const Dd = SW_DEF[4];
+  swHide('rifle', 2.6, -7.8, Math.PI, { bld: '산골 민가' });
+  swHide('grunt', -2.8, -5.0, Math.PI * 0.8, { bld: '산골 민가' });
+  swHide('nader', -14.6, -0.6, Math.PI * 0.75, { bld: '아랫집' });
+  swHide('rusher', 11.2, -1.8, Math.PI, { free: true });
+  swHide('grunt', 17.6, 3.6, -Math.PI / 2, {});
+  swHide('rifle', 13.8, -12.6, Math.PI / 2, { bld: '빈집' });
+  swHide('grunt', -21.6, -10.4, Math.PI / 2, {});
+  swHide('sniper', 9.6, -24.4, Math.PI * 0.85, { react: 1.6 });
+  const s = swHide('rifle', T4.bit[0], T4.bit[1] + 1.2, 0, { surrT: true, out: T4.out, outs: [[T4.out[0], T4.out[1] - 0.8], T4.out], pose: 'kneelUp' });
+  s.hp = s.maxhp = 140; s.sw.hp0 = 140; SW.surrE = s;
+  swCiv('office', '농부 할아버지', 3.4, -4.6, Math.PI, [[0.5, -3.0], [0.5, 4.4], [0.5, 20], Dd.extract]);
+  swCiv('woman', '아랫집 아주머니', -12.0, 1.6, Math.PI / 2, [[-13.6, 3.6], [-13.6, 5.6], [-3, 5.8], [0.5, 20], Dd.extract]);
+  swCiv('student', '하우스 일꾼', 17.4, -1.6, Math.PI, [[17.4, 6.2], [3, 6.4], [0.5, 20], Dd.extract]);
+}
+function t4Tick(dt) {
+  const p = P.a;
+  if (SW.persT > 0) {
+    if (!swNearHouse()) { SW.persT = 0; feed('투항 권고가 끊겼습니다 · 다시 다가가세요', 'bad'); }
+    else { SW.persT -= dt; if (SW.persT <= 0) { const e = SW.surrE; e.sw.st = 'surr'; e.hid = false; e.anchor = null; SW.surr = 'done'; radio('???', '…쏘지 마시오. 나가겠소.'); } }
+  }
+  if (!SW.reinf && SW.resolved >= 4) {
+    SW.reinf = true; SW.total += 3;
+    for (const [x, z] of [[-6, -30], [6, -30.5], [15, -30]]) { const e = spawnEnemy(pick(['grunt', 'rifle', 'grunt']), [x, z]); e.sw = { st: 'alert', hp0: e.hp, sus: 0, holdT: 0 }; e.hid = false; SW.enemies.push(e); }
+    banner('잔당 3명 하산', '칠성산 능선에서 내려온다'); radio('통제실', '알파1, 칠성산 능선에서 세 명이 내려온다! 마을 뒤쪽을 막아라!'); SFX.horn();
+  }
+  if (SW.ph === 'search' && SW.resolved >= SW.total && SW.reinf) {
+    SW.ph = 'extract'; const X = SW_DEF[4].extract; setMarker(X[0], X[1], '집결지');
+    banner('칠성산 자락 수색 완료', '지프로 집결지에 복귀하세요'); SFX.clear();
+    radio('통제실', '칠성산 일대 이상 무. 알파1, 지프 타고 집결지로 복귀하라.');
+  }
+  if (SW.ph === 'extract' && p) { const X = SW_DEF[4].extract; if (Math.hypot(p.x - X[0], p.z - X[1]) < 3.2) { SW.ph = 'done'; setTimeout(() => endGame(true), 600); } }
+}
+function t4Objs() {
+  const r = [];
+  if (SW.ph === 'extract') r.push(['집결지 복귀 (지프 G)', Math.round(Math.hypot(P.a.x - SW_DEF[4].extract[0], P.a.z - SW_DEF[4].extract[1])) + 'm', '']);
+  r.push(['숨은 공작원 소탕', SW.resolved + ' / ' + SW.total, SW.resolved >= SW.total ? 'done' : '']);
+  r.push(['건물 수색', SW.searched + ' / ' + SW.blds.length, SW.searched >= SW.blds.length ? 'done' : '']);
+  r.push(['산속 비트 투항 권고 (G)', SW.surr === 'done' ? '생포' : SW.surr === 'fight' ? '저항' : SW.surr === 'dead' ? '사살' : '대기', SW.surr === 'done' ? 'done' : SW.surr === 'dead' ? 'bad' : '']);
+  r.push(['숨은 주민 구조', SW.saved + ' / 3', SW.saved >= 3 ? 'done' : '']);
+  return r;
+}
+function t4Result(win) {
+  let pts = 0;
+  pts += SW.captured ? 1.5 : 0; pts += Math.min(1, (SW.sneak || 0) * 0.25); pts += SW.saved * 0.5; pts -= SW.civHit; pts += G.taken < 150 ? 1 : G.taken < 350 ? 0.5 : 0; pts += SW.t < 360 ? 1 : SW.t < 540 ? 0.5 : 0;
+  const rank = !win ? '-' : pts >= 4.5 ? 'S' : pts >= 3.5 ? 'A' : pts >= 2 ? 'B' : 'C';
+  const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60);
+  return { rank, rows: [['소탕', SW.resolved + ' / ' + SW.total], ['생포', SW.captured ? '1명 (산속 비트)' : SW.surr === 'dead' ? '실패 · 사살' : '없음'], ['구조한 주민', SW.saved + ' / 3'], ['기습 처치', (SW.sneak || 0) + '명'], ['민간인 오인 사격', SW.civHit + '회'], ['작전 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']],
+    h1: win ? '칠성산 <span>수색 완료</span>' : '작전 <span>실패</span>', histHead: '실제 강릉 잠수함 침투 사건의 소탕 작전', hist: T4_HIST,
+    note: '군견 3D 모델: Low poly fox by PixelMannen (CC0) · 리깅·애니메이션 @tomkranis (CC BY 4.0) · 셰퍼드 색으로 바꿔 사용' };
+}
+SW_DEF[4] = {
+  name: '칠성산 수색', kick: '챕터 4 소탕전 · 작전명 안인진', sub: '1996.9.19 밤 · 강릉 칠성산 자락', h1: '칠성산 <span>야간 수색</span>',
+  story: '잠수함에서 내린 공작원들은 강릉 산속으로 흩어졌습니다. 9월 19일 밤, 칠성산 자락 산골 마을에 잔당이 숨어들었다는 신고가 들어옵니다. 민가와 빈집, 비닐하우스, 축사를 손전등으로 하나씩 확인하세요. 산속 비트에 숨은 한 명은 쏘지 말고 투항시켜 생포해야 합니다. 겁에 질린 주민도 숨어 있습니다.',
+  clock0: 1290, extract: [0, 21.4], start: [0, 20.2], jeep: [2.8, 19.2, Math.PI], snow: 0, sky: SKY_T4,
+  build: buildT4, setup: t4Setup, tick: t4Tick, objs: t4Objs, result: t4Result,
+  intro() {
+    banner('칠성산 수색', '1996.9.19 밤 · 숨은 공작원을 찾아라'); SFX.horn();
+    radio('통제실', '알파1, 칠성산 자락 마을에 공작원이 숨었다는 주민 신고다. 손전등 켜고 집집이 확인해라. 주민도 있다. 확인하고 쏴라.');
+    radio('분대장', '산속 비트에 숨은 놈은 살려서 데려온다. 투항 권고부터 한다.');
+    radio('분대장', '번개, 가자. 소리 내지 말고. 권총은 소음기, 칼은 등 뒤에서.');
+  },
+  other: ['챕터 4 방어전', () => { swExit(); startDefense(); }]
+};
 SW_DEF[684] = {
   name: '684 북한 침투', kick: '특수작전 · 작전명 684', sub: '1971 여름 새벽 · 북한 황해남도 옹진 해안', h1: '작전명 <span>684</span>',
   story: '1971년 여름, 3년을 기다린 출격 명령이 정말 내려졌다면? 684부대 조원들은 북한군 군복을 입고 고무보트로 휴전선 너머 북한 황해남도 옹진 해안에 상륙합니다. 해안 철조망을 자르고, 초소 전화선을 끊고, 검문소는 북한 말씨 암구호로 지나갑니다. 해안경비대 기지의 통신소와 유류고를 폭파하고, 사령부에서 통행증을 챙긴 뒤 북한군 지프를 빼앗아 평양으로 출발하세요.',
