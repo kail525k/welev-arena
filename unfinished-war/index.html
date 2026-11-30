@@ -1216,7 +1216,8 @@ function updateFx(dt) {
 let ACT = null;
 const AT_MAP2 = [['북악산 능선', '태백 능선'], ['북악 능선', '태백 능선'], ['정문으로', '마을 입구로'], ['정문은', '마을 입구는'], ['청와대 정문', '마을 입구'], ['청와대 방어선', '마을 방어선'], ['청와대 쪽', '마을 쪽'], ['청와대 앞', '마을 앞'], ['청와대 좌표', '마을 좌표'], ['청와대 담장', '마을 담장'], ['청와대', '나곡 마을'], ['자하문 검문소', '해안 초소'], ['자하문 고개', '서쪽 골짜기'], ['자하문', '해안'], ['북악산', '태백 능선'], ['북악', '태백'], ['삼청동', '나곡 해안'], ['효자로', '신작로'], ['시내버스', '정미소'], ['버스 정류장', '정미소'], ['버스', '정미소'], ['승객', '주민'], ['시민', '주민'], ['정문', '마을 입구']];
 const AT_MAP3 = [['탈취 트럭', '북측 트럭'], ['경찰관', '유엔군 경비병'], ['침투조', '북한 경비조'], ['북악산 능선', '군사분계선'], ['북악 능선', '군사분계선'], ['정문으로', '작업 현장으로'], ['정문은', '작업 현장은'], ['청와대 정문', '작업 현장'], ['청와대 방어선', '작업 현장 방어선'], ['청와대 방어전', '작업조 엄호전'], ['청와대 쪽', '미루나무 쪽'], ['청와대 앞', '미루나무 앞'], ['청와대 좌표', '작업 현장 좌표'], ['청와대 담장', '작업 현장'], ['청와대', '미루나무'], ['자하문 검문소', '유엔군 제3초소'], ['자하문 고개', '돌아오지 않는 다리'], ['자하문', '제3초소'], ['북악산', '판문각'], ['북악', '판문각'], ['삼청동', '동쪽 철책'], ['효자로', '판문점 도로'], ['시내버스', '수송차'], ['버스 정류장', '수송차'], ['버스', '수송차'], ['승객', '작업 인원'], ['시민', '작업 인원'], ['정문', '작업 현장']];
-const AT_MAPS = { 2: AT_MAP2, 3: AT_MAP3, 155: [], 67: [], 684: [] };
+const AT_MAP4 = [['북악산 능선', '괘방산 능선'], ['북악 능선', '괘방산 능선'], ['정문으로', '지휘소 입구로'], ['정문은', '지휘소 입구는'], ['청와대 정문', '지휘소 입구'], ['청와대 방어선', '지휘소 방어선'], ['청와대 쪽', '지휘소 쪽'], ['청와대 앞', '지휘소 앞'], ['청와대 좌표', '지휘소 좌표'], ['청와대 담장', '지휘소 울타리'], ['청와대', '지휘소'], ['자하문 검문소', '안인진 해안 초소'], ['자하문 고개', '괘방산 길'], ['자하문', '안인진'], ['북악산', '괘방산'], ['북악', '괘방산'], ['삼청동', '안인진 해안'], ['효자로', '정동진 길'], ['시내버스', '군용 트럭'], ['버스 정류장', '군용 트럭'], ['버스', '군용 트럭'], ['승객', '주민'], ['시민', '주민'], ['정문', '지휘소 입구']];
+const AT_MAPS = { 2: AT_MAP2, 3: AT_MAP3, 4: AT_MAP4, 155: [], 67: [], 684: [] };
 function AT(s) { if (!ACT || ACT.id === 1 || typeof s !== 'string') return s; for (const [a, b] of (AT_MAPS[ACT.id] || AT_MAP2)) if (s.indexOf(a) >= 0) s = s.split(a).join(b); return s; }
 const SPEAK = { '적 무전': '#ff8a7a', '통제실': '#8fc6ff', '본부': '#8fc6ff', '경비병': '#ff8a7a', '부대원 1': '#9fe8b8', '알파2': '#9fe8b8', '알파3': '#9fe8b8', '알파4': '#9fe8b8', '경찰관': '#ffd24a', '분대장': '#ffffff' };
 const RQ = []; let rCur = null;
@@ -2311,7 +2312,7 @@ function spawnPolice() {
 }
 function spawnCiv() {
   const keysC = ['office', 'woman', 'student'];
-  const cn = ACT && ACT.id === 2 ? '주민' : '승객';
+  const cn = ACT && (ACT.id === 2 || ACT.id === 4) ? '주민' : '승객';
   const a = newActor({ name: cn, x: BUS.x - 1.75 + rand(-0.3, 0.3), z: BUS.z + 2.6 + rand(-0.4, 0.4), team: FRIEND, hp: 45, maxhp: 45, civ: true, r: 0.4, spd: rand(3.9, 4.6), gx: D.on ? CORE.x + rand(-2, 2) : rand(-3, 3), gz: D.on ? CORE.z + rand(4, 6) : 25, yaw: 0 });
   a.ch = makeBody(keysC[Math.floor(Math.random() * 3)], { ring: '#ffd24a', ringA: 0.7, ringR: 0.42 }); play(a.ch, 'run');
   addLabel(a, 'nm civ', cn);
@@ -2953,7 +2954,7 @@ function startDefense() {
   spawnPlayerOnly(ARENA.home[0], ARENA.home[1]);
   spawnGarrison(); WAVES.length = 0; WAVES.push(...ACT.waves); LB.rid = ''; HISTS.last = -1; relicHud(); WX.tSnow = ACT.snow ? 0.6 : 0; WX.tWind = 0.2;
   camX = ARENA.home[0]; camZ = ARENA.home[1];
-  $('actTxt').textContent = ACT.hud; $('gateLab').textContent = ACT.core + ' 방어선'; if ($('tcGateLab')) $('tcGateLab').textContent = ACT.core + ' 방어선'; $('kiaTxt').innerHTML = '정예 처치 <b id="kiaN">0</b> · 총 제압 <b id="killN">0</b>';
+  $('actTxt').textContent = ACT.hud; $('bossName').textContent = '침투조 지휘관'; $('gateLab').textContent = ACT.core + ' 방어선'; if ($('tcGateLab')) $('tcGateLab').textContent = ACT.core + ' 방어선'; $('kiaTxt').innerHTML = '정예 처치 <b id="kiaN">0</b> · 총 제압 <b id="killN">0</b>';
   $('ctrlHint').textContent = 'WASD 이동 · 좌클릭 사격 · Q 누르고 조준→떼서 투척 · 엄폐물 옆에 멈추면 엄폐 · R 재장전 · Shift+WASD 지원 요청 · C 집중 사격 · SPC 구르기 · Enter 다음 웨이브 · ESC 일시정지'; hintFade();
   buildHud();
   $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
@@ -6423,11 +6424,11 @@ function arenaFlora() {
   buildBillboards('tex_rocks.webp', rk, '#aeb8cc');
 }
 // 청와대 탐조등: 지붕 양쪽에서 접근로를 훑는 빛기둥과 땅 위 빛 원
-function arenaBeams() {
+function arenaBeams(PS) {
   ARENA.beams = [];
   const geo = new THREE.CylinderGeometry(1.7, 0.16, 1, 20, 1, true); geo.translate(0, 0.5, 0);
   const spotTex = canvasTex(64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.6, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
-  for (const [x, z, sp, ph] of [[-8.6, -2.6, 0.19, 0.6], [8.6, -2.6, -0.15, 3.6]]) {
+  for (const [x, z, sp, ph] of (PS || [[-8.6, -2.6, 0.19, 0.6], [8.6, -2.6, -0.15, 3.6]])) {
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.5, 12), mat('#3b4250', { metalness: 0.5 })); lamp.position.set(x, 5.05, z); ARENA.g.add(lamp);
     const cone = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#dbe8ff', transparent: true, opacity: 0.026, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     const disc = new THREE.Mesh(new THREE.CircleGeometry(2.1, 32), new THREE.MeshBasicMaterial({ map: spotTex, color: '#cfe0ff', transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -6437,7 +6438,7 @@ function arenaBeams() {
 }
 const _bv = new THREE.Vector3(), _bu = new THREE.Vector3(0, 1, 0);
 function updateBeams(t) {
-  seaTick(t); riverTick(t); arenaDecoTick(t);
+  seaTick(t); riverTick(t); arenaDecoTick(t); sub4Tick(t);
   if (!ARENA.beams || !ARENA.g || !ARENA.g.visible) return;
   for (const b of ARENA.beams) {
     const an = b.ph + t * b.sp + Math.sin(t * 0.7 + b.ph) * 0.25, r = 19 + Math.sin(t * 0.43 + b.ph * 2) * 6;
@@ -6702,7 +6703,7 @@ function buildArena2() {
   ARENA.g.traverse((o) => { if (o.isMesh && o.castShadow === undefined) o.castShadow = true; });
 }
 function seaTick(t) {
-  if (!SEA.m || ARENA.act !== 2 || !ARENA.g || !ARENA.g.visible) return;
+  if (!SEA.m || (ARENA.act !== 2 && ARENA.act !== 4) || !ARENA.g || !ARENA.g.visible) return;
   SEA.m.material.map.offset.x = -t * 0.012; SEA.m.material.map.offset.y = Math.sin(t * 0.1) * 0.02;
   const k = (Math.sin(t * 0.55) + 1) / 2;
   SEA.foam.position.x = 38.6 + k * 1.3; SEA.foam.material.opacity = 0.12 + (1 - k) * 0.32;
@@ -6959,13 +6960,183 @@ function riverTick(t) {
   if (ARENA.poplar && ARENA.fallStart) { const k = Math.min(1, (performance.now() - ARENA.fallStart) / 2600); ARENA.poplar.rotation.z = (k * k) * Math.PI * 0.47; }
 }
 
+// ================= 챕터 4 맵: 강릉 안인진 해안 — 가운데 해안 작전 지휘소, 동쪽 해안도로·갯바위·좌초된 잠수함, 북쪽 안인진 대동마을, 서쪽 괘방산, 남쪽 정동진 길
+const SUB4 = { x: 38.4, z: -13.5, g: null };
+function tentTex() {
+  return canvasTex(256, 128, (x, w, h) => {
+    x.fillStyle = '#56603f'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,230,.06)'; x.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 1 + Math.random() * 2); }
+    for (let i = 0; i < w; i += 32) { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(i, 0, 2, h); }
+    x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(0, h - 10, w, 10);
+  });
+}
+function house4Tex(base, trim) {
+  return canvasTex(256, 128, (x, w, h) => {
+    x.fillStyle = base; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 700; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.06)'; x.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 2 + Math.random() * 3); }
+    x.fillStyle = trim; x.fillRect(0, h - 16, w, 16);
+    for (const px of [0.2, 0.62]) { x.fillStyle = '#9aa3a8'; x.fillRect(px * w, 30, 52, 46); x.fillStyle = Math.random() < 0.4 ? '#e8c47a' : '#26313c'; x.fillRect(px * w + 4, 34, 21, 38); x.fillRect(px * w + 27, 34, 21, 38); }
+    x.fillStyle = '#6b4a30'; x.fillRect(w * 0.44, 46, 20, h - 62);
+    x.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 6; i++) x.fillRect(Math.random() * w, 0, 1, 20 + Math.random() * 40);
+  });
+}
+function unitFlagTex() {
+  return canvasTex(128, 80, (x, w, h) => {
+    x.fillStyle = '#3e4f2c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d8b44a'; x.lineWidth = 5; x.strokeRect(4, 4, w - 8, h - 8);
+    x.fillStyle = '#d8b44a'; x.beginPath(); x.moveTo(w / 2, 16); x.lineTo(w / 2 + 16, h / 2); x.lineTo(w / 2, h - 16); x.lineTo(w / 2 - 16, h / 2); x.closePath(); x.fill();
+  });
+}
+function buildSub4() {
+  // 상어급 잠수함: 길이를 동서로 두고 뱃머리(서쪽)를 갯바위에 걸친 채 기울어져 있음
+  const g = new THREE.Group(); g.position.set(48, 0, SUB4.z); ARENA.g.add(g); SUB4.g = g;
+  const inner = new THREE.Group(); inner.rotation.y = -Math.PI / 2; g.add(inner);
+  const hull = texBox(2.0, 1.7, 18, vehicleFaces('sango', 'webp'), true); hull.position.y = 0.55; inner.add(hull);
+  const sail = texBox(0.9, 2.32, 2.97, vehicleFaces('sangos', 'webp'), true); sail.position.set(0, 2.5, 0.66); inner.add(sail);
+  g.rotation.set(0.12, 0, -0.05);
+  // 물보라 거품 테두리
+  const foam = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.75, 40), new THREE.MeshBasicMaterial({ color: '#dff0f6', transparent: true, opacity: 0.16, depthWrite: false }));
+  foam.rotation.x = -Math.PI / 2; foam.scale.set(5.6, 1, 1); foam.position.set(48, 0.06, SUB4.z); ARENA.g.add(foam); SUB4.foam = foam;
+  // 해경·군 조명이 비추는 빛
+  const L = new THREE.SpotLight('#dfe8ff', 190, 34, 0.42, 0.55, 1.2); L.position.set(38, 10, -3); L.target.position.set(46, 0, SUB4.z); ARENA.g.add(L); ARENA.g.add(L.target);
+}
+function buildArena4() {
+  ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.act = 4; ARENA.flag = null;
+  // 땅: 9월 풀밭
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(132, 132), skin(mat('#56653f', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#72875a' }));
+  g.rotation.x = -Math.PI / 2; g.position.y = -0.004; g.receiveShadow = true; ARENA.g.add(g);
+  // 갯바위 해변·바다
+  const shore = new THREE.Mesh(new THREE.PlaneGeometry(10, 150), a2Mat(grainTex('#6c675d', 3200, '#9b958a', '#34322d', [3, 40])));
+  shore.rotation.x = -Math.PI / 2; shore.position.set(33, 0.006, 0); shore.receiveShadow = true; ARENA.g.add(shore);
+  SEA.wet = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 150), a2Mat(grainTex('#4e4a40', 2000, '#7a7466', '#26241f', [2, 40]), { roughness: 0.4, metalness: 0.15 }));
+  SEA.wet.rotation.x = -Math.PI / 2; SEA.wet.position.set(37.6, 0.01, 0); ARENA.g.add(SEA.wet);
+  SEA.m = new THREE.Mesh(new THREE.PlaneGeometry(90, 160), new THREE.MeshStandardMaterial({ map: seaTex(), roughness: 0.28, metalness: 0.2, emissive: '#0b1d2c', emissiveIntensity: 0.7 }));
+  SEA.m.rotation.x = -Math.PI / 2; SEA.m.position.set(84, 0.03, 0); ARENA.g.add(SEA.m);
+  SEA.foam = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 160), new THREE.MeshBasicMaterial({ color: '#dff0f6', transparent: true, opacity: 0.3, depthWrite: false }));
+  SEA.foam.rotation.x = -Math.PI / 2; SEA.foam.position.set(39.2, 0.045, 0); ARENA.g.add(SEA.foam);
+  buildSub4();
+  // 해안도로(7번 국도): 아스팔트와 노란 중앙선, 바다 쪽 가드레일
+  const asph = grainTex('#2f3134', 2600, '#4d5054', '#18191b', [1, 12]);
+  const coast = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 150), a2Mat(asph)); coast.rotation.x = -Math.PI / 2; coast.position.set(23.5, 0.014, 0); coast.receiveShadow = true; ARENA.g.add(coast);
+  for (const dx of [-0.12, 0.12]) { const ln = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 150), new THREE.MeshBasicMaterial({ color: '#d8b24a' })); ln.rotation.x = -Math.PI / 2; ln.position.set(23.5 + dx, 0.02, 0); ARENA.g.add(ln); }
+  const railM = mat('#b9bcbf', { roughness: 0.4, metalness: 0.6 });
+  for (let z = -46; z <= 46; z += 3) abox(0.12, 0.75, 0.12, mat('#6b6e72'), 27.1, 0.37, z);
+  { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 92), railM); r.position.set(27.1, 0.62, 0); ARENA.g.add(r); }
+  // 네 갈래 길과 지휘소 마당
+  const dirt = grainTex('#6a5f4c', 2600, '#a3977c', '#372f24', [1, 4]);
+  const road = (w, len, x, z, alongX) => { const t = dirt.clone(); t.needsUpdate = true; t.repeat.set(w / 8, len / 8); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), a2Mat(t)); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
+  road(7, 38, 0, -28.5, false); road(8, 38, 0, 28.5, false); road(7, 38, -28.5, 0, true); road(6.5, 12, 16.5, 0, true);
+  const yard = new THREE.Mesh(new THREE.CircleGeometry(CORE.r + 2.6, 48), a2Mat(grainTex('#7a7462', 2600, '#aaa38e', '#413c31', [5, 5])));
+  yard.rotation.x = -Math.PI / 2; yard.position.y = 0.018; yard.receiveShadow = true; ARENA.g.add(yard);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(CORE.r - 0.12, CORE.r + 0.12, 96), new THREE.MeshBasicMaterial({ color: '#4fb6ff', transparent: true, opacity: 0.38, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ARENA.g.add(ring);
+  // 가운데: 해안 작전 지휘소 (대형 천막·무전 트럭·안테나·부대기·탐조등)
+  const tM = a2Glow(a2Mat(tentTex()), 0.1);
+  abox(7.2, 1.7, 5, tM, -1.5, 0.85, -1, 'tent'); gableRoof(7.8, 5.6, 1.5, a2Glow(a2Mat(tentTex()), 0.1), -1.5, 1.7, -1);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.5), new THREE.MeshBasicMaterial({ map: signTex('해안 작전 지휘소', '#2b3a22', '#f2e6b8') })); sg.position.set(-1.5, 1.32, 1.53); ARENA.g.add(sg);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), new THREE.MeshBasicMaterial({ color: '#f3d79a' })); door.position.set(-3.6, 0.72, 1.52); ARENA.g.add(door);
+  const cpL = new THREE.PointLight('#ffcf8a', 22, 11, 1.6); cpL.position.set(-1.5, 2.2, 2.6); ARENA.g.add(cpL);
+  const rt = texBox(2.4, 2.6, 6.2, vehicleFaces('m35', 'webp'), true); rt.position.set(6, 1.3, 2.6); rt.rotation.y = 0.35; ARENA.g.add(rt);
+  ARENA.obst.push({ x0: 4.2, x1: 7.8, z0: -0.4, z1: 5.6, kind: 'truck' });
+  const mastM = mat('#3b4036', { metalness: 0.5, roughness: 0.5 });
+  for (const [x, z, h] of [[7.8, -3.4, 8.5], [-6.6, 3.6, 7]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, h, 6), mastM); m.position.set(x, h / 2, z); ARENA.g.add(m); const tip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff4a3a' })); tip.position.set(x, h, z); ARENA.g.add(tip); }
+  abox(1.4, 1.0, 1.0, mat('#4b5a3a', { roughness: 0.7, metalness: 0.3 }), -6.4, 0.5, -3.6, 'gen');
+  { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 6, 8), mat('#c9ccd0', { metalness: 0.6 })); pole.position.set(3, 3, -5.6); ARENA.g.add(pole);
+    const fl = new THREE.Group(); fl.position.set(3, 5.4, -5.6); const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.95), new THREE.MeshStandardMaterial({ map: unitFlagTex(), side: THREE.DoubleSide, roughness: 0.9 })); cloth.position.x = 0.76; fl.add(cloth); ARENA.g.add(fl); ARENA.flag = fl; }
+  for (const [x, z] of [[-8.6, -2.6], [8.6, -2.6]]) { abox(0.22, 4.8, 0.22, mastM, x, 2.4, z); abox(1.0, 0.12, 1.0, mastM, x, 4.8, z); }
+  arenaBeams([[-8.6, -2.6, 0.17, 0.6], [8.6, -2.6, -0.14, 3.6]]);
+  // 모래주머니·거치 기관총
+  const bagAt = (x, z, w, ry) => sandbagWall(x, z, w, ry, true);
+  for (const [x, z, ry] of [[-2.2, -17, 0], [2.6, 17, 0], [-17, 2.2, Math.PI / 2], [17, -2.4, Math.PI / 2]]) bagAt(x, z, 3.2, ry);
+  for (const a of [0.25, 0.75, 1.25, 1.75]) { const ang = a * Math.PI, x = Math.cos(ang) * 14.2, z = Math.sin(ang) * 14.2; bagAt(x, z, 3, -ang + Math.PI / 2); }
+  for (const [x, z, yaw] of [[0, -12.6, Math.PI], [0, 12.6, 0], [-12.6, 0, -Math.PI / 2], [12.6, 0, Math.PI / 2]]) { makeMG(x, z, yaw); const m = MGS.pop(); ARENA.g.add(m.piv.parent); ARENA.mgs.push(m); }
+  // 해안도로의 택시: 처음 신고한 택시 기사의 차, 전조등이 잠수함 쪽을 비춤
+  const taxi = texBox(1.62, 1.62, 4.1, vehicleFaces('taxi', 'webp'), true); taxi.position.set(24.6, 0.81, -12.2); taxi.rotation.y = Math.PI / 2 - 0.25; ARENA.g.add(taxi);
+  ARENA.obst.push({ x0: 22.6, x1: 26.6, z0: -13.2, z1: -11.2, kind: 'taxi' });
+  { const hl = new THREE.SpotLight('#fff1c4', 55, 24, 0.42, 0.55, 1.4); hl.position.set(26.8, 0.9, -12.6); hl.target.position.set(38, 0, -14); ARENA.g.add(hl); ARENA.g.add(hl.target);
+    for (const dz of [-0.5, 0.5]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff6d8' })); b.position.set(26.7, 0.72, -12.7 + dz); ARENA.g.add(b); } }
+  const ts = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.45), new THREE.MeshBasicMaterial({ map: signTex('안인진리 해안도로', '#1f3d6a', '#ffffff') })); ts.position.set(20.2, 1.9, -20); ARENA.g.add(ts); abox(0.1, 1.7, 0.1, mat('#666'), 20.2, 0.85, -20.06);
+  // 해안 초소
+  abox(2.4, 2.4, 2.2, mat('#c9cdb8'), 29.6, 1.2, 6.5, 'booth'); gableRoof(2.9, 2.7, 0.6, a2Mat(slateTex([1, 1])), 29.6, 2.4, 6.5);
+  const ps = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.4), new THREE.MeshBasicMaterial({ map: signTex('해안 초소', '#2b3f2a', '#ffffff') })); ps.position.set(29.6, 1.9, 7.62); ARENA.g.add(ps);
+  for (const [x, z] of [[28.6, 9.2], [31, 9.2]]) bagAt(x, z, 1.8, 0);
+  // 북쪽 안인진 대동마을: 1990년대 시골 양옥 (함석 박공지붕)
+  const houses = [[-12, -24, 6.4, 4.6, '#c9cfc8', '#3d6fa3'], [-20, -31, 5.6, 4.4, '#e0d8c4', '#a6463a'], [10.5, -24, 6, 4.6, '#d8d8cc', '#3f7d6a'], [18, -30.5, 5.4, 4.2, '#e3dccb', '#3d6fa3'], [9.5, -34, 5, 4, '#cfc7b2', '#a6463a']];
+  for (const [x, z, w, d, wc, rc] of houses) {
+    const hm = a2Glow(a2Mat(house4Tex(wc, '#6c6a64')), 0.14);
+    abox(w, 2.6, d, hm, x, 1.3, z, 'house'); gableRoof(w + 0.7, d + 0.7, 1.1, mat(rc, { roughness: 0.55, metalness: 0.35 }), x, 2.6, z);
+    const wl = new THREE.PointLight('#ffcf8a', 7, 7, 1.8); wl.position.set(x, 1.6, z + d / 2 + 0.6); ARENA.g.add(wl);
+  }
+  const vs = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.45), new THREE.MeshBasicMaterial({ map: signTex('대동마을', '#3a2a1a', '#f4e6c8') })); vs.position.set(-4.4, 1.7, -19.4); ARENA.g.add(vs); abox(0.1, 1.5, 0.1, mat('#555'), -4.4, 0.75, -19.46);
+  const stM = mat('#8c877c', { roughness: 0.95 });
+  for (const [x, z, w, ry] of [[-12, -20.8, 7, 0], [10.5, -20.8, 7, 0], [-16.4, -27.5, 4, Math.PI / 2]]) abox(w, 1.0, 0.4, stM, x, 0.5, z, 'wall', ry);
+  // 남쪽 정동진 길·서쪽 괘방산 길 표지판
+  for (const [x, z, t, ry] of [[4.6, 22, '정동진 ↓', 0], [-20, 4.6, '괘방산 등산로 ←', 0], [-4.6, -40, '강릉 시내 ↑', 0]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.45), new THREE.MeshBasicMaterial({ map: signTex(t, '#1f5a3a', '#ffffff') })); m.position.set(x, 1.8, z + 0.05); m.rotation.y = ry; ARENA.g.add(m); abox(0.1, 1.6, 0.1, mat('#666'), x, 0.8, z); }
+  // 서쪽 끝: 길을 막고 선 군용 트럭 (구출 지점)
+  const mb = ARENA.bus; const t2 = texBox(2.4, 2.6, 6.2, vehicleFaces('m35', 'webp'), true); t2.position.set(mb.x, 1.3, mb.z); ARENA.g.add(t2);
+  ARENA.obst.push({ x0: mb.x - 1.6, x1: mb.x + 1.6, z0: mb.z - 5.1, z1: mb.z + 5.1, kind: 'bus' });
+  // 전봇대·가로등
+  const poleM = mat('#4a3a2a'), lampM = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
+  [[20.6, -6, 1], [20.6, 12, 1], [20.6, 30, 0], [-6.6, 16, 1], [-5.4, -30, 1], [-18, 5.4, 0], [6.6, 30, 0]].forEach(([x, z, light]) => {
+    const o = x < 0 ? 0.6 : -0.6;
+    abox(0.18, 4.0, 0.18, poleM, x, 2.0, z); abox(1.1, 0.1, 0.1, poleM, x, 3.6, z);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), lampM); h.position.set(x + o, 3.35, z); ARENA.g.add(h);
+    if (light) { const L = new THREE.PointLight('#ffb866', 24, 15, 1.6); L.position.set(x + o, 3.2, z); ARENA.g.add(L); }
+  });
+  // 서쪽 괘방산·북쪽 칠성산 능선
+  const hillM = a2Mat(grainTex('#34462c', 3200, '#5f7a4a', '#18220f', [3, 3]));
+  for (let i = 0; i < 6; i++) { const z = -40 + i * 15, s = rand(10, 14); const m = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), hillM); m.scale.y = 0.6; m.position.set(-54 + rand(-3, 3), -s * 0.15, z); m.receiveShadow = true; ARENA.g.add(m); }
+  for (let i = 0; i < 6; i++) { const x = -44 + i * 11 + rand(-2, 2), z = -54 + rand(-4, 3), s = rand(8, 12); const m = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), hillM); m.scale.y = 0.5; m.position.set(x, -s * 0.18, z); ARENA.g.add(m); }
+  // 숲: 서쪽 괘방산 쪽은 빽빽하게
+  const spots = []; let guard = 0;
+  const free4 = (x, z) => !(Math.abs(x) < 5.5 && Math.abs(z) > 14) && !(Math.abs(z) < 5 && x < -14) && !(x > -24 && x < 23 && z < -18 && z > -38) && !(Math.abs(x - mb.x) < 3.5 && Math.abs(z - mb.z) < 6.5) && x < 18 && Math.hypot(x, z) > CORE.r + 6;
+  while (spots.length < 170 && guard++ < 5000) {
+    const x = rand(-48, 18), z = rand(-50, 46), wild = x < -20 || z < -36;
+    if (!wild && Math.random() < 0.6) continue;
+    if (free4(x, z) && arenaFree(x, z, 1)) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(6.5, 10.5) });
+  }
+  for (const sp of spots) if (Math.abs(sp.x) < 34 && Math.abs(sp.z) < 34) ARENA.trees.push({ x: sp.x, z: sp.z, r: 0.5 });
+  buildTrees(spots, 'def', 'tex3_trees.webp', '#b8c2b0');
+  // 풀·덤불·갯바위
+  const fl = [], rk = [], fx = () => (Math.random() < 0.5 ? -1 : 1);
+  for (let d = 0; d < 360; d += 9) { const ad = d % 90; if (ad < 22 || ad > 68) continue; const an = d * Math.PI / 180, r = rand(16.3, 17.3), x = Math.cos(an) * r, z = Math.sin(an) * r; if (arenaFree(x, z, 0.9)) fl.push({ x, z, v: 0, h: rand(1.8, 2.5), fx: fx() }); }
+  for (let i = 0; i < 80; i++) { const x = rand(-32, 19), z = rand(-36, 36); if (free4(x, z) && arenaFree(x, z, 0.6)) fl.push({ x, z, v: 1 + Math.floor(Math.random() * 3), h: rand(1.2, 2.2), fx: fx() }); }
+  for (let i = 0; i < 34; i++) { const z = rand(-46, 46); if (Math.abs(z - SUB4.z) < 3.5) continue; rk.push({ x: rand(29.2, 36.6), z, v: Math.floor(Math.random() * 4), h: rand(1.2, 2.8), fx: fx() }); }
+  for (const [x, z] of [[36.8, -17.4], [37.4, -9.8], [35.6, -15.6], [35.9, -11.2]]) rk.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(2.2, 3.2), fx: fx() });
+  buildBillboards('tex3_flora.webp', fl, '#b4bcaa'); buildBillboards('tex2_rocks.webp', rk, '#a9a7a0');
+  arena4Polish();
+}
+// 챕터 4 소품·사람: 지휘소 병사, 무전병, 드럼통, 상공의 수색 헬기
+function arena4Polish() {
+  ADECO.bodies.length = 0; ADECO.helis.length = 0;
+  arCtx(() => {
+    for (const [x, z, yaw] of [[-4.6, 2.6, 0.2], [2.4, 3.2, -0.3], [-1.2, -4.2, Math.PI]]) arBody('swat', SKIN.unit.rifle, x, z, yaw, 'aim', 'k1a');
+    arBody('swat', SKIN.unit.reserve, 4.4, -1.4, -1.2, 'idle');
+    for (const [x, z, lie] of [[-7.2, -2.4, false], [-7.8, -1.8, false], [-7.1, -1.1, true], [mbx4(), ARENA.bus.z - 5.8, false]]) arDrum(x, z, '#4f5d3f', lie);
+    const tb = mat('#4d5a3c', { roughness: 0.8 });
+    for (const [x, z] of [[-3.8, 3.4], [-0.4, 3.6], [1.0, -4.6]]) swBox(0.8, 0.45, 0.5, tb, x, 0.22, z, false, rand(-0.3, 0.3));
+    for (let i = 0; i < 16; i++) decal(pick([0, 1, 3]), rand(-26, 20), rand(-28, 28), rand(1.6, 3), null, 0.28, ARENA.g);
+  });
+  for (let i = 0; i < 3; i++) arHeli();
+}
+function mbx4() { return ARENA.bus.x + 2.6; }
+function sub4Tick(t) {
+  if (ARENA.act !== 4 || !SUB4.g || !ARENA.g || !ARENA.g.visible) return;
+  SUB4.g.position.y = Math.sin(t * 0.7) * 0.05; if (SUB4.foam) SUB4.foam.material.opacity = 0.1 + (Math.sin(t * 1.3) + 1) * 0.05;
+}
+// 잠수함 뱃머리에서 승조원이 내려 해안으로
+function subLand(n, types) {
+  for (let i = 0; i < n; i++) { const t = types ? types[i % types.length] : (i % 3 === 0 ? 'rifle' : 'grunt'); D.sched.push([D.t + i * 0.45, t, [SUB4.x + rand(-0.6, 1.4), SUB4.z + rand(-2.4, 2.4)]]); }
+  HD.warn.push({ side: 'E', t: 3.4 }); SFX.alarm();
+  if (rl('subR', 9000)) radio('알파3', '잠수함에서 놈들이 또 내립니다! 동쪽 갯바위!', true);
+}
+
 function ensureArena() {
   if (ARENA.built && ARENA.act === ACT.id) return;
   if (ARENA.g) scene.remove(ARENA.g);
   for (const m of MAPMESH.def) scene.remove(m); MAPMESH.def.length = 0;
   Object.assign(ARENA, { g: null, obst: [], trees: [], mgs: [], built: false, beams: null, fire: null, poplar: null, poplarM: null, fallStart: 0 });
   ARENA.act = ACT.id;
-  if (ACT.id === 155) buildArena155(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
+  if (ACT.id === 155) buildArena155(); else if (ACT.id === 4) buildArena4(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
 }
 const SUNO = [-24, -5, 15];
 const SKY_NIGHT = { bg: '#0a0e1c', fn: 42, hs: '#6f7db0', hg: '#171a28', hi: 0.76, sc: '#d0d9ff', si: 1.95, ex: 1.1, day: false };
@@ -7007,6 +7178,7 @@ function announceFronts() {
 function drawRadarArena(X, Y, k) {
   rx.fillStyle = 'rgba(46,84,60,.35)'; rx.fillRect(X(-48), Y(-50), 96 * k, 30 * k);
   if (ACT && ACT.id === 3) { rx.fillStyle = 'rgba(40,110,150,.45)'; rx.fillRect(X(-72), Y(-60), 34 * k, 120 * k); rx.fillStyle = 'rgba(190,190,180,.55)'; rx.fillRect(X(-55), Y(-3.5), 22 * k, 7 * k); rx.fillStyle = 'rgba(255,240,200,.6)'; rx.fillRect(X(-32), Y(-20.3), 64 * k, Math.max(1.5, 0.6 * k)); }
+  if (ACT && ACT.id === 4) { rx.fillStyle = 'rgba(40,110,170,.45)'; rx.fillRect(X(38), Y(-60), 30 * k, 120 * k); rx.fillStyle = 'rgba(150,145,135,.35)'; rx.fillRect(X(28), Y(-60), 10 * k, 120 * k); rx.fillStyle = 'rgba(70,74,80,.55)'; rx.fillRect(X(20.3), Y(-60), 6.5 * k, 120 * k); rx.fillStyle = '#1a1c20'; rx.fillRect(X(39), Y(SUB4.z - 1.6), 18 * k, 3.2 * k); rx.strokeStyle = '#ff6a4a'; rx.lineWidth = 1; rx.strokeRect(X(39), Y(SUB4.z - 1.6), 18 * k, 3.2 * k); for (const b of BOATS) if (b.alive) { rx.fillStyle = '#ff6a4a'; rx.fillRect(X(b.x) - 3, Y(b.z) - 2, 6, 4); } }
   if (ACT && ACT.id === 2) { rx.fillStyle = 'rgba(40,110,170,.45)'; rx.fillRect(X(38), Y(-60), 30 * k, 120 * k); rx.fillStyle = 'rgba(190,170,120,.35)'; rx.fillRect(X(30), Y(-60), 8 * k, 120 * k); for (const b of BOATS) if (b.alive) { rx.fillStyle = '#ff6a4a'; rx.fillRect(X(b.x) - 3, Y(b.z) - 2, 6, 4); } }
   rx.fillStyle = 'rgba(130,140,160,.32)';
   rx.fillRect(X(-4), Y(-48), 8 * k, 38 * k); rx.fillRect(X(-5), Y(10), 10 * k, 38 * k); rx.fillRect(X(-48), Y(-4), 38 * k, 8 * k); rx.fillRect(X(10), Y(-3.5), 38 * k, 7 * k);
@@ -7344,7 +7516,7 @@ function ambTick(dt) {
   const w = G.state === 'play' ? Math.max(0.006, 0.02 + WX.snow * 0.03 + Math.sin(G.t * 0.37) * 0.012 + Math.sin(G.t * 0.11) * 0.01) : 0.0001;
   SND.wind.g.gain.setTargetAtTime(w, AC.currentTime, 0.4); SND.wind.fl.frequency.setTargetAtTime(380 + WX.snow * 260 + Math.sin(G.t * 0.5) * 80, AC.currentTime, 0.5);
   if (D.on && D.st === 'wave' && Math.random() < dt * 0.22) distantShots();
-  if (ACT && ACT.id === 2 && G.state === 'play' && Math.random() < dt * 0.22) surf();
+  if (ACT && (ACT.id === 2 || ACT.id === 4) && G.state === 'play' && Math.random() < dt * 0.22) surf();
 }
 function surf() { if (!sndInit()) return; const t = AC.currentTime; sNoise(t, 3.4, 0.045, 'lowpass', 1200, 0.5, 260, 0.5); sNoise(t + 0.4, 2.2, 0.02, 'bandpass', 2400, 0.4, 700, 0.3); }
 // --- 무전 음성: ElevenLabs로 녹음한 목소리 (목록에 있는 대사만 재생, 무전은 무전기 필터)
@@ -8475,6 +8647,33 @@ for (const id of [1, 2, 3]) {
     waves: [waveCombo(w[0], w[1], 14, w[0].name + ' · ' + w[1].name, w[0].intel + ' · 곧이어 ' + w[1].intel), waveCombo(w[4], w[6], 16, w[4].name + ' · ' + w[6].name, w[4].intel + ' · 이어서 ' + w[6].intel), w[9]],
     fronts: [null, un(f[1], f[2]), un(f[5], f[7]), f[10]] });
 }
+// ---- 챕터 4 · 작전명 안인진: 1996.9.18 강릉. 좌초 잠수함에서 내린 승조원(동쪽 갯바위)과 괘방산에서 내려오는 정찰조(서쪽)를 막음
+const WAVES_A4 = [
+  { name: '잠수함 좌초', intel: '갯바위에 걸린 잠수함에서 승조원이 내립니다 · 이어서 대동마을 쪽에서도', build() {
+    devt(0.6, () => { subLand(5); banner('잠수함에서 승조원 상륙', '동쪽 갯바위 · 해안도로를 넘기 전에 막으세요'); radio('통제실', '알파, 택시 기사 신고 그대로다. 잠수함에서 놈들이 내린다!', true); });
+    dpack(2, 10, 'north', 0.3); dsch(4, 'rifle', 'north'); devt(9, () => subLand(4)); devt(12, () => boatD(2)); dpack(15, 10, 'ne', 0.25); drun(17, 4, 'north'); dsch(19, 'nader', 'nw'); devt(22, () => subLand(5, ['rifle', 'grunt', 'rusher'])); dpack(25, 12, 'north', 0.22); } },
+  { name: '괘방산 매복', intel: '산에서 내려오는 정찰조와 능선 저격수 · 방패병 주의', build() {
+    dsch(1, 'sniper', 'ridgeW'); dsch(2, 'sniper', 'ridgeE'); dpack(2, 14, 'north', 0.22); drun(6, 5, 'north'); dsch(8, 'rusher', 'north'); dsch(9, 'nader', 'nw'); dpack(12, 12, 'nw', 0.25); dsch(14, 'rifle', 'north');
+    dpack(18, 14, 'west', 0.2); devt(19, () => subLand(4)); drun(22, 4, 'sideW'); dsch(24, 'nader', 'north'); dsch(25, 'sniper', 'ridgeW'); dpack(27, 16, 'north', 0.2); } },
+  { name: '공작조 지휘관', intel: '지휘관을 잡으면 승리 · 파란 돌진은 [E] 카운터', boss: true, build() {
+    devt(2, () => { spawnEnemy('boss', [-24, -8]); $('bossName').textContent = '공작조 지휘관'; radio('통제실', '공작조 지휘관 확인! 괘방산에서 내려온다. 놈만 잡으면 끝이다!'); banner('공작조 지휘관 출현', '파란빛 돌진은 [E] 카운터 · 폭약 설치는 스킬로 무력화'); });
+    dpack(1, 14, 'north', 0.2); drun(6, 6, 'north'); devt(9, () => subLand(4)); devt(14, () => boatD(2)); } }
+];
+const FRONT_NAME_A4 = { N: '북쪽 대동마을', E: '동쪽 갯바위·잠수함', S: '남쪽 정동진 길', W: '서쪽 괘방산' };
+const WAVE_FRONTS_A4 = [null, ['E', 'N'], ['W', 'N'], ['W', 'E', 'N']];
+// 챕터 4 기록: 한국민족문화대백과(강릉지역 무장공비 침투사건)·서울신문(1996.9~11) 기준
+const HIST_A4 = [
+  ['1996년 9월 18일 새벽', '강릉 안인진리 해안도로를 지나던 택시 기사가 바닷가 바위에 걸린 검은 물체를 보고 신고했다.'],
+  ['상어급 잠수함', '북한 인민무력부 정찰국 소속 잠수함이었다. 해상처장과 승조원, 안내원, 정찰조 등 26명이 타고 있었다.'],
+  ['좌초', '남쪽에 내려보낸 정찰조를 다시 태운 뒤 돌아가려다 기관이 고장 나 바위에 걸렸다. 이들은 잠수함을 버리고 산으로 숨어들었다.'],
+  ['49일', '군·경찰·예비군이 괘방산과 칠성산 일대를 뒤졌다. 작전은 11월 5일 인제에서 마지막 2명을 사살하며 끝났다.']
+];
+const HIST_END4 = '1996년 9월 18일 새벽, 강릉 안인진 해안에서 바위에 걸린 북한 상어급 잠수함이 택시 기사의 신고로 발견됐습니다. 타고 있던 26명은 잠수함을 버리고 산으로 숨어들었고, 군·경찰·예비군이 49일 동안 강릉 일대 산을 뒤졌습니다. 13명이 사살되고 1명이 생포됐으며, 11명은 산속에서 숨진 채 발견됐습니다. 우리 측도 군인과 경찰, 예비군, 민간인 등 여럿이 목숨을 잃었습니다. 그해 12월 북한은 이 일에 대해 유감을 표명했습니다.';
+const STORY_DEF4 = '1996년 9월 18일 새벽, 강릉 안인진 해안도로를 지나던 택시 기사가 바닷가 바위에 걸린 검은 잠수함을 발견했습니다. 북한 정찰국 잠수함에서 내린 26명은 무장한 채 괘방산과 칠성산으로 흩어졌습니다. 그 새벽이 오늘 다시 온다면? 알파 분대는 해안 작전 지휘소를 지켜야 합니다. 갯바위로 올라오는 승조원과 산에서 내려오는 정찰조를 막아 내고, 공작조 지휘관을 잡으세요.';
+ACTS[4] = { id: 4, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, snow: false, kick: '챕터 4 · 작전명 안인진', sub: '1996.9.18 · 강릉 잠수함 침투', h1: '강릉 <span>해안 지휘소 방어전</span>', hud: '챕터 4 · 안인진 지휘소 방어', go: '출동 · 안인진 지휘소 방어전', core: '지휘소', story: STORY_DEF4,
+  sky: { bg: '#131b2e', fn: 44, hs: '#8794c4', hg: '#1c2230', hi: 0.95, sc: '#e4d4bc', si: 1.75, ex: 1.12, day: false },
+  intro: '알파1, 안인진 해안이다. 바위에 걸린 잠수함에서 놈들이 내렸다. 해안과 산 쪽을 동시에 막아라. 지휘소는 절대 내주지 마라.', winH: '안인진 <span>사수</span>', bossDown: '공작조 지휘관 제압', histHead: '실제 강릉 잠수함 침투 사건', histEnd: HIST_END4,
+  waves: WAVES_A4, hist: HIST_A4, counters: {}, fname: FRONT_NAME_A4, fronts: WAVE_FRONTS_A4 };
 ACTS[684] = Object.assign({}, ACTS[1], { id: 684, snow: false, swOnly: true, kick: '특수작전 · 작전명 684', sub: '1971 · 북한 침투', h1: '작전명 <span>684</span>', hud: '특수작전 · 684 북한 침투', go: '출동 · 684 북한 침투', story: '' });
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
 function setAct(id) {
@@ -8488,6 +8687,7 @@ function setAct(id) {
   for (const k in SORTIES) { const o = TXT0.so[k]; SORTIES[k].n = AT(o.n); SORTIES[k].d = AT(o.d); SORTIES[k].reward = AT(o.reward); }
   for (const k in CARDS) { const o = TXT0.cd[k]; if (typeof o.n === 'string') CARDS[k].n = AT(o.n); if (typeof o.d === 'string') CARDS[k].d = AT(o.d); }
   if (ACT.id === 2) { const r = EVENTS.find((e) => e.id === 'refugee'); if (r) r.d = '서쪽 정미소에 주민들이 고립됐다는 무전입니다. 적 경보병이 다가오고 있습니다.'; }
+  if (ACT.id === 4) { const r = EVENTS.find((e) => e.id === 'refugee'); if (r) r.d = '서쪽 괘방산 길에 멈춘 군용 트럭에 주민들이 고립됐다는 무전입니다. 정찰조가 다가오고 있습니다.'; }
   if (ACT.id === 3) { const r = EVENTS.find((e) => e.id === 'refugee'); if (r) r.d = '서쪽 고장 난 수송차에 노무자들이 고립됐다는 무전입니다. 북한 경비병들이 다가오고 있습니다.'; }
 }
 setAct(R.act || 1);
@@ -8543,12 +8743,12 @@ function showInterlude(i) {
 function titleHTML(loading) {
   const nu = nextUnlock();
   const card = (id) => '<button class="actb' + (ACT.id === id ? ' on' : '') + (ACTS[id].swOnly ? ' sp' : '') + '" data-act="act:' + id + '"><b>' + ACTS[id].kick + '</b><span>' + ACTS[id].sub + '</span></button>';
-  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + '<div class="actb soon"><b>챕터 4 · 제작 예정</b><span>다음 도발 사건</span></div><button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
+  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + card(4) + '<div class="actb soon"><b>챕터 5 · 제작 예정</b><span>다음 도발 사건</span></div><button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
   return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts + '<div class="kick">' + ACT.kick + '</div><h1>' + ACT.h1 + '</h1>' +
     '<p>' + (ACT.swOnly ? SW_DEF[ACT.id].story : ACT.story) + '</p>' + charBox() +
     '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + (ACT.swOnly ? '' : '<button class="btn" id="camp"' + (loading ? ' disabled' : '') + '>캠페인 챕터 1 (이전 버전)</button>') + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
-    '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : '') + '</li>' +
+    '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : '') + '</li>' +
     '<li>시작할 때와 단계 사이마다 <b>무전 보급</b>을 두 번 · 3장 중 1장씩 · 분대원·진지·화력 지원·강화</li>' +
     '<li>분대원·진지는 <b>땅을 좌클릭해 배치</b>. 같은 분대원을 또 뽑으면 이병→병장 <b>진급</b></li>' +
     '<li>같은 부대 2·3명이면 <b>시너지</b> · 특전사·해병대·향토방위</li>' +
