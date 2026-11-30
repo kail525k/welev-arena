@@ -8144,16 +8144,18 @@ function pause(on) {
   }
   if (on && G.state === 'play' && SW.on) {
     G.state = 'pause'; mouse.down = false; $('ov').hidden = false;
-    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지 · ' + SW_DEF[SW.act].kick + '</div><h1>' + SW_DEF[SW.act].h1 + '</h1><h2>' + (SW_DEF[SW.act].pauseH2 ? SW_DEF[SW.act].pauseH2() : '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 구조 ' + SW.saved + ' / 3') + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="swRs">처음부터 다시</button><button class="btn" id="swTt">타이틀로</button></div></div>';
+    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지 · ' + SW_DEF[SW.act].kick + '</div><h1>' + SW_DEF[SW.act].h1 + '</h1><h2>' + (SW_DEF[SW.act].pauseH2 ? SW_DEF[SW.act].pauseH2() : '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 구조 ' + SW.saved + ' / 3') + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="swRs">처음부터 다시</button><button class="btn" id="swTt">막 선택으로</button></div></div>';
     $('resume').onclick = () => pause(false); $('swRs').onclick = () => swStart(SW.act); $('swTt').onclick = () => { swExit(); showTitle(); };
     return;
   }
   if (on && G.state === 'play') {
     G.state = 'pause'; mouse.down = false; $('ov').hidden = false;
-    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지</div><h1>작전 대기</h1><h2>' + (STEPS[Math.max(0, M.step >= 0 ? M.step : M.next - 1)] || STEPS[0]).title + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="rs">이 작전부터 다시</button><button class="btn" id="r0">처음부터</button></div></div>';
+    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지</div><h1>작전 대기</h1><h2>' + (STEPS[Math.max(0, M.step >= 0 ? M.step : M.next - 1)] || STEPS[0]).title + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="rs">이 작전부터 다시</button><button class="btn" id="r0">처음부터</button><button class="btn" id="toActs">막 선택으로</button></div></div>';
     if (D.on) { $('ov').querySelector('h2').textContent = defTitle(); $('rs').remove(); $('r0').textContent = '처음부터 다시'; }
-    $('resume').onclick = () => pause(false); if ($('rs')) $('rs').onclick = () => startGame(curStep()); $('r0').onclick = () => (D.on ? startDefense() : startGame(0));
-  } else if (!on && G.state === 'pause') { G.state = 'play'; $('ov').hidden = true; clock.getDelta(); }
+    $('pick').style.visibility = 'hidden';
+    $('resume').onclick = () => pause(false); if ($('rs')) $('rs').onclick = () => { $('pick').style.visibility = ''; startGame(curStep()); }; $('r0').onclick = () => { $('pick').style.visibility = ''; D.on ? startDefense() : startGame(0); };
+    $('toActs').onclick = () => { $('pick').style.visibility = ''; $('pick').hidden = true; showGhost(null); $('wv').hidden = true; clearWorld(); D.on = false; showTitle(); };
+  } else if (!on && G.state === 'pause') { G.state = 'play'; $('ov').hidden = true; $('pick').style.visibility = ''; clock.getDelta(); }
 }
 const curStep = () => (M.step >= 0 ? M.step : Math.max(0, Math.min(STEPS.length - 1, M.next)));
 function clearWorld() {
