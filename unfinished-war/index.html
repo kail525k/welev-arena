@@ -1224,7 +1224,8 @@ const AT_MAP8 = [['탈취 트럭', '북측 트럭'], ['북악산 능선', '북�
 const AT_MAP9 = [['탈취 트럭', '침투조 트럭'], ['북악산 능선', '북쪽 능선'], ['북악 능선', '북쪽 능선'], ['정문으로', '진지 입구로'], ['정문은', '진지 입구는'], ['청와대 정문', '진지 입구'], ['청와대 방어선', '방공 진지 방어선'], ['청와대 쪽', '방공 진지 쪽'], ['청와대 앞', '방공 진지 앞'], ['청와대 좌표', '방공 진지 좌표'], ['청와대 담장', '진지 철조망'], ['청와대', '방공 진지'], ['자하문 검문소', '진지 입구 초소'], ['자하문 고개', '김포 쪽 도로'], ['자하문', '진지 입구'], ['북악산', '북쪽 능선'], ['북악', '북쪽 능선'], ['삼청동', '동쪽 마을'], ['효자로', '서울 쪽 도로'], ['시내버스', '보급 차량'], ['버스 정류장', '보급 차량'], ['버스', '보급 차량'], ['승객', '주민'], ['시민', '주민'], ['정문', '진지 입구']];
 const AT_MAP10 = [['탈취 트럭', '침투조 트럭'], ['북악산 능선', '북쪽 능선'], ['북악 능선', '북쪽 능선'], ['정문으로', '대피소 입구로'], ['정문은', '대피소 입구는'], ['청와대 정문', '대피소 입구'], ['청와대 방어선', '대피소 방어선'], ['청와대 쪽', '대피소 쪽'], ['청와대 앞', '대피소 앞'], ['청와대 좌표', '대피소 좌표'], ['청와대 담장', '마을 담장'], ['청와대', '대피소'], ['자하문 검문소', '마을 입구 초소'], ['자하문 고개', '서쪽 논둑길'], ['자하문', '마을 입구'], ['북악산', '북쪽 능선'], ['북악', '북쪽 능선'], ['삼청동', '동쪽 마을'], ['효자로', '파주 시내 쪽 도로'], ['시내버스', '군 트럭'], ['버스 정류장', '군 트럭'], ['버스', '군 트럭'], ['승객', '주민'], ['시민', '주민'], ['정문', '대피소 입구']];
 const AT_MAP11 = [['탈취 트럭', '침투조 트럭'], ['북악산 능선', '북쪽 끊긴 도로'], ['북악 능선', '북쪽 끊긴 도로'], ['정문으로', '진지 입구로'], ['정문은', '진지 입구는'], ['청와대 정문', '진지 입구'], ['청와대 방어선', '최전방 진지 방어선'], ['청와대 쪽', '최전방 진지 쪽'], ['청와대 앞', '최전방 진지 앞'], ['청와대 좌표', '최전방 진지 좌표'], ['청와대 담장', '진지 철책'], ['청와대', '최전방 진지'], ['자하문 검문소', '도로 검문소'], ['자하문 고개', '서쪽 강둑'], ['자하문', '진지 입구'], ['북악산', '북쪽 끊긴 도로'], ['북악', '북쪽 끊긴 도로'], ['삼청동', '동쪽 철길'], ['효자로', '문산 쪽 도로'], ['시내버스', '군 트럭'], ['버스 정류장', '군 트럭'], ['버스', '군 트럭'], ['승객', '장병'], ['시민', '장병'], ['정문', '진지 입구']];
-const AT_MAPS = { 11: AT_MAP11, 10: AT_MAP10, 9: AT_MAP9, 8: AT_MAP8, 2: AT_MAP2, 3: AT_MAP3, 4: AT_MAP4, 5: AT_MAP5, 6: AT_MAP6, 7: AT_MAP7, 155: [], 67: [], 684: [] };
+const AT_MAP12 = [[' · 주황 구역(민가) 위에서는 피하세요', ''], ['GP를 노립니다', '청와대를 노립니다'], ['GP 외벽', '청와대 외벽'], ['마을 대피소', '청와대'], ['대피소', '청와대'], ['방공 진지', '청와대'], ['논밭 위', '빈 땅 위'], ['논밭', '빈 땅'], ['파주 쪽', '북쪽'], ['김포 쪽', '서쪽']];
+const AT_MAPS = { 12: AT_MAP12, 11: AT_MAP11, 10: AT_MAP10, 9: AT_MAP9, 8: AT_MAP8, 2: AT_MAP2, 3: AT_MAP3, 4: AT_MAP4, 5: AT_MAP5, 6: AT_MAP6, 7: AT_MAP7, 155: [], 67: [], 684: [] };
 function AT(s) { if (!ACT || ACT.id === 1 || typeof s !== 'string') return s; for (const [a, b] of (AT_MAPS[ACT.id] || AT_MAP2)) if (s.indexOf(a) >= 0) s = s.split(a).join(b); return s; }
 const SPEAK = { '해경 경비정': '#9fe8ff', '의무병': '#9fe8b8', '적 무전': '#ff8a7a', '통제실': '#8fc6ff', '본부': '#8fc6ff', '경비병': '#ff8a7a', '부대원 1': '#9fe8b8', '알파2': '#9fe8b8', '알파3': '#9fe8b8', '알파4': '#9fe8b8', '경찰관': '#ffd24a', '분대장': '#ffffff' };
 const RQ = []; let rCur = null;
@@ -8333,7 +8334,7 @@ function droneSpawn9(side) {
   const hp = 95 * DIFF[R.diff].hp * (1 + D.wave * 0.08);
   let x, z; if (side === 'W') { x = -47; z = rand(-28, -4); } else { x = rand(-30, 30); z = -47; }
   const zc = (r) => [(r[0] + r[1]) / 2 + rand(-3, 3), (r[2] + r[3]) / 2 + rand(-2, 2)];
-  const mid = side === 'W' ? (Math.random() < 0.6 ? zc(M9.zones[2]) : [rand(-26, -14), rand(-26, -14)]) : (Math.random() < 0.6 ? zc(x < 0 ? M9.zones[0] : M9.zones[1]) : [rand(-10, 10), rand(-26, -18)]);
+  const zok = M9.zones.length > 2; const mid = side === 'W' ? (zok && Math.random() < 0.6 ? zc(M9.zones[2]) : [rand(-26, -14), rand(-26, -14)]) : (zok && Math.random() < 0.6 ? zc(x < 0 ? M9.zones[0] : M9.zones[1]) : [rand(-10, 10), rand(-26, -18)]);
   const wp = [mid, [rand(-3.5, 3.5), rand(-3, 3)], [rand(-26, 26), 52]];
   const a = newActor({ type: 'drone', name: '무인기', x, z, team: FOE, hp, maxhp: hp, r: 1.15, static: true, fly: true, cd: 0, yaw: angTo(mid[0] - x, mid[1] - z) });
   const { g, prop } = droneMesh9(); const alt = rand(5.8, 7.2); g.position.set(x, alt, z); scene.add(g);
@@ -8417,8 +8418,8 @@ function m9Ka1() {
   radio('통제실', '공군 KA-1이 이륙하다 추락했다! 조종사 둘은 비상탈출했다. 이 하늘은 우리가 지킨다!');
 }
 function m9Tick(dt) {
-  if (!ACT || ACT.id !== 9 || !D.on) return;
-  if (M9.radar) M9.radar.rotation.y += dt * 1.6;
+  if (!ACT || (ACT.id !== 9 && ACT.id !== 12) || !D.on) return;
+  if (M9.radar && ACT.id === 9) M9.radar.rotation.y += dt * 1.6;
   updateDrones9(dt);
 }
 function m9Objs() {
@@ -8572,7 +8573,7 @@ function balloonPop10(a, by) { M10.pop++; gainXp(10); feed(byName(by) + ' ▸ �
 function bal10Clear() { for (const a of BAL10) { if (!a.dr.gone) { scene.remove(a.ch.root); scene.remove(a.dr.sh); scene.remove(a.dr.bag); } if (a.label) { a.label.remove(); a.label = null; } } BAL10.length = 0; for (const q of M10.piles) scene.remove(q.g); M10.piles.length = 0; }
 function m10Open() { banner('21:00 · 대남 풍선 포착', '재난문자 발송 · 야외활동 자제 · 낙하물은 만지지 말고 군이 수거'); SFX.alarm(); radio('분대장', '풍선이다! 논밭 위에서 터뜨리고, 떨어진 건 우리가 치운다!'); }
 function m10Tick(dt) {
-  if (!ACT || ACT.id !== 10 || !D.on) return; updateBal10(dt);
+  if (!ACT || (ACT.id !== 10 && ACT.id !== 12) || !D.on) return; updateBal10(dt);
   M10.crrt = (M10.crrt || 0) + dt;
   if (M10.crrt > 25) { const q = M10.piles.find((q) => Math.hypot(q.x - CORE.x, q.z - CORE.z) < CORE.r); if (q) { M10.crrt = 0; scene.remove(q.g); M10.piles.splice(M10.piles.indexOf(q), 1); feed('화생방신속대응팀이 대피소 안 낙하물을 수거했습니다', 'gold'); if (rl('crrtR', 30000)) radio('통제실', '화생방신속대응팀 도착. 대피소 안 낙하물부터 치운다!', true); } else M10.crrt = 18; }
 }
@@ -8716,6 +8717,25 @@ function m11Reset() {
   for (const c of M11.chg) scene.remove(c.g); M11.chg.length = 0; M11.open = false; M11.answered = false; M11.shots = 0;
   for (const T of M11.towers) { T.alive = true; T.g.rotation.z = 0; T.g.position.y = 0; T.cam.visible = true; T.led.visible = true; }
   if (M11.zoneM) M11.zoneM.material.opacity = 0.07;
+}
+// ================= 챕터 12 · UNFINISHED WAR (가상 전면전): 1~11막의 전장이 한꺼번에 다시 불붙고, 1968년 그 자리 청와대 앞에서 서울을 끝까지 지킴
+const FRONTS12 = [
+  ['1968 북악 능선', '침투조 재출현'], ['1968 울진·삼척', '동해안 상륙 보고'], ['1976 판문점', '공동경비구역 총격'], ['1996 강릉', '잠수함 접근 탐지'], ['1998 여수', '반잠수정 남하'],
+  ['2015 DMZ 수색로', '지뢰 폭발'], ['2017 72시간 다리', '추격조 남하'], ['2020 철원 GP', '고사총 사격'], ['2022 서울 하늘', '무인기 편대 남하'], ['2024 접경 마을', '오물풍선 대량 살포'], ['2024 경의선', '끊긴 도로로 병력 이동']
+];
+function m12Open() {
+  M9.zones = []; banner('전 전선 동시 도발', '1968년부터 2024년까지의 전장이 한꺼번에 불붙습니다 · 서울을 끝까지 지키세요'); SFX.alarm();
+  FRONTS12.forEach(([a, b], i) => HD.timers.push({ t: 0.8 + i * 0.6, fn: () => feed(a + ' · ' + b, 'bad') }));
+  HD.timers.push({ t: 7.5, fn: () => radio('통제실', '전 전선에서 동시에 도발이다! 알파, 여기가 마지막 방어선이다. 서울을 지켜라!') });
+}
+function m12Mid() { banner('전선 붕괴', '고사총·박격포 진지와 탈취 트럭이 한꺼번에 · 진지부터 부수세요'); SFX.alarm(); radio('통제실', '북쪽 능선에 진지가 들어섰다! 트럭도 온다! 진지부터 부숴라!'); }
+function m12Last() { radio('분대장', '1968년에도 여기서 막았다. 오늘도 여기서 끝낸다!'); }
+function m12Objs() {
+  const r = [], dn = DRONES9.filter((a) => a.alive && !a.removed).length, bn = BAL10.filter((a) => a.alive && !a.removed).length;
+  if (dn || bn) r.push(['하늘', (dn ? '무인기 ' + dn : '') + (dn && bn ? ' · ' : '') + (bn ? '풍선 ' + bn : ''), 'bad']);
+  if (M10.piles.length) r.push(['낙하물', M10.piles.length + '개 · 옆에 서서 수거', 'bad']);
+  const zp = M.mortars.filter((m) => m.alive).length; if (zp) r.push(['적 진지', zp + '곳', 'bad']);
+  return r;
 }
 function ensureArena() {
   if (ARENA.built && ARENA.act === ACT.id) return;
@@ -10456,6 +10476,32 @@ ACTS[11] = { id: 11, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, snow: false, kick: 
   sky: { bg: '#0d1018', fn: 44, hs: '#8a86a8', hg: '#1c1a16', hi: 0.9, sc: '#d8c8b0', si: 1.0, ex: 1.05, day: false },
   intro: '알파1, 최전방 진지다. 북쪽 끊긴 도로 너머에서 중장비 소리가 난다. 오늘 밤은 길다. 전원 경계.', winH: '최전방 진지 <span>사수</span>', bossDown: '폭파조 지휘관 제압', histHead: '실제 남북 연결도로 폭파 사건', histEnd: HIST_END11,
   waves: WAVES_A11, hist: HIST_A11, counters: {}, fname: FRONT_NAME_A11, fronts: WAVE_FRONTS_A11, objs: () => m11Objs() };
+// ---- 챕터 12 · UNFINISHED WAR: 가상 전면전. 1~11막 전장이 한꺼번에 다시 불붙고 1968년 그 자리 청와대 앞에서 서울을 지킴
+const WAVES_A12 = [
+  { name: '하늘이 열린다', intel: '무인기와 풍선이 한꺼번에 · 그림자를 보고 쏘기 · 낙하물은 옆에 서서 수거 · 사방에서 침투조', build() {
+    devt(0.3, () => m12Open()); dpack(2, 12, 'north', 0.22); ddrone(6, 3, 'N', 2.2); dsch(8, 'sniper', 'ridgeW'); ballo(11, 4, 2.2); drun(13, 5, 'north'); dpack(16, 12, 'nw', 0.22); ddrone(20, 3, 'W', 2); dsch(22, 'shield', 'north'); dpack(26, 12, 'ne', 0.22); } },
+  { name: '전선 붕괴', intel: '고사총·박격포 진지와 탈취 트럭 · 빨간 띠를 피하고 진지부터 부수세요', build() {
+    devt(0.5, () => m12Mid()); devt(1, () => zpuD(0, 'N')); devt(2, () => mortarD(1)); devt(5, () => truckD(0));
+    dpack(3, 12, 'north', 0.2); dpack(6, 10, 'west', 0.25); dpack(8, 10, 'east', 0.25); ballo(10, 3, 2.2); drun(12, 6, 'north'); dsch(14, 'shield', 'north'); ddrone(16, 3, 'N', 2); dsch(18, 'nader', 'north'); dpack(20, 12, 'nw', 0.2); devt(24, () => truckD(0)); dpack(26, 14, 'north', 0.2); } },
+  { name: 'UNFINISHED WAR', intel: '총공세 지휘관을 잡으면 승리 · 하늘과 땅에서 끝까지 몰려옵니다', boss: true, build() {
+    devt(1, () => m12Last());
+    devt(2, () => { spawnEnemy('boss', [0, -30]); $('bossName').textContent = '총공세 지휘관'; radio('통제실', '총공세 지휘관이 직접 내려온다! 놈만 잡으면 이 전쟁을 멈출 수 있다!'); banner('총공세 지휘관 출현', '파란빛 돌진은 [E] 카운터 · 폭약 설치는 스킬로 무력화'); });
+    devt(4, () => zpuD(1, 'N')); ddrone(6, 3, 'W', 2); ballo(10, 3, 2.4); dpack(1, 14, 'north', 0.2); drun(6, 6, 'north'); dsch(10, 'sniper', 'ridgeE'); dpack(12, 10, 'west', 0.25); dpack(14, 10, 'east', 0.25); ddrone(18, 3, 'N', 2); dpack(20, 12, 'absS', 0.25); } }
+];
+const WAVE_FRONTS_A12 = [null, ['N', 'W'], ['N', 'W', 'E'], ['N', 'W', 'E', 'S']];
+// 챕터 12 기록: 1~11챕터의 실제 사건 요약. 전면전은 가상
+const HIST_A12 = [
+  ['1968 – 1976', '청와대 습격(1·21 사태), 울진·삼척 무장공비 침투, 판문점 도끼 만행. 북한의 무력 도발은 휴전 뒤에도 그치지 않았다.'],
+  ['1996 – 2015', '강릉 잠수함 침투, 여수 반잠수정 침투, DMZ 목함지뢰 도발. 바다와 땅 밑, 수색로까지 전장이 되었다.'],
+  ['2017 – 2022', '판문점 귀순 병사 총격, 철원 GP 총격, 북한 무인기의 서울 상공 침범이 이어졌다.'],
+  ['2024 그리고 지금', '오물풍선 살포와 남북 연결도로 폭파. 1953년 정전협정으로 총성은 멈췄지만, 전쟁을 끝내는 평화협정은 아직 맺어지지 않았다.']
+];
+const HIST_END12 = '이 챕터의 전면전은 가상입니다. 하지만 1968년 청와대 습격부터 2024년 남북 연결도로 폭파까지, 1~11챕터가 바탕으로 삼은 사건은 모두 실제로 있었던 일입니다. 1953년 7월 정전협정으로 총성은 멈췄지만 전쟁을 끝내는 평화협정은 아직 맺어지지 않았습니다. 그래서 이 전쟁은 아직 끝나지 않은 전쟁, UNFINISHED WAR입니다.';
+const STORY_DEF12 = '1968년 1월, 북한 124부대는 청와대를 노렸습니다. 그 뒤로 56년 동안 도발은 바다로, 땅 밑으로, 하늘로 자리를 바꿔 가며 이어졌습니다. 만약 그 모든 전장이 한 번에 다시 불붙는다면? 알파 분대는 1968년 그 자리, 청와대 앞에서 서울을 끝까지 지켜야 합니다. 이 챕터는 가상의 전면전입니다.';
+ACTS[12] = Object.assign({}, ACTS[1], { id: 12, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, snow: true, kick: '챕터 12 · UNFINISHED WAR', sub: '가상 · 전 전선 동시 도발', h1: 'UNFINISHED <span>WAR</span>', hud: '챕터 12 · UNFINISHED WAR', go: '출동 · 최후의 방어전', core: '청와대', story: STORY_DEF12,
+  sky: { bg: '#1a0f0e', fn: 40, hs: '#c08a6a', hg: '#1c1312', hi: 0.85, sc: '#ffc29a', si: 1.4, ex: 1.12, day: false },
+  intro: '알파1, 여기는 서울이다. 전 전선에서 동시에 도발이 시작됐다. 여기가 마지막 방어선이다.', winH: '서울 <span>사수</span>', bossDown: '총공세 지휘관 제압', histHead: '끝나지 않은 전쟁', histEnd: HIST_END12,
+  waves: WAVES_A12, hist: HIST_A12, counters: {}, fronts: WAVE_FRONTS_A12, objs: () => m12Objs() });
 ACTS[684] = Object.assign({}, ACTS[1], { id: 684, snow: false, swOnly: true, kick: '특수작전 · 작전명 684', sub: '1971 · 북한 침투', h1: '작전명 <span>684</span>', hud: '특수작전 · 684 북한 침투', go: '출동 · 684 북한 침투', story: '' });
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
 function setAct(id) {
@@ -10531,12 +10577,12 @@ function showInterlude(i) {
 function titleHTML(loading) {
   const nu = nextUnlock();
   const card = (id) => '<button class="actb' + (ACT.id === id ? ' on' : '') + (ACTS[id].swOnly ? ' sp' : '') + '" data-act="act:' + id + '"><b>' + ACTS[id].kick + '</b><span>' + ACTS[id].sub + '</span></button>';
-  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + card(4) + card(5) + card(6) + card(7) + card(8) + card(9) + card(10) + card(11) + '<div class="actb soon"><b>챕터 12 · UNFINISHED WAR</b><span>제작 예정 · 가상 전면전</span></div><button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
+  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + card(4) + card(5) + card(6) + card(7) + card(8) + card(9) + card(10) + card(11) + card(12) + '<button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
   return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts + '<div class="kick">' + ACT.kick + '</div><h1>' + ACT.h1 + '</h1>' +
     '<p>' + (ACT.swOnly ? SW_DEF[ACT.id].story : ACT.story) + '</p>' + charBox() +
     '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + (ACT.swOnly ? '' : '<button class="btn" id="camp"' + (loading ? ' disabled' : '') + '>캠페인 챕터 1 (이전 버전)</button>') + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
-    '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : ACT.id === 6 ? ' · 길목에 <b>목함지뢰</b>가 숨겨져 있어요. 가까이 가면 빨간 표시가 보이고, 쏘면 안전하게 제거돼요' : ACT.id === 11 ? ' · 처음엔 <b>빨간 구역(MDL 이남)</b>에 대응 사격 30발. 그다음 <b>폭파조</b>(주황 표시)가 감시탑으로 뛰어요. 설치된 폭약은 <b>옆에 2초 서 있으면 해체</b>돼요' : ACT.id === 10 ? ' · 풍선을 쏘면 <b>그 자리에 낙하물</b>이 떨어져요. 대피소 위가 아니라 <b>논밭 위</b>에서 쏘세요. 그림자가 <b>빨갛게 깜빡이면</b> 곧 타이머가 터져요. 떨어진 낙하물은 <b>옆에 서 있으면 수거</b>돼요' : ACT.id === 9 ? ' · 무인기는 <b>바닥 그림자</b>를 보고 쏘세요. 마우스를 무인기에 대면 자동으로 조준돼요. <b>주황 구역</b>은 민가라 거기서 떨어뜨리면 잔해 피해가 나요. <b>두루미</b>가 발령되면 [G]로 <b>발칸 대공포</b>를 쓸 수 있어요' : ACT.id === 8 ? ' · 북측 <b>고사총 진지</b>가 쏘기 전에 빨간 띠가 깔려요. 피하고 진지를 부수세요. 북쪽 <b>K-6 중기관총</b>은 공이가 부러져 있어요. 옆에 서 있으면 갈아 끼우고 [G]로 쏠 수 있어요' : ACT.id === 7 ? ' · 쓰러진 <b>귀순 병사</b>에게 가서 [G]로 끌고 <b>자유의집</b> 앞까지 데려오세요. 늦을수록 출혈로 위험해져요' : '') + '</li>' +
+    '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : ACT.id === 6 ? ' · 길목에 <b>목함지뢰</b>가 숨겨져 있어요. 가까이 가면 빨간 표시가 보이고, 쏘면 안전하게 제거돼요' : ACT.id === 12 ? ' · 1~11챕터의 위협이 한꺼번에 와요. 무인기·풍선은 <b>그림자</b>를 보고 쏘고, 낙하물은 <b>옆에 서서 수거</b>, 고사총은 <b>빨간 띠</b>를 피하세요' : ACT.id === 11 ? ' · 처음엔 <b>빨간 구역(MDL 이남)</b>에 대응 사격 30발. 그다음 <b>폭파조</b>(주황 표시)가 감시탑으로 뛰어요. 설치된 폭약은 <b>옆에 2초 서 있으면 해체</b>돼요' : ACT.id === 10 ? ' · 풍선을 쏘면 <b>그 자리에 낙하물</b>이 떨어져요. 대피소 위가 아니라 <b>논밭 위</b>에서 쏘세요. 그림자가 <b>빨갛게 깜빡이면</b> 곧 타이머가 터져요. 떨어진 낙하물은 <b>옆에 서 있으면 수거</b>돼요' : ACT.id === 9 ? ' · 무인기는 <b>바닥 그림자</b>를 보고 쏘세요. 마우스를 무인기에 대면 자동으로 조준돼요. <b>주황 구역</b>은 민가라 거기서 떨어뜨리면 잔해 피해가 나요. <b>두루미</b>가 발령되면 [G]로 <b>발칸 대공포</b>를 쓸 수 있어요' : ACT.id === 8 ? ' · 북측 <b>고사총 진지</b>가 쏘기 전에 빨간 띠가 깔려요. 피하고 진지를 부수세요. 북쪽 <b>K-6 중기관총</b>은 공이가 부러져 있어요. 옆에 서 있으면 갈아 끼우고 [G]로 쏠 수 있어요' : ACT.id === 7 ? ' · 쓰러진 <b>귀순 병사</b>에게 가서 [G]로 끌고 <b>자유의집</b> 앞까지 데려오세요. 늦을수록 출혈로 위험해져요' : '') + '</li>' +
     '<li>시작할 때와 단계 사이마다 <b>무전 보급</b>을 두 번 · 3장 중 1장씩 · 분대원·진지·화력 지원·강화</li>' +
     '<li>분대원·진지는 <b>땅을 좌클릭해 배치</b>. 같은 분대원을 또 뽑으면 이병→병장 <b>진급</b></li>' +
     '<li>같은 부대 2·3명이면 <b>시너지</b> · 특전사·해병대·향토방위</li>' +
@@ -11664,7 +11710,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
