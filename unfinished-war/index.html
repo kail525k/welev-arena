@@ -4225,7 +4225,7 @@ function swStart(act) {
   $('ctrlHint').textContent = Dd.ctrl || 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·산탄총·주무기) · R 재장전 · T 손전등 · G 지프·투항 권고 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지';
   buildHud(); swHudBuild(); wsEquip(1, true); hintFade();
   $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
-  G.state = 'play'; clock.getDelta(); musicStart(); ambStart();
+  G.state = 'play'; clock.getDelta(); musicStart(); ambStart(); voxLoad();
   if (Dd.intro) { Dd.intro(); return; }
   banner(Dd.name, '1968.1.22 새벽 · 숨은 침투조를 찾아라'); SFX.horn();
   radio('통제실', '알파1, 세검정 계곡 민가에 잔당이 숨었다는 신고다. 손전등 켜고 집집이 확인해라. 주민도 숨어 있다. 확인하고 쏴라.');
@@ -6926,11 +6926,12 @@ function surf() { if (!sndInit()) return; const t = AC.currentTime; sNoise(t, 3.
 // --- 무전 음성: ElevenLabs로 녹음한 목소리 (목록에 있는 대사만 재생, 무전은 무전기 필터)
 const VOX = { base: 'https://tozyoprymcvznkeqmrqp.supabase.co/storage/v1/object/public/uw-voice/', map: null, buf: {}, cur: null, pri: 0, until: 0 };
 const VOX_RADIO = /통제실|대대장|경찰관|적 무전|알파\d|분대장|의무병/;
-function voxLoad() { if (VOX.map) return; VOX.map = {}; fetch(VOX.base + 'manifest.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : {})).then((m) => { VOX.map = m || {}; }).catch(() => { /* no voice pack */ }); }
+function voxLoad() { if (VOX.map) return; VOX.map = {}; VOX.p = fetch(VOX.base + 'manifest.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : {})).then((m) => { VOX.map = m || {}; }).catch(() => { /* no voice pack */ }); }
 const voxKey = (t) => String(t).replace(/\s+/g, ' ').trim();
 async function voSay(text, who, pri) {
   try {
     if (MUS.muted || document.hidden || G.state !== 'play' || !VOX.map) return;
+    if (VOX.p && !Object.keys(VOX.map).length) await VOX.p;
     const f = VOX.map[voxKey(text)]; if (!f || !sndInit()) return;
     pri = pri || 1; const now = performance.now();
     if (VOX.cur && now < VOX.until) { if (pri <= VOX.pri) return; try { VOX.cur.stop(); } catch (e) { /* already stopped */ } }
