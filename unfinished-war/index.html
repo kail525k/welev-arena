@@ -8375,7 +8375,7 @@ function ambTick(dt) {
 function surf() { if (!sndInit()) return; const t = AC.currentTime; sNoise(t, 3.4, 0.045, 'lowpass', 1200, 0.5, 260, 0.5); sNoise(t + 0.4, 2.2, 0.02, 'bandpass', 2400, 0.4, 700, 0.3); }
 // --- 무전 음성: ElevenLabs로 녹음한 목소리 (목록에 있는 대사만 재생, 무전은 무전기 필터)
 const VOX = { base: 'https://tozyoprymcvznkeqmrqp.supabase.co/storage/v1/object/public/uw-voice/', map: null, buf: {}, cur: null, pri: 0, until: 0 };
-const VOX_RADIO = /통제실|대대장|본부|경찰관|적 무전|알파\d|분대장|의무병/;
+const VOX_RADIO = /통제실|대대장|본부|경찰관|적 무전|알파\d|분대장|의무병|경비정/;
 function voxLoad() { if (VOX.map) return; VOX.map = {}; VOX.p = fetch(VOX.base + 'manifest.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : {})).then((m) => { VOX.map = m || {}; }).catch(() => { /* no voice pack */ }); }
 const voxKey = (t) => String(t).replace(/\s+/g, ' ').trim();
 async function voSay(text, who, pri) {
