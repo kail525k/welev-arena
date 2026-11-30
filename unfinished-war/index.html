@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>UNFINISHED WAR · 언피니시드 워 — 1막 작전명 북악</title>
+<title>UNFINISHED WAR · 언피니시드 워 — 챕터 1 · 작전명 북악</title>
 <meta name="description" content="끝나지 않은 전쟁. 1968년 1·21 청와대 기습을 막아라 — 분대를 지휘하며 사방에서 몰려오는 침투조를 막는 쿼터뷰 로그라이트 방어전.">
 <meta property="og:title" content="UNFINISHED WAR · 언피니시드 워">
-<meta property="og:description" content="끝나지 않은 전쟁 · 1막 작전명 북악 — 청와대를 지켜라. PC 크롬에서 바로 플레이.">
+<meta property="og:description" content="끝나지 않은 전쟁 · 챕터 1 작전명 북악 — 청와대를 지켜라. PC 크롬에서 바로 플레이.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/img_keyart.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -510,7 +510,7 @@ body.cov #hpWrap::before{content:'엄폐 · 피해 -40%';position:absolute;left:
   <div id="vign"></div>
   <div id="hud" hidden>
     <div id="left">
-      <div id="obj"><div class="act" id="actTxt">1막 · 작전명 북악</div><b id="objTitle">출동 준비</b><ul id="objList"></ul><div id="kia"><span id="kiaTxt">정예 침투조 <b id="kiaN">0</b> / 31 · 총 제압 <b id="killN">0</b></span><br><span id="gateLab">청와대 방어선</span> <b id="gateN">100%</b><div id="gateMini"><i style="width:100%"></i></div></div></div>
+      <div id="obj"><div class="act" id="actTxt">챕터 1 · 작전명 북악</div><b id="objTitle">출동 준비</b><ul id="objList"></ul><div id="kia"><span id="kiaTxt">정예 침투조 <b id="kiaN">0</b> / 31 · 총 제압 <b id="killN">0</b></span><br><span id="gateLab">청와대 방어선</span> <b id="gateN">100%</b><div id="gateMini"><i style="width:100%"></i></div></div></div>
       <div id="squad"></div>
     </div>
     <div id="right">
@@ -1212,7 +1212,7 @@ function updateFx(dt) {
 }
 
 // ================= radio, feed, banner
-// 막(Act): 2막에서는 1막 지명(청와대·자하문·버스…)을 2막 지명으로 바꿔 보여 줌
+// 막(Act): 2막에서는 챕터 1 지명(청와대·자하문·버스…)을 챕터 2 지명으로 바꿔 보여 줌
 let ACT = null;
 const AT_MAP2 = [['북악산 능선', '태백 능선'], ['북악 능선', '태백 능선'], ['정문으로', '마을 입구로'], ['정문은', '마을 입구는'], ['청와대 정문', '마을 입구'], ['청와대 방어선', '마을 방어선'], ['청와대 쪽', '마을 쪽'], ['청와대 앞', '마을 앞'], ['청와대 좌표', '마을 좌표'], ['청와대 담장', '마을 담장'], ['청와대', '나곡 마을'], ['자하문 검문소', '해안 초소'], ['자하문 고개', '서쪽 골짜기'], ['자하문', '해안'], ['북악산', '태백 능선'], ['북악', '태백'], ['삼청동', '나곡 해안'], ['효자로', '신작로'], ['시내버스', '정미소'], ['버스 정류장', '정미소'], ['버스', '정미소'], ['승객', '주민'], ['시민', '주민'], ['정문', '마을 입구']];
 const AT_MAP3 = [['탈취 트럭', '북측 트럭'], ['경찰관', '유엔군 경비병'], ['침투조', '북한 경비조'], ['북악산 능선', '군사분계선'], ['북악 능선', '군사분계선'], ['정문으로', '작업 현장으로'], ['정문은', '작업 현장은'], ['청와대 정문', '작업 현장'], ['청와대 방어선', '작업 현장 방어선'], ['청와대 방어전', '작업조 엄호전'], ['청와대 쪽', '미루나무 쪽'], ['청와대 앞', '미루나무 앞'], ['청와대 좌표', '작업 현장 좌표'], ['청와대 담장', '작업 현장'], ['청와대', '미루나무'], ['자하문 검문소', '유엔군 제3초소'], ['자하문 고개', '돌아오지 않는 다리'], ['자하문', '제3초소'], ['북악산', '판문각'], ['북악', '판문각'], ['삼청동', '동쪽 철책'], ['효자로', '판문점 도로'], ['시내버스', '수송차'], ['버스 정류장', '수송차'], ['버스', '수송차'], ['승객', '작업 인원'], ['시민', '작업 인원'], ['정문', '작업 현장']];
@@ -1476,7 +1476,7 @@ function roadPaint(tex, x, z, w, d, ry) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   m.rotation.set(-Math.PI / 2, 0, ry || 0); m.position.set(x, 0.022, z); m.receiveShadow = true; ARENA.g.add(m); return m;
 }
-// 1막: 길과 앞마당에 얼룩·균열·자국, 횡단보도와 '천천히'·'정지' 노면 글씨
+// 챕터 1: 길과 앞마당에 얼룩·균열·자국, 횡단보도와 '천천히'·'정지' 노면 글씨
 function arenaDecals1() {
   const roads = [[0, -1, 8], [0, 1, 10], [-1, 0, 8], [1, 0, 7]];
   for (const [dx, dz, w] of roads) {
@@ -1529,7 +1529,7 @@ function tires(x, z, n) {
   for (let i = 0; i < n; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.15, 8, 18), m); t.rotation.x = Math.PI / 2; t.position.set(x + rand(-0.04, 0.04), 0.15 + i * 0.27, z + rand(-0.04, 0.04)); t.castShadow = true; ARENA.g.add(t); }
   ARENA.obst.push({ x0: x - 0.5, x1: x + 0.5, z0: z - 0.5, z1: z + 0.5, kind: 'tire' });
 }
-// 1막: 네 길목마다 방호벽·드럼통·타이어로 엄폐할 자리를 만든다
+// 챕터 1: 네 길목마다 방호벽·드럼통·타이어로 엄폐할 자리를 만든다
 function arenaProps1() {
   const R = [[0, -1, 8], [0, 1, 10], [-1, 0, 8], [1, 0, 7]];
   for (const [dx, dz, w] of R) {
@@ -2276,7 +2276,7 @@ function updateBoss(e, dt) {
   }
 }
 
-// ================= mission: 1막 작전명 북악
+// ================= mission: 챕터 1 작전명 북악
 const M = { step: -1, t: 0, sub: 0, gap: 0, next: 0, sched: [], list: [], mortars: [], mortarsDown: 0, civQ: 0, civT: 0, civSaved: 0, civLost: 0, policeLost: 0, bossSpawned: false, mk: null, snaps: [], flareT: 0 };
 const SPAWN = {
   north: () => [rand(-8, 8), rand(-47, -43)], nw: () => [rand(-15, -9), rand(-45, -40)], ne: () => [rand(9, 15), rand(-45, -40)],
@@ -2512,7 +2512,8 @@ const RANKS = ['이병', '일병', '상병', '병장'];
 const BUFF_V = { atk: ['atk', 15], rate: ['rate', 15], hp: ['hp', 45], crit: ['crit', 10], pierce: ['pierce', 1], cdr: ['cdr', 12] };
 const rankMul = (r) => 1 + 0.4 * (r - 1);
 const allyAtk = () => 1 + (D.on ? D.syn.atk : 0);
-const gateMul = () => (D.on ? (1 - D.syn.gate) * (D.wave >= 8 ? 0.85 : 1) * (R.diff === 0 ? 0.8 : 1) * (hasRelic('wall') ? 0.9 : 1) : 1);
+function DW() { const v = ACT && ACT.vmap; if (!v || !D.on) return D.wave; return D.wave <= ACT.nw ? v[Math.max(0, D.wave)] : v[ACT.nw] + (D.wave - ACT.nw); }
+const gateMul = () => (D.on ? (1 - D.syn.gate) * (DW() >= 8 ? 0.85 : 1) * (R.diff === 0 ? 0.8 : 1) * (hasRelic('wall') ? 0.9 : 1) : 1);
 const unitLabel = (k) => CARDS[k].n + ' · ' + RANKS[D.owned[k].rank - 1] + medalStars(k);
 function nextUnlock() {
   let lv = 99;
@@ -2541,7 +2542,7 @@ const WAVES = [
   { name: '침투조 지휘관', intel: '지휘관을 잡으면 승리 · 파란 돌진은 [E] 카운터', boss: true, build() { devt(2, () => { spawnEnemy('boss', [0, -15]); radio('통제실', '침투조 지휘관 확인! 놈만 잡으면 끝이다!'); banner('침투조 지휘관 출현', '파란빛 돌진은 [E] 카운터 · 폭약 설치는 스킬로 무력화'); }); dpack(1, 16, 'north', 0.2); drun(6, 6, 'north'); } }
 ];
 const WAVES_A1 = WAVES.slice();
-// ---- 2막 · 작전명 태백: 1968 울진·삼척. 바다(동쪽)로 고무보트, 북쪽 능선·서쪽 골짜기로 침투조
+// ---- 챕터 2 · 작전명 태백: 1968 울진·삼척. 바다(동쪽)로 고무보트, 북쪽 능선·서쪽 골짜기로 침투조
 const WAVES_A2 = [
   { name: '1차 상륙', intel: '고무보트가 동쪽 해안으로 · 닿기 전에 부수세요', build() { devt(0.6, () => boatD(3)); dpack(2, 8, 'north', 0.3); dsch(5, 'rifle', 'north'); devt(12, () => boatD(2)); dpack(15, 8, 'north', 0.25); } },
   { name: '마을 침투', intel: '해안과 북쪽 능선에서 동시에 마을로', build() { dpack(1, 12, 'north', 0.25); dsch(3, 'rifle', 'nw'); dsch(6, 'nader', 'ne'); drun(8, 3, 'north'); devt(9, () => boatD(3)); dpack(14, 12, 'north', 0.22); } },
@@ -2555,7 +2556,7 @@ const WAVES_A2 = [
   { name: '침투조 지휘관', intel: '지휘관을 잡으면 승리 · 파란 돌진은 [E] 카운터', boss: true, build() { devt(2, () => { spawnEnemy('boss', [16, -2]); radio('통제실', '침투조 지휘관 확인! 해안에서 올라온다. 놈만 잡으면 끝이다!'); banner('침투조 지휘관 출현', '파란빛 돌진은 [E] 카운터 · 폭약 설치는 스킬로 무력화'); }); devt(1, () => boatD(2)); dpack(1, 14, 'north', 0.2); drun(6, 6, 'north'); } }
 ];
 
-// 3막: 1976.8.18 판문점 — 미루나무 작업조를 지킴. 'north'는 단계별 주공 방향(북쪽 군사분계선·서쪽 돌아오지 않는 다리…)으로 돌려서 나옴
+// 챕터 3: 1976.8.18 판문점 — 미루나무 작업조를 지킴. 'north'는 단계별 주공 방향(북쪽 군사분계선·서쪽 돌아오지 않는 다리…)으로 돌려서 나옴
 const WAVES_A3 = [
   { name: '작업 중단 요구', intel: '북한 경비병들이 몽둥이를 들고 몰려옵니다 · 작업조에 닿기 전에', build() { dpack(1, 10, 'north', 0.3); drun(3, 4, 'north'); dsch(5, 'rusher', 'north'); dsch(6, 'rusher', 'nw'); dpack(10, 10, 'north', 0.25); drun(13, 4, 'ne'); dsch(15, 'rifle', 'north'); } },
   { name: '다리 건너 증원', intel: '돌아오지 않는 다리를 건너 증원조가 옵니다', build() { dpack(1, 12, 'north', 0.25); dsch(3, 'rifle', 'nw'); drun(5, 4, 'north'); dsch(7, 'nader', 'north'); dsch(8, 'rusher', 'ne'); dpack(12, 12, 'north', 0.22); drun(15, 4, 'north'); } },
@@ -2586,7 +2587,7 @@ function boatD(n) {
     const hp = 300 * DIFF[R.diff].hp * (1 + D.wave * 0.06);
     const a = newActor({ type: 'boat', name: '고무보트', x: 57 + i * 2.5, z, team: FOE, hp, maxhp: hp, r: 1.35, static: true, cd: 9, yaw: -Math.PI / 2 });
     a.ch = { root: boatMesh(), model: null, mixer: null, holder: null, lockT: 0, mats: [], actions: {} }; a.ch.root.position.set(a.x, 0, a.z);
-    a.boat = { tx: 36.4 + rand(-0.3, 0.6), spd: rand(3.1, 3.7), crew: 5 + (D.wave >= 5 ? 1 : 0), ph: rand(0, 6) };
+    a.boat = { tx: 36.4 + rand(-0.3, 0.6), spd: rand(3.1, 3.7), crew: 5 + (DW() >= 5 ? 1 : 0), ph: rand(0, 6) };
     addLabel(a, 'ehp'); BOATS.push(a);
   });
   banner('적 고무보트 ' + n + '척 접근', '동쪽 해안 · 닿기 전에 부수면 탄 적까지 물에 빠집니다'); SFX.alarm();
@@ -2603,7 +2604,7 @@ function updateBoats(dt) {
     if (Math.random() < dt * 3) puff(a.x + 1.9, 0.1, a.z + rand(-0.5, 0.5), 0.2, 0.5, rand(0.5, 1.4), rand(0.1, 0.4), rand(-0.3, 0.3), 0.6);
     if (a.x <= B.tx + 0.01) {
       B.landed = true; a.alive = false; a.removed = true; if (a.label) { a.label.remove(); a.label = null; } g.position.y = 0.02; g.rotation.x = 0.06;
-      for (let k = 0; k < B.crew; k++) spawnEnemy(k === 0 ? 'rifle' : k === 1 && D.wave >= 4 ? 'nader' : 'grunt', [a.x - rand(1.2, 2.6), a.z + rand(-1.6, 1.6)]);
+      for (let k = 0; k < B.crew; k++) spawnEnemy(k === 0 ? 'rifle' : k === 1 && DW() >= 4 ? 'nader' : 'grunt', [a.x - rand(1.2, 2.6), a.z + rand(-1.6, 1.6)]);
       feed('고무보트 상륙 · 적 ' + B.crew + '명이 해안에 올라왔습니다', 'bad'); dust(a.x - 1.5, a.z, 2);
     }
   }
@@ -2666,7 +2667,7 @@ function renderPick() {
     '<div class="pbtns"><button class="btn sm" data-pk="reroll"' + (D.pts < cost ? ' disabled' : '') + '>재요청 · 보급 점수 ' + cost + '</button>' + (D.wave > 0 ? '<button class="btn sm" data-pk="skip">건너뛰기 · 보급 점수 +3</button>' : '') + '<span class="sub">숫자 1·2·3으로도 고를 수 있어요</span></div>';
 }
 $('pick').addEventListener('click', (e) => { const b = e.target.closest('[data-pk]'); if (b && !b.disabled) pickAction(b.dataset.pk); const m = e.target.closest('[data-mp]'); if (m) mapChoose(+m.dataset.mp); const v = e.target.closest('[data-ev]'); if (v) eventChoose(+v.dataset.ev); });
-function showPick(unitsOnly) { if (D.on) histCard(D.wave); if (relicDue()) { D.relicDone[D.wave] = true; relicChoose(() => showPick(unitsOnly)); return; } D.st = 'pick'; D.supply = false; D.unitsOnly = !!unitsOnly; D.special = !unitsOnly && (D.nextSpecial || D.node === 'elite' || D.node === 'counter' || D.wave === 1); D.nextSpecial = false; D.offer = rollOffer(unitsOnly, D.special, hasRelic('radio') ? 4 : 3); D.rerolls = 0; renderPick(); pickFx(true); mouse.down = false; }
+function showPick(unitsOnly) { if (D.on) histCard(ACT.vmap ? Math.round(D.wave * (HIST.length - 1) / ACT.nw) : D.wave); if (relicDue()) { D.relicDone[D.wave] = true; relicChoose(() => showPick(unitsOnly)); return; } D.st = 'pick'; D.supply = false; D.unitsOnly = !!unitsOnly; D.special = !unitsOnly && (D.nextSpecial || D.node === 'elite' || D.node === 'counter' || D.wave === 1); D.nextSpecial = false; D.offer = rollOffer(unitsOnly, D.special, hasRelic('radio') ? 4 : 3); D.rerolls = 0; renderPick(); pickFx(true); mouse.down = false; }
 function pickAction(v) {
   if (D.st !== 'pick') return;
   if (v === 'reroll') { const cost = rerollCost(); if (D.pts < cost) return; D.pts -= cost; D.rerolls++; D.offer = rollOffer(D.unitsOnly, D.special, D.supply || hasRelic('radio') ? 4 : 3); renderPick(); pickFx(false); SFX.radio(); return; }
@@ -2690,8 +2691,9 @@ function chooseCard(i) {
 }
 function afterPick() {
   D.placing = null; showGhost(null); updateSyn(); D.supply = false;
+  if (D.morePicks > 0) { D.morePicks--; feed('추가 보급 · 한 장 더 고르세요', 'gold'); showPick(D.wave === 0); return; }
   if (D.wave === 0) { D.node = 'battle'; D.taken[0] = 'battle'; D.st = 'prep'; D.prepT = 6; const W = WAVES[0]; banner('1단계 · ' + W.name, W.intel + (TOUCH ? '' : ' · [Enter] 바로 시작')); return; }
-  if (D.wave >= 12) { if (D.endless) { D.node = 'battle'; D.taken[D.wave] = 'battle'; D.st = 'prep'; D.prepT = 6; banner('무한 침투 ' + (D.wave - 11) + '단계', '끝없이 몰려옵니다 · 몇 단계까지 버틸까요'); } return; }
+  if (D.wave >= ACT.nw) { if (D.endless) { D.node = 'battle'; D.taken[D.wave] = 'battle'; D.st = 'prep'; D.prepT = 6; banner('무한 침투 ' + (D.wave - ACT.nw + 1) + '단계', '끝없이 몰려옵니다 · 몇 단계까지 버틸까요'); } return; }
   showMap();
 }
 function applyBuff(k) {
@@ -2939,7 +2941,7 @@ function resetDefense() {
   for (const w of D.wdrops) { scene.remove(w.g); w.lab.remove(); } for (const r of D.rockets) scene.remove(r.m); if (D.sortie && D.sortie.wreck) scene.remove(D.sortie.wreck); if (D.sortie && D.sortie.depot) removeBody(D.sortie.depot.ch); flagGrp.visible = false; P.cap = null;
   Object.assign(D, { special: false, tac: {}, drones: [], helis: [], heliT: 6, flareT: 3, mineSpots: [], nests: 0, tanks: 0, route: [], taken: [], mapOpts: [], node: 'battle', next: {}, mods: { hp: 1, more: 1, noRun: false }, evUsed: [], ev: null, supply: false, nextSpecial: false, sortie: null, sortieAt: -1, sortiesDone: 0, wdrops: [], rockets: [], counter: null, rescue: null });
   D.route = buildRoute();
-  Object.assign(D, { relics: {}, relicDone: {}, endless: false, gateLog: [], medals: {}, jackpot: false, jpOffer: null, medalPick: null, wave: 0, st: 'idle', t: 0, prepT: 0, sched: [], pts: 0, rerolls: 0, offer: null, placing: null, owned: {}, mines: [], wires: [], wireT: 0, trucks: [], fire: { mortar: 0, k9: 0, air: 0 }, fireT: { mortar: 5, k9: 8 }, airLeft: 0, buff: { atk: 0, rate: 0, hp: 0, crit: 0, pierce: 0, cdr: 0 }, syn: { crit: 0, atk: 0, hp: 0, def: 0, gate: 0, heal: false, fastUp: false }, cnt: null, picks: [], gate0: 100, sumT: 12, cleared: 0 });
+  Object.assign(D, { shieldTold: false, morePicks: 0, relics: {}, relicDone: {}, endless: false, gateLog: [], medals: {}, jackpot: false, jpOffer: null, medalPick: null, wave: 0, st: 'idle', t: 0, prepT: 0, sched: [], pts: 0, rerolls: 0, offer: null, placing: null, owned: {}, mines: [], wires: [], wireT: 0, trucks: [], fire: { mortar: 0, k9: 0, air: 0 }, fireT: { mortar: 5, k9: 8 }, airLeft: 0, buff: { atk: 0, rate: 0, hp: 0, crit: 0, pierce: 0, cdr: 0 }, syn: { crit: 0, atk: 0, hp: 0, def: 0, gate: 0, heal: false, fastUp: false }, cnt: null, picks: [], gate0: 100, sumT: 12, cleared: 0 });
   showGhost(null); $('pick').hidden = true;
 }
 function hintFade() { document.body.classList.remove('hintoff'); clearTimeout(hintFade.t); hintFade.t = setTimeout(() => document.body.classList.add('hintoff'), 25000); }
@@ -2957,7 +2959,7 @@ function startDefense() {
   $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
   G.state = 'play'; clock.getDelta(); musicStart(); ambStart(); voxLoad();
   radio('통제실', ACT.intro);
-  showPick(true);
+  D.morePicks = ACT.vmap ? 1 : 0; showPick(true);
 }
 function startWave() {
   if (D.st !== 'prep') return;
@@ -2966,7 +2968,7 @@ function startWave() {
   const n = D.next; D.next = {};
   if (n.elite && D.node === 'battle') { D.node = 'elite'; D.taken[D.wave - 1] = 'elite'; }
   const node = D.node;
-  D.mods = { hp: (node === 'elite' ? 1.3 : 1) * (n.hp || 1), more: n.more || 1, noRun: !!n.noRun }; if (D.wave > ACT.nw) D.mods.hp *= 1 + (D.wave - ACT.nw) * 0.12;
+  D.mods = { hp: (node === 'elite' ? 1.3 : 1) * (n.hp || 1), more: n.more || 1, noRun: !!n.noRun }; if (D.wave > ACT.nw) D.mods.hp *= 1 + (D.wave - ACT.nw) * 0.12; else if (ACT.vmap && D.wave >= 2) D.mods.hp *= 0.85;
   if (D.on) defWaveFronts();
   if (node === 'counter') { startCounter(); return; }
   if (!WAVES[D.wave - 1]) WAVES.push(endlessWave(D.wave)); (D.gateLog = D.gateLog || []).push(Math.round(G.gate));
@@ -2980,21 +2982,21 @@ function startWave() {
   if (D.wave === 1) radio('알파1', '전원 사격 준비. 정문 앞에서 막는다!');
 }
 function waveClear() {
-  const w = D.wave; D.cleared = w; D.st = 'clear'; hdWaveEnd();
-  const perfect = G.gate >= D.gate0 - 0.01, gain = (3 + Math.floor(w / 3) + (perfect ? 2 : 0)) * (D.node === 'elite' ? 2 : 1) + (D.node === 'counter' ? 4 : 0);
+  const w = D.wave, dw = DW(); D.cleared = w; D.st = 'clear'; hdWaveEnd(); D.morePicks = ACT.vmap && w < ACT.nw ? 1 : 0;
+  const perfect = G.gate >= D.gate0 - 0.01, gain = (3 + Math.floor(dw / 3) + (perfect ? 2 : 0)) * (D.node === 'elite' ? 2 : 1) + (D.node === 'counter' ? 4 : 0);
   if (D.node === 'elite') { const ei = rollItem('reward'); takeItem(ei, true); feed('정예 전투 보상 [' + GRADES[ei.grade].n + '] ' + ei.name, 'g' + ei.grade); }
   if (D.node === 'rescue') { D.pts += 6; D.nextSpecial = true; clearMarker(); feed('피난민 구출 · 시민 ' + M.civSaved + '명 대피 · 보급 점수 +6', 'gold'); }
   if (D.sortie && D.sortie.wreck) { const wr = D.sortie.wreck; setTimeout(() => scene.remove(wr), 3000); }
   D.pts += gain;
-  collectAllLoot(); gainXp(30 + w * 10);
-  if (w % 3 === 0) { const rw = rollItem('reward'); takeItem(rw, true); feed('웨이브 보상 [' + GRADES[rw.grade].n + '] ' + rw.name, 'g' + rw.grade); }
+  collectAllLoot(); gainXp(Math.round((30 + dw * 10) * (ACT.vmap ? 2.5 : 1)));
+  if (ACT.vmap || w % 3 === 0) { const rw = rollItem('reward'); takeItem(rw, true); feed('단계 보상 [' + GRADES[rw.grade].n + '] ' + rw.name, 'g' + rw.grade); }
   G.gate = Math.min(100, G.gate + 4);
   if (D.syn.heal) { G.gate = Math.min(100, G.gate + 6); feed('향토방위 · 방어선 +6%', 'good'); }
   const p = P.a; if (p.downT > 0) { p.downT = 0; [p.x, p.z] = homePt(); play(p.ch, 'aim'); } p.hp = Math.min(p.maxhp, p.hp + p.maxhp * 0.35);
   for (const a of G.actors) if (a.ally && a.alive) { a.downT = 0; a.hp = Math.max(a.hp, a.maxhp * (D.syn.heal ? 1 : 0.6)); play(a.ch, 'aim'); }
   D.trucks = D.trucks.filter((t) => t.alive); M.mortars = M.mortars.filter((m) => m.alive);
-  banner('웨이브 ' + w + ' 방어 성공', '보급 점수 +' + gain + (perfect ? ' (방어선 무피해 보너스 +2)' : '') + ' · 방어선 응급 보수 +4%'); SFX.clear();
-  radio('통제실', w >= ACT.nw - 2 ? '버텨라, 알파. 놈들 본대가 얼마 안 남았다.' : '웨이브 ' + w + ' 격퇴. 보급 요청을 받는다.', true);
+  banner(w + '단계 방어 성공', '보급 점수 +' + gain + (perfect ? ' (방어선 무피해 보너스 +2)' : '') + ' · 방어선 응급 보수 +4%'); SFX.clear();
+  radio('통제실', w >= ACT.nw - (ACT.vmap ? 1 : 2) ? '버텨라, 알파. 다음은 놈들 지휘관이다.' : w + '단계 격퇴. 보급 요청을 받는다.', true);
   D.clearT = 1.3;
 }
 function updateDefense(dt) {
@@ -3278,6 +3280,7 @@ function buildRoute() {
   const r = [];
   for (let s = 1; s <= ACT.nw; s++) {
     if (s === 1) r.push({ opts: ['battle'] });
+    else if (ACT.vmap && s < ACT.nw) r.push({ opts: ['battle', 'elite'] });
     else if (COUNTERS[s]) r.push({ opts: ['counter'] });
     else if (s === ACT.nw) r.push({ opts: ['boss'] });
     else { const extra = ['elite', 'supply', 'event'].sort(() => Math.random() - 0.5).slice(0, Math.random() < 0.5 ? 1 : 2); r.push({ opts: ['battle', ...extra] }); }
@@ -3503,7 +3506,7 @@ function startCounter() {
   // the squad leaves its posts and follows the leader
   let i = 0;
   for (const a of G.actors) if (a.unit && a.alive) { a.post0 = a.post; a.post = null; a.slot = [((i % 4) - 1.5) * 1.7, 2.2 + Math.floor(i / 4) * 1.5]; i++; }
-  const big = D.wave >= 8;
+  const big = DW() >= 8;
   const dig = (n, x0, x1, z0, z1, type) => { for (let k = 0; k < n; k++) { let px = rand(x0, x1), pz = rand(z0, z1); if (D.on) { const r = rotP(px, pz - C.fz, C.th || 0); px = C.fx + r[0]; pz = C.fz + r[1]; } const e = spawnEnemy(type, [px, pz]); e.anchor = { x: e.x, z: e.z }; } };
   dig(big ? 16 : 12, -9, 9, C.fz - 6, C.fz + 4, 'grunt'); dig(big ? 6 : 4, -7, 7, C.fz - 8, C.fz, 'rifle'); dig(2, -6, 6, C.fz - 10, C.fz - 4, 'nader');
   if (big) { dig(2, -12, 12, C.fz - 14, C.fz - 8, 'sniper'); dig(3, -5, 5, C.fz - 6, C.fz, 'rusher'); }
@@ -3513,7 +3516,7 @@ function startCounter() {
 function updateCounter(dt) {
   const C = D.counter, p = P.a; if (!C || C.done) return;
   flagGrp.userData.cloth.rotation.y = Math.sin(G.t * 3) * 0.3;
-  C.reinT -= dt; if (C.reinT <= 0) { C.reinT = D.wave >= 8 ? 9 : 12; dpack(D.t + 0.2, D.wave >= 8 ? 6 : 4, 'north', 0.3); }
+  C.reinT -= dt; if (C.reinT <= 0) { C.reinT = DW() >= 8 ? 9 : 12; dpack(D.t + 0.2, DW() >= 8 ? 6 : 4, 'north', 0.3); }
   const inZone = p && !isDown(p) && Math.hypot(p.x - C.x, p.z - C.z) < 3.8;
   const foesIn = G.actors.filter((a) => a.alive && a.team === FOE && !a.static && Math.hypot(a.x - C.x, a.z - C.z) < 6).length;
   if (inZone) { C.prog = Math.min(1, C.prog + dt / (foesIn ? 14 : 5)); if (rl('capS', 600)) dnum(C.x, 3.4, C.z, Math.round(C.prog * 100) + '%', 'tag'); }
@@ -3774,7 +3777,7 @@ const SKY_SWEEP = { bg: '#05070e', fn: 24, hs: '#3c4a78', hg: '#0b0c12', hi: 0.6
 const SW = { on: false, act: 1, g: null, built: 0, obst: [], trees: [], mgs: [], blds: [], lamps: [], bounds: { x0: -26, x1: 27, z0: -31, z1: 26 }, bus: { x: 999, z: 999 }, enemies: [], civs: [], smk: 3, smkCd: 0, ph: 'search', t: 0 };
 const SW_DEF = {
   1: {
-    name: '세검정 계곡 소탕', kick: '1막 소탕전 · 작전명 북악', sub: '1968.1.22 새벽 · 세검정 계곡', h1: '세검정 <span>계곡 소탕</span>',
+    name: '세검정 계곡 소탕', kick: '챕터 1 소탕전 · 작전명 북악', sub: '1968.1.22 새벽 · 세검정 계곡', h1: '세검정 <span>계곡 소탕</span>',
     story: '1968년 1월 21일 밤, 자하문 검문에 걸린 침투조는 총격전 끝에 인왕산과 북악산으로 흩어졌습니다. 새벽 2시, 세검정 계곡 민가에 잔당이 숨어들었다는 신고가 들어옵니다. 손전등 하나로 가게와 집, 창고를 한 칸씩 확인하세요. 겁에 질린 주민도 숨어 있습니다.',
     clock0: 108, extract: [0, 22.5], start: [0, 20.5], jeep: [2.7, 17.6, Math.PI]
   }
@@ -3881,7 +3884,7 @@ function swLampTick(dt) {
     const k = l.on ? l.cur : 0; l.L.intensity = l.i * k; if (l.neon) l.bulb.color.setScalar(k > 0.5 ? 1 : 0.35); else if (!l.str) l.bulb.material.color.set(k > 0.5 ? '#ffd28a' : '#4a4338');
   }
 }
-// 1막 소탕 지도: 세검정 계곡 마을 (북쪽이 인왕산 자락)
+// 챕터 1 소탕 지도: 세검정 계곡 마을 (북쪽이 인왕산 자락)
 function buildSweep1() {
   const g = SW.g;
   swPlane(120, 120, skin(mat('#c7cfdd', { roughness: 0.95 }), 'tex_snow.jpg', { wrap: 'mirror', rep: [14, 14], tint: '#aab3c4' }), 0, -3, -0.004);
@@ -4332,7 +4335,7 @@ function swEnd(win, why) {
   }
   if (win) { R.clears++; gainXp(150 + (rank === 'S' ? 120 : rank === 'A' ? 70 : 30)); saveGame(); }
   win ? SFX.clear() : SFX.fail();
-  const other = Dd.other || ['1막 방어전', () => { swExit(); startDefense(); }];
+  const other = Dd.other || ['챕터 1 방어전', () => { swExit(); startDefense(); }];
   setTimeout(() => {
     $('ov').hidden = false; $('ov').classList.remove('art');
     $('ov').innerHTML = '<div class="panel swres"><div class="kick">' + Dd.kick + '</div><h1>' + h1 + '</h1><h2>' + (win ? '평가 <b class="rk rk' + rank + '">' + rank + '</b>' : (why || '')) + '</h2>' +
@@ -4743,7 +4746,7 @@ const RD_HIST = [
   '1966년 42건이던 휴전선 일대 무력 충돌은 1967년 360건으로 늘었고, 교전에서 국군과 미군 63명이 숨졌습니다. 북한 무장 요원의 침투와 매복이 대부분이었습니다.',
   '국군은 여기에 맞서 휴전선 너머로 보복 침투를 했습니다. 당시 대위로 작전에 자원한 이진삼 전 육군참모총장은 2011년 인터뷰에서, 1967년 말 세 차례 귀순한 북한군과 함께 북측 초소에 들어갔고 북한군 33명을 사살하고 시설 약 50곳을 파괴했다고 밝혔습니다.',
   '미국 정부 문서에도 국군의 휴전선 너머 침투를 걱정하는 기록이 남아 있습니다. 미국은 전쟁이 커질 것을 우려해 국군을 말렸고, 이 작전들은 40년 넘게 공개되지 않았습니다.',
-  '석 달 뒤인 1968년 1월 21일, 북한 124부대 31명이 청와대를 노리고 휴전선을 넘어 내려옵니다. (1막)'
+  '석 달 뒤인 1968년 1월 21일, 북한 124부대 31명이 청와대를 노리고 휴전선을 넘어 내려옵니다. (챕터 1)'
 ];
 function angDiff(a, b) { return ((a - b + Math.PI) % TAU + TAU) % TAU - Math.PI; }
 function rdInRect(x, z, r) { return x > r[0] && x < r[1] && z > r[2] && z < r[3]; }
@@ -5217,10 +5220,10 @@ SW_DEF[67] = {
     radio('안내조 1', '흰 띠 밖은 지뢰밭이오. 띠 안으로만 걸으시오. 철책은 동쪽 바위 옆이 약하오.');
     radio('분대장', '손전등 끈다. 억새 속으로 붙어서 간다. 탐조등 조심해.');
   },
-  other: ['1막 · 1·21 사태로', () => { swExit(); R.act = 1; saveGame(); showTitle(); }]
+  other: ['챕터 1 · 1·21 사태로', () => { swExit(); R.act = 1; saveGame(); showTitle(); }]
 };
 
-// ================= 2막 소탕전 '고비골 소탕' (1968.11.3 새벽, 삼척 산골 마을 · 가상의 마을)
+// ================= 챕터 2 소탕전 '고비골 소탕' (1968.11.3 새벽, 삼척 산골 마을 · 가상의 마을)
 const SKY_T2 = { bg: '#070b12', fn: 27, hs: '#56668e', hg: '#1d1c14', hi: 0.98, sc: '#bcc6e6', si: 1.12, ex: 1.18, day: false };
 const T2 = { yard: [0.5, -0.2], hut: [-12.4, -26.2], rx: [], crumbs: [], fireL: null, hutFire: null, freed: false, hutDone: false };
 const T2_PATH = [[0.5, -10.2], [1.6, -13.2], [5, -16.4], [5.6, -19.6], [1.4, -22.8], [-3.6, -24.4], [-8.8, -25.2]];
@@ -5477,7 +5480,7 @@ function t2Radar(X, Y, k) {
   if (T2.freed || T2.hutDone) { rx.fillStyle = T2.hutDone ? '#5fe08a' : '#ffd24a'; rx.beginPath(); rx.arc(X(T2.hut[0]), Y(T2.hut[1]), 3.2, 0, TAU); rx.fill(); }
 }
 SW_DEF[2] = {
-  name: '고비골 소탕', kick: '2막 · 작전명 태백', sub: '1968.11.3 새벽 · 삼척 산골 마을', h1: '고비골 <span>소탕전</span>',
+  name: '고비골 소탕', kick: '챕터 2 · 작전명 태백', sub: '1968.11.3 새벽 · 삼척 산골 마을', h1: '고비골 <span>소탕전</span>',
   clock0: 260, extract: [0, 21.4], start: [0, 20.2], jeep: [2.8, 19.2, Math.PI], snow: 0, sky: SKY_T2,
   build: buildT2, setup: t2Setup, tick: t2Tick, objs: t2Objs, hint: t2Hint, use: t2Use, canUse: t2CanUse, radar: t2Radar, result: t2Result,
   kia: '소탕 <b id="swK">0</b> / <b id="swT">10</b> · 주민 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
@@ -5489,10 +5492,10 @@ SW_DEF[2] = {
     radio('예비군 1', '이 동네 길은 우리가 압니다. 모닥불 피운 집이 이장 집이오. 싸리문엔 보초가 섰으니 돌담 옆으로 돌아가시오.');
     radio('분대장', '번개, 가자. 마당 감시병은 소리 없이 처리한다. 권총은 소음기, 칼은 등 뒤에서.');
   },
-  other: ['2막 방어전', () => { swExit(); startDefense(); }]
+  other: ['챕터 2 방어전', () => { swExit(); startDefense(); }]
 };
 
-// ================= 3막 소탕전 '폴 버니언' (1976.8.21 아침, 판문점 공동경비구역)
+// ================= 챕터 3 소탕전 '폴 버니언' (1976.8.21 아침, 판문점 공동경비구역)
 // 핵심: 교전 규칙 "먼저 쏘지 마라" — 몰려드는 북한 경비병은 몸으로 막거나 밀어내고(G), 먼저 쏘면 총격전으로 번진다
 const SKY_T3 = { bg: '#a9bccd', fn: 56, hs: '#dfe9f5', hg: '#55633f', hi: 1.25, sc: '#ffe3bd', si: 2.0, ex: 0.92, day: true };
 const T3 = { tree: null, wk: [], rx: [], bars: [], helis: [], crumbs: [], prog: 0, roe: 0, shots: 0, magSum: 0, waveI: 0, felled: false, kill: false, kplus: false };
@@ -5758,7 +5761,7 @@ function t3Radar(X, Y, k) {
   for (const w of T3.wk) if (w.alive) { rx.fillStyle = '#ffd24a'; rx.fillRect(X(w.x) - 1.5, Y(w.z) - 1.5, 3, 3); }
 }
 SW_DEF[3] = {
-  name: '폴 버니언 작전', kick: '3막 · 작전명 폴 버니언', sub: '1976.8.21 아침 · 판문점 공동경비구역', h1: '폴 버니언 <span>작전</span>',
+  name: '폴 버니언 작전', kick: '챕터 3 · 작전명 폴 버니언', sub: '1976.8.21 아침 · 판문점 공동경비구역', h1: '폴 버니언 <span>작전</span>',
   clock0: 420, extract: [0, 14.6], start: [0, 13.2], jeep: null, dog: false, fl: false, snow: 0, sky: SKY_T3,
   build: buildT3, setup: t3Setup, tick: t3Tick, objs: t3Objs, hint: t3Hint, use: t3Use, canUse: t3CanUse, radar: t3Radar, result: t3Result,
   kia: '처치 <b id="swK">0</b> · 공병 <b id="swC">4</b> / 4 · 미루나무 <b id="swT">0</b>%<b id="kiaN" hidden></b><b id="killN" hidden></b>',
@@ -5772,7 +5775,7 @@ SW_DEF[3] = {
     radio('통제실', '교전 규칙 확인한다. 저쪽이 먼저 총을 들기 전엔 절대 쏘지 마라. 몸으로 막아라.');
     radio('분대장', '특전사, 공병 곁에 붙는다. 밀어내고 버틴다. 차단기 두 개도 치운다.');
   },
-  other: ['3막 방어전', () => { swExit(); startDefense(); }]
+  other: ['챕터 3 방어전', () => { swExit(); startDefense(); }]
 };
 
 
@@ -6167,7 +6170,7 @@ function m6Radar(X, Y, k) {
   const jv = VEH.list.find((q) => q.drive); if (jv) { rx.fillStyle = m6Ready() ? '#ffd24a' : 'rgba(255,210,74,.45)'; rx.fillRect(X(jv.x) - 3, Y(jv.z) - 4, 6, 8); }
 }
 SW_DEF[684] = {
-  name: '684 북한 침투', kick: '막간 · 작전명 684', sub: '1971 여름 새벽 · 북한 황해남도 옹진 해안', h1: '작전명 <span>684</span>',
+  name: '684 북한 침투', kick: '특수작전 · 작전명 684', sub: '1971 여름 새벽 · 북한 황해남도 옹진 해안', h1: '작전명 <span>684</span>',
   story: '1971년 여름, 3년을 기다린 출격 명령이 정말 내려졌다면? 684부대 조원들은 북한군 군복을 입고 고무보트로 휴전선 너머 북한 황해남도 옹진 해안에 상륙합니다. 해안 철조망을 자르고, 초소 전화선을 끊고, 검문소는 북한 말씨 암구호로 지나갑니다. 해안경비대 기지의 통신소와 유류고를 폭파하고, 사령부에서 통행증을 챙긴 뒤 북한군 지프를 빼앗아 평양으로 출발하세요.',
   brief: '<div class="box"><h3>진행 방식</h3><ol>' +
     '<li>북한 <b>황해남도 옹진 해안</b>에 고무보트로 내렸어요. <b>탐조등</b>이 모래사장을 훑으니 빛을 피하거나 쏴서 끄세요</li>' +
@@ -6505,7 +6508,7 @@ function buildArena() {
   arenaFlora(); arenaBeams(); arenaDecals1(); arenaProps1();
   ARENA.g.traverse((o) => { if (o.isMesh && o.castShadow === undefined) o.castShadow = true; });
 }
-// ================= 2막 맵: 울진 나곡 해안 마을 — 가운데 분교, 동쪽 모래사장·바다, 북쪽 태백 능선, 서쪽 골짜기·정미소, 남쪽 신작로
+// ================= 챕터 2 맵: 울진 나곡 해안 마을 — 가운데 분교, 동쪽 모래사장·바다, 북쪽 태백 능선, 서쪽 골짜기·정미소, 남쪽 신작로
 const SEA = { m: null, foam: null, wet: null };
 function grainTex(base, dots, light, dark, rep, size) {
   return canvasTex(size || 256, size || 256, (x, w, h) => {
@@ -6706,7 +6709,7 @@ function seaTick(t) {
   if (ARENA.flag) ARENA.flag.rotation.y = Math.sin(t * 2.2) * 0.25;
 }
 
-// ================= 3막 맵: 판문점 공동경비구역 — 가운데 미루나무 작업 현장, 서쪽 사천강·돌아오지 않는 다리, 북쪽 군사분계선·회의실·북측 건물, 남쪽 유엔사 쪽
+// ================= 챕터 3 맵: 판문점 공동경비구역 — 가운데 미루나무 작업 현장, 서쪽 사천강·돌아오지 않는 다리, 북쪽 군사분계선·회의실·북측 건물, 남쪽 유엔사 쪽
 const RIVER = { m: null };
 function riverTex() {
   return canvasTex(512, 512, (x, w, h) => {
@@ -6730,7 +6733,7 @@ function hutTex() {
     x.fillStyle = '#2d5fa6'; x.fillRect(0, h - 14, w, 14);
   });
 }
-// ================= 2·3막 방어전 맵 다듬기: 실제 질감 지붕·소품·사람 모습·하늘의 헬기
+// ================= 2·챕터 3 방어전 맵 다듬기: 실제 질감 지붕·소품·사람 모습·하늘의 헬기
 const ADECO = { bodies: [], helis: [], lastT: -1 };
 function arCtx(fn) { const g0 = SW.g, o0 = SW.obst, l0 = SW.lamps; SW.g = ARENA.g; SW.obst = ARENA.obst; SW.lamps = []; try { fn(); } finally { SW.g = g0; SW.obst = o0; SW.lamps = l0; } }
 function arDrum(x, z, col, lie) {
@@ -6764,7 +6767,7 @@ function arenaDecoTick(t) {
   for (const b of ADECO.bodies) if (b.ch.root.parent === ARENA.g) { if (ARENA.fallStart && b.anim !== 'idle' && b.labor) { b.anim = 'idle'; play(b.ch, 'idle'); } if (b.ch.mixer) b.ch.mixer.update(dt); }
   for (const h of ADECO.helis) { h.a += h.w * dt; const x = Math.cos(h.a) * h.r, z = Math.sin(h.a) * h.r; h.g.position.set(x, h.y, z); h.g.rotation.y = -h.a + (h.w > 0 ? -Math.PI / 2 : Math.PI / 2); h.rot.rotation.z += dt * 30; h.sh.position.set(x - 8, 0.05, z + 5); }
 }
-// ---- 2막: 나곡 마을
+// ---- 챕터 2: 나곡 마을
 function arena2Polish() {
   arCtx(() => {
     const lw = mat('#5a4430', { roughness: 0.9 }), irn = mat('#5d6266', { roughness: 0.5, metalness: 0.6 });
@@ -6805,7 +6808,7 @@ function arena2Polish() {
     for (const z of [12, 18, 24, 30, 36, -12, -18, -24, -32]) decal(1, rand(-1.4, 1.4), z, rand(2.2, 3), rand(-0.3, 0.3) + Math.PI / 2, 0.32, ARENA.g);
   });
 }
-// ---- 3막: 판문점
+// ---- 챕터 3: 판문점
 function arena3Polish() {
   arCtx(() => {
     // 노무자·호위병: 실제 사람 모델
@@ -6827,7 +6830,7 @@ function arena3Polish() {
   });
   for (let i = 0; i < 3; i++) arHeli();
 }
-// 3막 미루나무: 빌보드 대신 입체 나무
+// 챕터 3 미루나무: 빌보드 대신 입체 나무
 function buildPoplar3D(x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z); ARENA.g.add(g); ARENA.poplar = g;
   const bark = mat('#6b6252', { roughness: 0.95 });
@@ -7473,7 +7476,7 @@ const HIST = [
   ['다시, 오늘 밤', '1968년의 그 밤처럼, 침투조 지휘관이 마지막으로 청와대를 노린다.']
 ];
 const HIST_A1 = HIST.slice();
-// 2막 기록: 한국민족문화대백과(울진·삼척지구 무장공비 침투사건)·국방부 자료·RFA 보도 기준
+// 챕터 2 기록: 한국민족문화대백과(울진·삼척지구 무장공비 침투사건)·국방부 자료·RFA 보도 기준
 const HIST_A2 = [
   ['1968년 10월 30일', '1·21 사태를 일으킨 북한 124군부대 소속 120명이 원산에서 배로 떠나 그날 울진 해안에 닿았다.'],
   ['15명씩 한 조', '무장공비들은 15명씩 조를 짜서 10월 30일부터 11월 2일까지 세 차례에 걸쳐 침투했다.'],
@@ -7488,7 +7491,7 @@ const HIST_A2 = [
 ];
 const HIST_END2 = '1968년 10월 30일부터 11월 2일까지 북한 124군부대 무장공비 120명이 세 차례에 걸쳐 울진·삼척 지역 해안으로 침투했습니다. 태백산맥에 유격 거점을 만들려던 이들은 산골 마을 주민들을 모아 위협하고 해쳤습니다. 주민 신고로 시작된 군경·향토예비군의 소탕 작전은 58일 동안 이어졌고, 120명 가운데 111명이 사살되고 5명이 생포됐으며 2명은 자수했습니다. 1968년 11월 29일 대간첩대책본부 발표로는 민간인 16명을 포함해 49명이 목숨을 잃었습니다. 이 게임은 그 밤을 현대 장비로 다시 막아 내는 가상 작전입니다.';
 
-// 3막 기록: YTN(2010.8.17)·서울신문·세계일보(2026.8)·구글 아트앤컬처·폴 버니언 작전 자료 기준
+// 챕터 3 기록: YTN(2010.8.17)·서울신문·세계일보(2026.8)·구글 아트앤컬처·폴 버니언 작전 자료 기준
 const HIST_A3 = [
   ['1976년 8월 18일 오전 10시쯤', '판문점 공동경비구역. 돌아오지 않는 다리 남쪽 유엔군 제3초소 옆에서 미루나무 가지치기 작업이 시작됐다.'],
   ['미루나무 한 그루', '여름이면 무성해진 미루나무 가지가 유엔군 초소의 시야를 가렸다.'],
@@ -7654,7 +7657,7 @@ function relicHud() {
 function relicDue() {
   if (!D.on || D.wave < 1 || D.relicDone[D.wave]) return false;
   const node = D.taken[D.wave - 1];
-  return node === 'elite' || node === 'counter' || D.wave === 6 || (D.endless && (D.wave - ACT.nw) % 3 === 0);
+  return node === 'elite' || node === 'counter' || D.wave === (ACT.relicAt || 6) || (D.endless && (D.wave - ACT.nw) % 3 === 0);
 }
 // --- 무한 침투: 1막을 깬 뒤 끝없이 몰려오는 단계
 function endlessWave(n) {
@@ -7866,8 +7869,8 @@ function updateDrops(dt) {
       const n = 5 + Math.floor(D.wave / 3);
       for (let i = 0; i < n; i++) spawnEnemy('grunt', [d.x + rand(-2.4, 2.4), d.z + rand(-1.6, 1.6)]);
       spawnEnemy('rifle', [d.x, d.z - 0.8]);
-      if (D.wave >= 5) spawnEnemy('rusher', [d.x + 1, d.z]);
-      if (D.wave >= 7) spawnEnemy('nader', [d.x - 1, d.z]);
+      if (DW() >= 5) spawnEnemy('rusher', [d.x + 1, d.z]);
+      if (DW() >= 7) spawnEnemy('nader', [d.x - 1, d.z]);
       banner('적 증원조 강하!', n + 3 + '명이 내려왔습니다');
     }
     if (d.spawned) { d.leaveT -= dt; if (d.leaveT <= 0) { d.g.position.x += d.ux * 30 * dt; d.g.position.z += d.uz * 30 * dt; if (d.leaveT < -3) { scene.remove(d.g); d.dead = true; } } }
@@ -8064,13 +8067,13 @@ function hdOnKill(a, by) {
 const HOLD_ZONES = ['north', 'absN', 'absS', 'absW', 'absE', 'sideW', 'sideE'];
 function hdWaveStart(W) {
   jackpotBarrage(); if (hasRelic('medkit')) healSquad();
-  wxWave(D.wave); if (D.wave === 1 || W.boss) siren(W.boss ? 16 : 12);
+  wxWave(DW()); if (D.wave === 1 || W.boss) siren(W.boss ? 16 : 12);
   barrelsSpawn(); if (D.wave === 1) setTimeout(() => radio('통제실', '길목마다 기름 드럼통이 있다. 적이 몰리면 쏴서 터뜨려라!'), 2600);
-  HD.hold = null; HD.holdDone = false; HD.sweep = null; HD.warn = []; HD.flares = W.boss ? 0 : D.wave >= 8 ? 3 : 2; HD.flareCd = 12;
+  HD.hold = null; HD.holdDone = false; HD.sweep = null; HD.warn = []; HD.flares = W.boss ? 0 : DW() >= 8 ? 3 : 2; HD.flareCd = 12;
   HD.flankT = W.boss || D.wave < 2 ? 999 : rand(10, 15);
-  const n = W.boss ? 0 : D.wave >= 11 ? 4 : D.wave >= 9 ? 3 : D.wave >= 5 ? 2 : D.wave >= 3 ? 1 : 0;
+  const dw = DW(), n = W.boss ? 0 : dw >= 11 ? 4 : dw >= 9 ? 3 : dw >= 5 ? 2 : dw >= 3 ? 1 : 0;
   for (let i = 0; i < n; i++) dsch(5 + i * 6, 'shield', pick(['north', 'nw', 'ne']));
-  if (D.wave === 3) devt(5.3, () => { banner('방패병 출현', '정면 사격은 튕깁니다 · 옆이나 뒤, 폭발로 잡으세요'); radio('알파2', '방패병입니다! 정면은 안 먹혀요, 옆으로 돌아요!', true); });
+  if (n > 0 && !D.shieldTold) devt(5.3, () => { D.shieldTold = true; banner('방패병 출현', '정면 사격은 튕깁니다 · 옆이나 뒤, 폭발로 잡으세요'); radio('알파2', '방패병입니다! 정면은 안 먹혀요, 옆으로 돌아요!', true); });
 }
 function hdWaveEnd() {
   HD.hold = null; HD.sweep = null; HD.warn = [];
@@ -8079,7 +8082,7 @@ function hdWaveEnd() {
 function hdEligible() { const W = WAVES[D.wave - 1]; return D.st === 'wave' && D.node !== 'counter' && W && !W.boss; }
 function hdClearOK() { return (!hdEligible() || HD.holdDone) && !HD.drops.some((d) => !d.spawned) && !HD.sweep; }
 function startHold() {
-  const T = 16 + Math.min(10, D.wave);
+  const T = 16 + Math.min(10, DW());
   HD.hold = { t: T, T, spT: 0.4, n: 0 }; HST.hold++;
   banner('아군 헬기 도착까지 ' + T + '초', '버텨라! 적이 사방에서 몰려옵니다'); radio('통제실', '아군 헬기 출발했다! ' + T + '초만 버텨라!', true); SFX.horn();
 }
@@ -8088,10 +8091,10 @@ function updateWaveHD(dt) {
   HD.flareCd -= dt;
   HD.flankT -= dt;
   if (HD.flankT <= 0 && !HD.holdDone && (D.sched.length > 0 || HD.hold)) {
-    HD.flankT = Math.max(11, rand(17, 23) - D.wave * 0.5);
+    HD.flankT = Math.max(11, rand(17, 23) - DW() * 0.5);
     const opts = ['N', 'E', 'S', 'W'].filter((f) => !(D.fronts || []).includes(f)), side = pick(opts.length ? opts : ['N', 'E', 'S', 'W']), zone = 'abs' + side;
-    const n = 4 + Math.min(4, Math.floor(D.wave / 3));
-    dpack(D.t + 1.6, n, zone, 0.3); dsch(D.t + 2.2, 'rifle', zone); if (D.wave >= 6) dsch(D.t + 2.6, 'rusher', zone);
+    const n = 4 + Math.min(4, Math.floor(DW() / 3));
+    dpack(D.t + 1.6, n, zone, 0.3); dsch(D.t + 2.2, 'rifle', zone); if (DW() >= 6) dsch(D.t + 2.6, 'rusher', zone);
     HD.warn.push({ side, t: 3.4 }); HST.flank++; SFX.alarm(); feed(FRONT_NAME[side] + ' 측면 침투!', 'bad');
     if (rl('flankR', 9000)) radio('알파3', FRONT_NAME[side] + '에서 적이 나옵니다! 뒤를 조심하세요!', true);
   }
@@ -8445,17 +8448,17 @@ function frame() {
 const STORY_DEF = '1968년 1월 21일 밤, 북한 124군부대 31명이 청와대를 노리고 북악산을 넘어왔습니다. 그 밤이 오늘 다시 온다면? 당신은 현대 장비를 갖춘 특전사 대테러 분대 \'알파\'의 분대장. 무전으로 병력과 화력을 요청해 청와대 정문을 끝까지 지켜야 합니다. 판마다 들어오는 보급이 달라서 매번 다른 방어선이 만들어집니다.';
 const STORY = '눈 내리는 1월 21일 밤. 휴전선을 넘은 북한 특수부대 침투조 31명과 이들을 엄호하는 경보병 부대가 북악산 능선을 타고 청와대로 내려오고 있습니다. 자하문 검문소의 경찰이 먼저 그들을 막아섰고, 총성이 울렸습니다. 당신은 특전사 대테러 분대 \'알파\'의 분대장. 침투조가 청와대 담장에 닿기 전에 모두 막아 내야 합니다.';
 
-// ================= 막(Act) 정의 · 1막 청와대 / 2막 울진·삼척 나곡 마을
+// ================= 막(Act) 정의 · 챕터 1 청와대 / 챕터 2 울진·삼척 나곡 마을
 const STORY_DEF2 = '1968년 10월 30일, 1·21 사태를 일으킨 북한 124군부대 120명이 배를 타고 원산을 떠나 그날 경북 울진 해안에 닿았습니다. 태백산맥에 유격 거점을 만들고 산골 마을을 장악하려던 작전이었습니다. 그 밤이 오늘 다시 온다면? 알파 분대는 해안 마을 나곡을 지켜야 합니다. 바다에서 오는 고무보트는 해안에 닿기 전에 부수고, 능선과 골짜기로 내려오는 침투조는 마을 입구에서 막으세요.';
 const STORY_DEF3 = '1976년 8월 18일 오전, 판문점 공동경비구역. 유엔군 초소의 시야를 가리던 미루나무 가지를 치던 작업조를 북한군이 도끼와 몽둥이로 덮쳤습니다. 사흘 뒤 한미 연합군은 폴 버니언 작전으로 그 나무를 베러 들어갔습니다. 그 아침이 오늘 다시 온다면? 알파 분대는 미루나무 작업조를 지켜야 합니다. 군사분계선과 돌아오지 않는 다리를 건너오는 북한 경비대를 막아 내면, 나무가 쓰러집니다.';
 const ACTS = {
-  1: { id: 1, nw: 10, snow: true, kick: '1막 · 작전명 북악', sub: '1968.1.21 · 청와대 사방 방어', h1: '1·21 <span>청와대 방어전</span>', hud: '1막 · 청와대 방어전', go: '출동 · 청와대 방어전', core: '청와대', story: STORY_DEF,
+  1: { id: 1, nw: 10, snow: true, kick: '챕터 1 · 작전명 북악', sub: '1968.1.21 · 청와대 사방 방어', h1: '1·21 <span>청와대 방어전</span>', hud: '챕터 1 · 청와대 방어전', go: '출동 · 청와대 방어전', core: '청와대', story: STORY_DEF,
     intro: '알파1, 네 길목에 경계조를 세워 뒀다. 침투조가 사방에서 온다. 병력을 더 요청해 막아라.', winH: '청와대 <span>사수</span>', bossDown: '침투조 지휘관 제압', histHead: '실제 1·21 사태', histEnd: HIST_END,
     waves: WAVES_A1, hist: HIST_A1, counters: COUNTERS_A1, fname: FRONT_NAME_A1, fronts: WAVE_FRONTS_A1 },
-  2: { id: 2, nw: 10, snow: false, kick: '2막 · 작전명 태백', sub: '1968.10.30 · 울진 해안 마을 방어', h1: '울진·삼척 <span>해안 마을 방어전</span>', hud: '2막 · 나곡 마을 방어전', go: '출동 · 나곡 마을 방어전', core: '마을', story: STORY_DEF2,
+  2: { id: 2, nw: 10, snow: false, kick: '챕터 2 · 작전명 태백', sub: '1968.10.30 · 울진 해안 마을 방어', h1: '울진·삼척 <span>해안 마을 방어전</span>', hud: '챕터 2 · 나곡 마을 방어전', go: '출동 · 나곡 마을 방어전', core: '마을', story: STORY_DEF2,
     intro: '알파1, 해안 초소 보고다. 바다에 배가 보인다. 마을 길목마다 경계조를 세웠다. 해안부터 막아라.', winH: '나곡 마을 <span>사수</span>', bossDown: '침투조 지휘관 제압', histHead: '실제 울진·삼척 무장공비 침투 사건', histEnd: HIST_END2,
     waves: WAVES_A2, hist: HIST_A2, counters: COUNTERS_A2, fname: FRONT_NAME_A2, fronts: WAVE_FRONTS_A2 },
-  3: { id: 3, nw: 10, snow: false, kick: '3막 · 작전명 폴 버니언', sub: '1976.8.18 · 판문점 미루나무 작업조 엄호', h1: '판문점 <span>미루나무 작전</span>', hud: '3막 · 판문점 작업조 엄호', go: '출동 · 판문점 미루나무 작전', core: '작업조', story: STORY_DEF3,
+  3: { id: 3, nw: 10, snow: false, kick: '챕터 3 · 작전명 폴 버니언', sub: '1976.8.18 · 판문점 미루나무 작업조 엄호', h1: '판문점 <span>미루나무 작전</span>', hud: '챕터 3 · 판문점 작업조 엄호', go: '출동 · 판문점 미루나무 작전', core: '작업조', story: STORY_DEF3,
     sky: { bg: '#a9bccd', fn: 52, hs: '#dfe9f5', hg: '#55633f', hi: 1.25, sc: '#ffe3bd', si: 2.1, ex: 0.92, day: true },
     intro: '알파1, 판문점이다. 북한 경비병들이 작업을 멈추라고 몰려온다. 작업조가 나무를 벨 때까지 아무도 들이지 마라.', winH: '미루나무 <span>제거 완료</span>', bossDown: '경비대 지휘관 제압 · 미루나무 제거', histHead: '실제 판문점 도끼 만행 사건', histEnd: HIST_END3,
     waves: WAVES_A3, hist: HIST_A3, counters: COUNTERS_A3, fname: FRONT_NAME_A3, fronts: WAVE_FRONTS_A3 },
@@ -8464,7 +8467,15 @@ const ACTS = {
     intro: '', winH: '', bossDown: '', histHead: '', histEnd: '', waves: [], hist: [], counters: {}, fname: FRONT_NAME_A1, fronts: [null] }
 };
 ACTS[67] = Object.assign({}, ACTS[1], { id: 67, snow: false, swOnly: true, kick: '특수작전 · 작전명 응징', sub: '1967.10.18 · DMZ 너머 보복 침투', h1: '작전명 <span>응징</span>', hud: '특수작전 · 응징', go: '출동 · 응징 작전', story: '' });
-ACTS[684] = Object.assign({}, ACTS[1], { id: 684, snow: false, swOnly: true, kick: '막간 · 작전명 684', sub: '1971 · 북한 침투', h1: '작전명 <span>684</span>', hud: '막간 · 684 북한 침투', go: '출동 · 684 북한 침투', story: '' });
+// ---- 챕터당 3단계: 원래 10웨이브에서 골라 둘씩 묶음 (1+2 웨이브 · 5+7 웨이브 · 지휘관). 난이도는 2·7·10웨이브 기준(DW)
+function waveCombo(a, b, off, name, intel) { return { name, intel, build() { a.build(); const n0 = D.sched.length; b.build(); for (let i = n0; i < D.sched.length; i++) D.sched[i][0] += off; } }; }
+for (const id of [1, 2, 3]) {
+  const A = ACTS[id], w = A.waves, f = A.fronts, un = (x, y) => [...new Set([...(x || []), ...(y || [])])];
+  Object.assign(A, { waves10: w, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, counters: {},
+    waves: [waveCombo(w[0], w[1], 14, w[0].name + ' · ' + w[1].name, w[0].intel + ' · 곧이어 ' + w[1].intel), waveCombo(w[4], w[6], 16, w[4].name + ' · ' + w[6].name, w[4].intel + ' · 이어서 ' + w[6].intel), w[9]],
+    fronts: [null, un(f[1], f[2]), un(f[5], f[7]), f[10]] });
+}
+ACTS[684] = Object.assign({}, ACTS[1], { id: 684, snow: false, swOnly: true, kick: '특수작전 · 작전명 684', sub: '1971 · 북한 침투', h1: '작전명 <span>684</span>', hud: '특수작전 · 684 북한 침투', go: '출동 · 684 북한 침투', story: '' });
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
 function setAct(id) {
   ACT = ACTS[id] || ACTS[1];
@@ -8488,7 +8499,7 @@ const RAID_BRIEF = '<div class="box"><h3>진행 방식</h3><ol>' +
   '<li>경계병이 눈치채면(<b>!</b>) 3초 안에 쓰러뜨려야 경보가 안 울려요</li>' +
   '<li><b>억새</b> 속에선 잘 안 보이고, 막사 병사들은 졸고 있어요. <b>탐조등</b>은 쏴서 끌 수 있어요</li>' +
   '<li>귀순한 북한군 <b>안내조 3명</b>이 발자국을 그대로 밟으며 따라와요. 경보가 울리면 같이 싸워요</li></ol></div>';
-// ================= 막간 · 684 (1막과 2막 사이, 전투 없는 이야기 장면)
+// ================= 막간 · 684 (1막과 챕터 2 사이, 전투 없는 이야기 장면)
 const INTER684 = [
   { img: 'img/ilu684_1.jpg', k: '1968년 4월 1일 · 실미도', t: '1·21 사태 석 달 뒤, 박정희 대통령의 지시로 중앙정보부가 김일성을 암살할 비밀 부대를 만들었습니다. 1968년 4월에 만들었다고 해서 684부대라 불렀습니다. 인천 앞바다 무인도 실미도에 31명이 모였습니다.' },
   { img: 'img/ilu684_2.jpg', k: '1968 – 1971 · 훈련', t: '부대원들은 북한군처럼 먹고, 입고, 움직이는 법을 익혔습니다. 훈련은 가혹했고, 3년 동안 31명 가운데 7명이 훈련 중 사고와 처형으로 숨졌습니다.' },
@@ -8518,8 +8529,8 @@ function showInterlude(i) {
   $('ov').hidden = false; $('ov').classList.remove('art'); $('hud').hidden = true;
   const dots = INTER684.map((_, k) => '<i' + (k === i ? ' class="on"' : '') + '></i>').join('');
   $('ov').innerHTML = '<div class="inter"><div class="ipic' + (P0.img ? '' : ' blank') + '"' + (P0.img ? ' style="background-image:url(' + P0.img + ')"' : '') + '></div><div class="ishade"></div>' +
-    '<div class="itxt"><div class="kick">막간 · 684부대</div><h2>' + P0.k + '</h2><p>' + P0.t + '</p><div class="idots">' + dots + '</div>' +
-    '<div class="btns">' + (i > 0 ? '<button class="btn" id="iPrev">이전</button>' : '') + (last ? '<button class="btn pri" id="iA2">2막 · 울진·삼척으로</button><button class="btn" id="i684">작전명 684 출격</button><button class="btn" id="iEnd">타이틀로</button>' : '<button class="btn pri" id="iNext">다음</button><button class="btn" id="iEnd">건너뛰기</button>') + '</div>' +
+    '<div class="itxt"><div class="kick">특수작전 · 684부대</div><h2>' + P0.k + '</h2><p>' + P0.t + '</p><div class="idots">' + dots + '</div>' +
+    '<div class="btns">' + (i > 0 ? '<button class="btn" id="iPrev">이전</button>' : '') + (last ? '<button class="btn pri" id="iA2">챕터 2 · 울진·삼척으로</button><button class="btn" id="i684">작전명 684 출격</button><button class="btn" id="iEnd">타이틀로</button>' : '<button class="btn pri" id="iNext">다음</button><button class="btn" id="iEnd">건너뛰기</button>') + '</div>' +
     (last ? '<p class="note">실제 기록을 바탕으로 정리했습니다. 그림은 분위기를 위해 새로 그린 것으로 실제 인물·장소와 다릅니다. 이 이야기 장면에는 전투가 없고, 출격 작전은 따로 할 수 있어요.</p>' : '') + '</div></div>';
   const nx = $('iNext'), pv = $('iPrev'), en = $('iEnd'), a2 = $('iA2');
   if (nx) nx.onclick = () => showInterlude(i + 1);
@@ -8532,16 +8543,16 @@ function showInterlude(i) {
 function titleHTML(loading) {
   const nu = nextUnlock();
   const card = (id) => '<button class="actb' + (ACT.id === id ? ' on' : '') + (ACTS[id].swOnly ? ' sp' : '') + '" data-act="act:' + id + '"><b>' + ACTS[id].kick + '</b><span>' + ACTS[id].sub + '</span></button>';
-  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + '<div class="actb soon"><b>4막 · 제작 예정</b><span>다음 도발 사건</span></div><button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
+  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + '<div class="actb soon"><b>챕터 4 · 제작 예정</b><span>다음 도발 사건</span></div><button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
   return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts + '<div class="kick">' + ACT.kick + '</div><h1>' + ACT.h1 + '</h1>' +
     '<p>' + (ACT.swOnly ? SW_DEF[ACT.id].story : ACT.story) + '</p>' + charBox() +
-    '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + (ACT.swOnly ? '' : '<button class="btn" id="camp"' + (loading ? ' disabled' : '') + '>캠페인 1막 (이전 버전)</button>') + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
+    '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + (ACT.swOnly ? '' : '<button class="btn" id="camp"' + (loading ? ' disabled' : '') + '>캠페인 챕터 1 (이전 버전)</button>') + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
     '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : '') + '</li>' +
-    '<li>웨이브 사이 <b>무전 보급</b> 카드 3장 중 1장 · 분대원·진지·화력 지원·강화</li>' +
+    '<li>시작할 때와 단계 사이마다 <b>무전 보급</b>을 두 번 · 3장 중 1장씩 · 분대원·진지·화력 지원·강화</li>' +
     '<li>분대원·진지는 <b>땅을 좌클릭해 배치</b>. 같은 분대원을 또 뽑으면 이병→병장 <b>진급</b></li>' +
     '<li>같은 부대 2·3명이면 <b>시너지</b> · 특전사·해병대·향토방위</li>' +
-    '<li>웨이브 사이 <b>작전 지도</b>에서 다음 작전 선택 · 정예 전투·보급소·무전 이벤트·<b>역습</b></li>' +
+    '<li>2단계 전 <b>작전 지도</b>에서 일반 전투·<b>정예 전투</b>(장비·유물 보상) 중 선택 · 1단계를 넘기면 <b>유물</b> 1개</li>' +
     '<li>전투 중 <b>출격 임무</b>와 정예가 떨어뜨리는 <b>노획 무기</b>(RPG-7·화염방사기·경기관총)</li>' +
     '<li>주황 링 <b>돌파조</b>는 방어선으로 곧장 달려요. 먼저 잡으세요</li>' +
     '<li>레벨이 오르면 <b>새 보급 카드</b>가 열려요' + (nu ? ' · 다음 해금 ' + nu : '') + '</li></ol></div>') +
@@ -8567,13 +8578,13 @@ function pause(on) {
   }
   if (on && G.state === 'play' && SW.on) {
     G.state = 'pause'; mouse.down = false; $('ov').hidden = false;
-    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지 · ' + SW_DEF[SW.act].kick + '</div><h1>' + SW_DEF[SW.act].h1 + '</h1><h2>' + (SW_DEF[SW.act].pauseH2 ? SW_DEF[SW.act].pauseH2() : '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 구조 ' + SW.saved + ' / 3') + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="swRs">처음부터 다시</button><button class="btn" id="swTt">막 선택으로</button></div></div>';
+    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지 · ' + SW_DEF[SW.act].kick + '</div><h1>' + SW_DEF[SW.act].h1 + '</h1><h2>' + (SW_DEF[SW.act].pauseH2 ? SW_DEF[SW.act].pauseH2() : '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 구조 ' + SW.saved + ' / 3') + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="swRs">처음부터 다시</button><button class="btn" id="swTt">챕터 선택으로</button></div></div>';
     $('resume').onclick = () => pause(false); $('swRs').onclick = () => swStart(SW.act); $('swTt').onclick = () => { swExit(); showTitle(); };
     return;
   }
   if (on && G.state === 'play') {
     G.state = 'pause'; mouse.down = false; $('ov').hidden = false;
-    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지</div><h1>작전 대기</h1><h2>' + (STEPS[Math.max(0, M.step >= 0 ? M.step : M.next - 1)] || STEPS[0]).title + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="rs">이 작전부터 다시</button><button class="btn" id="r0">처음부터</button><button class="btn" id="toActs">막 선택으로</button></div></div>';
+    $('ov').innerHTML = '<div class="panel"><div class="kick">일시정지</div><h1>작전 대기</h1><h2>' + (STEPS[Math.max(0, M.step >= 0 ? M.step : M.next - 1)] || STEPS[0]).title + '</h2><div class="btns"><button class="btn pri" id="resume">계속하기</button><button class="btn" id="rs">이 작전부터 다시</button><button class="btn" id="r0">처음부터</button><button class="btn" id="toActs">챕터 선택으로</button></div></div>';
     if (D.on) { $('ov').querySelector('h2').textContent = defTitle(); $('rs').remove(); $('r0').textContent = '처음부터 다시'; }
     $('pick').style.visibility = 'hidden';
     $('resume').onclick = () => pause(false); if ($('rs')) $('rs').onclick = () => { $('pick').style.visibility = ''; startGame(curStep()); }; $('r0').onclick = () => { $('pick').style.visibility = ''; D.on ? startDefense() : startGame(0); };
@@ -8599,7 +8610,7 @@ function clearWorld() {
 }
 function startGame(stepIdx) {
   stepIdx = stepIdx || 0; D.on = false; setMapMode('camp');
-  $('actTxt').textContent = '1막 · 작전명 북악'; $('kiaTxt').innerHTML = '정예 침투조 <b id="kiaN">0</b> / 31 · 총 제압 <b id="killN">0</b>';
+  $('actTxt').textContent = '챕터 1 · 작전명 북악'; $('kiaTxt').innerHTML = '정예 침투조 <b id="kiaN">0</b> / 31 · 총 제압 <b id="killN">0</b>';
   $('ctrlHint').textContent = 'WASD 이동 · 좌클릭 사격 · G 거치 기관총 · I 재정비 · 휠 확대/축소 · M 음악 · ESC 일시정지';
   const sn = stepIdx > 0 ? M.snaps[stepIdx] : null;
   clearWorld();
@@ -8646,8 +8657,8 @@ function endGame(win, why) {
   setTimeout(() => {
     $('ov').hidden = false;
     if (win) {
-      $('ov').innerHTML = '<div class="panel"><div class="kick">작전 성공</div><h1>1막 <span>완료</span></h1><div class="rank"><i>' + rank + '</i><h2>청와대 방어 성공 · 침투조 지휘관 제압</h2></div>' + stats +
-        rew + '<p class="note">경찰관·승객을 모두 지키고, 방어선을 85% 이상 유지하고, 카운터와 무력화를 성공하면 S랭크예요. 2막은 제작 예정입니다.</p><div class="btns"><button class="btn pri" data-act="gopen:over">재정비 (장비·스킬)</button><button class="btn" id="again">다시 출동 · ' + DIFF[R.diff].n + '</button>' + (R.maxDiff > R.diff ? '<button class="btn" id="harder">' + DIFF[R.diff + 1].n + ' 난이도로 출동</button>' : '') + '</div></div>';
+      $('ov').innerHTML = '<div class="panel"><div class="kick">작전 성공</div><h1>챕터 1 <span>완료</span></h1><div class="rank"><i>' + rank + '</i><h2>청와대 방어 성공 · 침투조 지휘관 제압</h2></div>' + stats +
+        rew + '<p class="note">경찰관·승객을 모두 지키고, 방어선을 85% 이상 유지하고, 카운터와 무력화를 성공하면 S랭크예요. 챕터 2는 제작 예정입니다.</p><div class="btns"><button class="btn pri" data-act="gopen:over">재정비 (장비·스킬)</button><button class="btn" id="again">다시 출동 · ' + DIFF[R.diff].n + '</button>' + (R.maxDiff > R.diff ? '<button class="btn" id="harder">' + DIFF[R.diff + 1].n + ' 난이도로 출동</button>' : '') + '</div></div>';
       if ($('harder')) $('harder').onclick = () => { R.diff++; saveGame(); startGame(0); };
       $('again').onclick = () => startGame(0);
     } else {
