@@ -1218,7 +1218,8 @@ const AT_MAP2 = [['북악산 능선', '태백 능선'], ['북악 능선', '태�
 const AT_MAP3 = [['탈취 트럭', '북측 트럭'], ['경찰관', '유엔군 경비병'], ['침투조', '북한 경비조'], ['북악산 능선', '군사분계선'], ['북악 능선', '군사분계선'], ['정문으로', '작업 현장으로'], ['정문은', '작업 현장은'], ['청와대 정문', '작업 현장'], ['청와대 방어선', '작업 현장 방어선'], ['청와대 방어전', '작업조 엄호전'], ['청와대 쪽', '미루나무 쪽'], ['청와대 앞', '미루나무 앞'], ['청와대 좌표', '작업 현장 좌표'], ['청와대 담장', '작업 현장'], ['청와대', '미루나무'], ['자하문 검문소', '유엔군 제3초소'], ['자하문 고개', '돌아오지 않는 다리'], ['자하문', '제3초소'], ['북악산', '판문각'], ['북악', '판문각'], ['삼청동', '동쪽 철책'], ['효자로', '판문점 도로'], ['시내버스', '수송차'], ['버스 정류장', '수송차'], ['버스', '수송차'], ['승객', '작업 인원'], ['시민', '작업 인원'], ['정문', '작업 현장']];
 const AT_MAP4 = [['북악산 능선', '괘방산 능선'], ['북악 능선', '괘방산 능선'], ['정문으로', '지휘소 입구로'], ['정문은', '지휘소 입구는'], ['청와대 정문', '지휘소 입구'], ['청와대 방어선', '지휘소 방어선'], ['청와대 쪽', '지휘소 쪽'], ['청와대 앞', '지휘소 앞'], ['청와대 좌표', '지휘소 좌표'], ['청와대 담장', '지휘소 울타리'], ['청와대', '지휘소'], ['자하문 검문소', '안인진 해안 초소'], ['자하문 고개', '괘방산 길'], ['자하문', '안인진'], ['북악산', '괘방산'], ['북악', '괘방산'], ['삼청동', '안인진 해안'], ['효자로', '정동진 길'], ['시내버스', '군용 트럭'], ['버스 정류장', '군용 트럭'], ['버스', '군용 트럭'], ['승객', '주민'], ['시민', '주민'], ['정문', '지휘소 입구']];
 const AT_MAP5 = [['북악산 능선', '금오산 능선'], ['북악 능선', '금오산 능선'], ['정문으로', '소초 입구로'], ['정문은', '소초 입구는'], ['청와대 정문', '소초 입구'], ['청와대 방어선', '소초 방어선'], ['청와대 쪽', '소초 쪽'], ['청와대 앞', '소초 앞'], ['청와대 좌표', '소초 좌표'], ['청와대 담장', '소초 울타리'], ['청와대', '임포소초'], ['자하문 검문소', '임포 해안 초소'], ['자하문 고개', '금오산 길'], ['자하문', '임포'], ['북악산', '금오산'], ['북악', '금오산'], ['삼청동', '임포 해안'], ['효자로', '방파제 길'], ['시내버스', '어구 트럭'], ['버스 정류장', '어구 트럭'], ['버스', '어구 트럭'], ['승객', '주민'], ['시민', '주민'], ['정문', '소초 입구']];
-const AT_MAPS = { 2: AT_MAP2, 3: AT_MAP3, 4: AT_MAP4, 5: AT_MAP5, 155: [], 67: [], 684: [] };
+const AT_MAP6 = [['북악산 능선', '북측 고지'], ['북악 능선', '북측 고지'], ['정문으로', '확성기 진지로'], ['정문은', '확성기 진지는'], ['청와대 정문', '확성기 진지'], ['청와대 방어선', '확성기 방어선'], ['청와대 쪽', '확성기 쪽'], ['청와대 앞', '확성기 앞'], ['청와대 좌표', '확성기 좌표'], ['청와대 담장', '진지 울타리'], ['청와대', '확성기 진지'], ['자하문 검문소', '통문 초소'], ['자하문 고개', '수색로'], ['자하문', '통문'], ['북악산', '북측 고지'], ['북악', '북측 고지'], ['삼청동', 'GP 쪽'], ['효자로', '남방한계선 길'], ['시내버스', '고장 난 지프'], ['버스 정류장', '고장 난 지프'], ['버스', '지프'], ['승객', '부상 대원'], ['시민', '부상 대원'], ['정문', '확성기 진지']];
+const AT_MAPS = { 2: AT_MAP2, 3: AT_MAP3, 4: AT_MAP4, 5: AT_MAP5, 6: AT_MAP6, 155: [], 67: [], 684: [] };
 function AT(s) { if (!ACT || ACT.id === 1 || typeof s !== 'string') return s; for (const [a, b] of (AT_MAPS[ACT.id] || AT_MAP2)) if (s.indexOf(a) >= 0) s = s.split(a).join(b); return s; }
 const SPEAK = { '적 무전': '#ff8a7a', '통제실': '#8fc6ff', '본부': '#8fc6ff', '경비병': '#ff8a7a', '부대원 1': '#9fe8b8', '알파2': '#9fe8b8', '알파3': '#9fe8b8', '알파4': '#9fe8b8', '경찰관': '#ffd24a', '분대장': '#ffffff' };
 const RQ = []; let rCur = null;
@@ -1305,6 +1306,7 @@ function kill(a, by) {
   if (a.label) { a.label.remove(); a.label = null; }
   if (a.type === 'truck') { truckBoom(a, false); return; }
   if (a.type === 'boat') { boatSunk(a, by); return; }
+  if (a.type === 'fmine') { fmineSafe(a, by); return; }
   if (a.type === 'mortar') {
     boom(a.x, a.z, 4.5, '#ffb25a'); removeBody(a.ch); a.removed = true; scorch(a.x, a.z, 2.6);
     M.mortarsDown++; feed(byName(by) + ' ▸ 박격포 진지 파괴', 'gold'); gainXp(70); dropLoot(a.x, a.z, 'obj');
@@ -3007,7 +3009,7 @@ function updateDefense(dt) {
   if (D.st === 'wave') {
     D.t += dt;
     D.sched.sort((a, b) => a[0] - b[0]);
-    let onField = G.actors.filter((a) => a.alive && a.team === FOE).length;
+    let onField = G.actors.filter((a) => a.alive && a.team === FOE && a.type !== 'fmine').length;
     while (D.sched.length && D.t >= D.sched[0][0]) { if (D.sched[0][1] !== '!' && onField >= 70) { for (const q of D.sched) if (q[0] <= D.t) q[0] = D.t + 0.4; break; } const s = D.sched.shift(); if (s[1] === '!') s[2](); else { spawnEnemy(s[1], s[2]); onField++; } }
     for (const m of M.mortars) if (m.alive) updateMortar(m, dt);
     for (const t of D.trucks) if (t.alive) updateTruck(t, dt);
@@ -3019,7 +3021,7 @@ function updateDefense(dt) {
     if (G.boss) { D.sumT -= dt; if (D.sumT <= 0) { D.sumT = 12; if (gruntsAlive() < 8) { dpack(D.t + 0.2, 4, pick(['sideW', 'sideE', 'north'])); drun(D.t + 1, 2, 'north'); radio('적 무전', '엄호하라! 지휘관 동지를 지켜라!', true); } } }
     if (!D.sched.length && D.t > 45) { const left = G.actors.filter((a) => a.alive && a.team === FOE && !a.static); if (left.length && left.length <= 3) for (const a of left) { if (a.anchor) { a.anchor = null; a.pingT = 3; } } }
     const sortieBusy = D.sortie && !D.sortie.done, resc = D.node === 'rescue' && D.rescue.spawned < D.rescue.need;
-    if (!D.sched.length && D.t > 2 && D.node !== 'counter' && !sortieBusy && !resc && !WAVES[D.wave - 1].boss && hdClearOK() && !G.actors.some((a) => a.alive && a.team === FOE)) waveClear();
+    if (!D.sched.length && D.t > 2 && D.node !== 'counter' && !sortieBusy && !resc && !WAVES[D.wave - 1].boss && hdClearOK() && !G.actors.some((a) => a.alive && a.team === FOE && a.type !== 'fmine')) waveClear();
   } else if (D.st === 'prep') {
     D.prepT -= dt; if (D.prepT <= 0) startWave();
   } else if (D.st === 'clear') {
@@ -3028,8 +3030,9 @@ function updateDefense(dt) {
 }
 function defObjs() {
   const rows = [];
-  const foes = G.actors.filter((x) => x.alive && x.team === FOE).length + D.sched.filter((s) => s[1] !== '!').length;
+  const foes = G.actors.filter((x) => x.alive && x.team === FOE && x.type !== 'fmine').length + D.sched.filter((s) => s[1] !== '!').length;
   if (D.st === 'wave') rows.push(['남은 적', foes + '명', '']);
+  const fm = FMINE.list.filter((m) => m.alive && !m.removed).length; if (fm) rows.push(['남은 목함지뢰', fm + '개 · 쏴서 제거', 'bad']);
   else if (D.st === 'prep') { const W = WAVES[D.wave]; rows.push([D.node === 'counter' ? '역습 시작' : '다음 전투', Math.ceil(D.prepT) + '초' + (TOUCH ? '' : ' · Enter'), '']); if (W) rows.push([NODE[D.node] ? NODE[D.node].n : '다음 적', W.name, '']); }
   else if (D.st === 'place') rows.push(['배치', CARDS[D.placing].n + ' · 좌클릭', 'ok']);
   else if (D.st === 'map') rows.push(['작전 지도', '다음 작전 선택', 'ok']);
@@ -4154,14 +4157,14 @@ function swCiv(key, name, x, z, face, path) {
 function swCivHurt(a, dmg, src) {
   if (!a.cv || a.cv.done) return;
   a.hitT = 0.12; dnum(a.x, 2.1, a.z, '민간인!', 'hurt');
-  if (!a.cv.hurt) { a.cv.hurt = true; if (src === 'player') { SW.civHit++; feed('민간인 오인 사격', 'bad'); radio('통제실', '사격 중지! 민간인이다! 확인하고 쏴라!'); } else feed('민간인 부상', 'bad'); }
+  if (!a.cv.hurt) { a.cv.hurt = true; if (src === 'player') { SW.civHit++; feed(a.cv.mil ? '아군 오인 사격' : '민간인 오인 사격', 'bad'); radio('통제실', a.cv.mil ? '사격 중지! 아군이다! 확인하고 쏴라!' : '사격 중지! 민간인이다! 확인하고 쏴라!'); } else feed('민간인 부상', 'bad'); }
   if (a.cv.st === 'hide') swCivFound(a);
 }
 function swCivFound(a) {
   const c = a.cv; c.st = 'run'; a.hid = false; if (a.ch.ring) a.ch.ring.material.opacity = 0.8;
-  addLabel(a, 'nm civ', c.hurt ? '부상 민간인' : '민간인'); SW.found++;
-  radio(a.name, pick(['살려 주세요! 저 군인 아니에요!', '쏘지 마세요! 여기 주민이에요!', '저쪽으로 누가 뛰어갔어요!']), true);
-  dnum(a.x, 2.4, a.z, '민간인 확인', 'tag');
+  addLabel(a, 'nm civ', c.mil ? (c.hurt ? '부상 대원' : '고립 대원') : c.hurt ? '부상 민간인' : '민간인'); SW.found++;
+  radio(a.name, pick(c.mil ? ['아군입니다! 쏘지 마십시오!', '다리를 다쳤습니다. 같이 가겠습니다!', '북쪽 수풀로 누가 지나갔습니다!'] : ['살려 주세요! 저 군인 아니에요!', '쏘지 마세요! 여기 주민이에요!', '저쪽으로 누가 뛰어갔어요!']), true);
+  dnum(a.x, 2.4, a.z, c.mil ? '아군 확인' : '민간인 확인', 'tag');
 }
 function swCivTick(a, dt) {
   const c = a.cv; if (a.removed) return;
@@ -6443,6 +6446,134 @@ SW_DEF[5] = {
   },
   other: ['챕터 5 방어전', () => { swExit(); startDefense(); }]
 };
+// ================= 챕터 6 소탕전 '수색로 정찰' (2015.8.4 새벽, 파주 DMZ 추진철책 통문 일대 · 짙은 안개)
+const SKY_T6 = { bg: '#2c3644', fn: 13, hs: '#7a8aa8', hg: '#1f261c', hi: 1.05, sc: '#c8d2ea', si: 1.0, ex: 1.22, day: false };
+const T6 = { bunker: [-15.2, -13.6], out: [-15.2, -9.6], mines: 0, need: 0 };
+const T6_HIST = [
+  '2015년 8월 4일 오전 7시 28분, 육군 1사단 수색대원 8명이 파주 DMZ 추진철책 통문에 도착했습니다. 수색작전을 나가려고 잠긴 통문을 열었습니다.',
+  '7시 35분, 두 번째 대원이 통문 밖에 발을 딛는 순간 목함지뢰가 터졌습니다. 5분 뒤 다친 대원을 옮기던 중 또 한 발이 터졌고, 하사 2명이 크게 다쳤습니다.',
+  '조사 결과 북한군이 군사분계선을 넘어와 통문 바로 아래에 목함지뢰를 일부러 묻은 것으로 밝혀졌습니다. 이 수색전은 그날 새벽 수색로를 먼저 살폈다면 어땠을지 다시 꾸민 장면입니다.'
+];
+function t6Soldier(name, x, z, face, path) {
+  const a = newActor({ name, x, z, team: 'civ', hp: 60, maxhp: 60, yaw: face, r: 0.4, cv: { st: 'hide', path, i: 0, hurt: false, mil: true }, static: false });
+  a.ch = makeBody('swat', { skin: SKIN.unit.rifle, gun: null, ring: '#ffd24a', ringA: 0.0 }); if (a.ch.holder) a.ch.holder.visible = false; play(a.ch, 'kneelUp'); a.hid = true; SW.civs.push(a); return a;
+}
+function buildT6() {
+  const g = SW.g;
+  SW.bounds = { x0: -26, x1: 27, z0: -31, z1: 26 };
+  swPlane(130, 130, skin(mat('#4a6234', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#6a8a4c' }), 0, -3, -0.004);
+  const dirt = (rx, rz) => skin(mat('#6a5e4a', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [rx, rz], tint: '#7e7262' });
+  // 작전도로(남쪽) → 통문 → 수색로(북쪽, 갈래길)
+  swPlane(3.4, 22, dirt(1, 7), 0, 15, 0.01); swPlane(40, 2.4, dirt(13, 1), 0, 5.6, 0.011);
+  swPlane(2.2, 28, dirt(1, 9), 0, -14, 0.012); swPlane(26, 2, dirt(9, 1), -8, -20, 0.012); swPlane(2, 10, dirt(1, 3), 12.4, 9.6, 0.012);
+  // 추진철책 (z=-3) + 통문 (x=0), 철책에는 빨간 '지뢰' 표지
+  const fenceT = canvasTex(128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(70,72,66,.95)'; x.lineWidth = 1.4; for (let i = -w; i < w * 2; i += 9) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + h, h); x.stroke(); x.beginPath(); x.moveTo(i, h); x.lineTo(i + h, 0); x.stroke(); } x.strokeStyle = 'rgba(150,150,140,.9)'; x.lineWidth = 2; for (const y of [8, 40, 72]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } }, [10, 1]);
+  const fenceM = new THREE.MeshBasicMaterial({ map: fenceT, transparent: true, side: THREE.DoubleSide, depthWrite: false, color: '#c9cdc4' });
+  const signM = new THREE.MeshBasicMaterial({ map: dmzSignTex(), transparent: true, side: THREE.DoubleSide });
+  const postM = mat('#5b5f55');
+  for (const [x0, x1] of [[-40, -1.6], [1.6, 40]]) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 2.6), fenceM); f.position.set((x0 + x1) / 2, 1.3, -3); g.add(f);
+    for (let x = x0; x <= x1; x += 3) { swBox(0.12, 2.8, 0.12, postM, x, 1.4, -3, false); if (Math.random() < 0.4) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.54), signM); sg.position.set(x + 1.5, 1.5, -2.94); g.add(sg); } }
+    SW.obst.push({ x0, x1, z0: -3.15, z1: -2.85, kind: 'wall', wire: true });
+  }
+  const gateM = mat('#6d7068', { metalness: 0.5, roughness: 0.5 });
+  for (const s of [-1, 1]) { swBox(0.2, 3, 0.2, gateM, s * 1.6, 1.5, -3, false); const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 0.06), gateM); leaf.position.set(s * 2.1, 1.2, -2.3); leaf.rotation.y = s * 1.2; g.add(leaf); }
+  const gs = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.36), new THREE.MeshBasicMaterial({ map: signTex('통문', '#2b3a22', '#ffffff') })); gs.position.set(0, 3.2, -2.85); g.add(gs); swBox(3.4, 0.2, 0.2, gateM, 0, 3, -3, false);
+  // 건물: GP 생활관(남동), 탄약 창고(북동), 폐 GP 벙커(북서, 투항 대상)
+  const wall = 'tex_sw_plaster.jpg', fl = 'tex_sw_floor_b.jpg';
+  swBuilding({ name: 'GP 생활관', x0: 7.2, z0: 6.4, x1: 17.6, z1: 11.6, ext: wall, outTint: '#b4b6a8', inside: 'tex_sw_plaster.jpg', inTint: '#c2c4b8', floor: fl, floorTint: '#8e8a7c', roof: 'flat', roofTint: '#6b7066', doors: [['s', 0.3, 1.3], ['w', 0.5, 1.2]], parts: [], bulb: [[10.2, 9, 0.3], [14.6, 9, 0.3]] });
+  swBuilding({ name: '탄약 창고', x0: 9.6, z0: -18.6, x1: 16.2, z1: -13.8, ext: wall, outTint: '#8e9284', inside: wall, inTint: '#9a9c90', floor: fl, floorTint: '#7d7262', roof: 'flat', roofTint: '#5f665a', doors: [['w', 0.5, 1.4]], parts: [], bulb: [] });
+  swBuilding({ name: '폐 GP 벙커', x0: -19.4, z0: -17.6, x1: -11, z1: -11.4, ext: wall, outTint: '#7f8276', inside: wall, inTint: '#8a8c82', floor: fl, floorTint: '#6b6861', roof: 'flat', roofTint: '#5a5f55', doors: [['s', 0.5, 1.4]], parts: [], bulb: [] });
+  swCtx(() => { for (const [x, z, w, ry] of [[-18, -10.4, 1.6, 0], [-12.4, -10.4, 1.6, 0], [-20.2, -14.5, 2.4, Math.PI / 2], [13, -12.8, 2.2, 0]]) sandbagWall(x, z, w, ry, true); });
+  // 남쪽: 대기 중인 수색대 장비·드럼통
+  for (const [x, z] of [[4.6, 3.4], [5.2, 3.9], [-6.2, 3.8]]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.92, 14), skin(mat('#4f5d3f', { roughness: 0.6, metalness: 0.4 }), 'tex_drum.jpg', { wrap: 'repeat', rep: [1, 1], tint: '#5a6a4a' })); d.position.set(x, 0.46, z); g.add(d); SW.obst.push({ x0: x - 0.35, x1: x + 0.35, z0: z - 0.35, z1: z + 0.35, kind: 'crate', low: true }); }
+  for (const [x, z, on] of [[-3, 6.6, 1], [8.6, 4.4, 1], [2.6, -1.6, 0]]) swLamp(x, z, !!on, !on);
+  // 바위·나무·키 큰 풀 (철책 북쪽은 빽빽)
+  const rk = skin(mat('#6f6c66', { roughness: 1 }), 'tex_stonewall.jpg', { wrap: 'mirror', rep: [1, 1], tint: '#7b7870' });
+  for (const [x, z, s] of [[-21, -4, 1.2], [21, -6, 1.0], [-6, -26, 1.4], [7, -24, 1.2], [20, -24, 1.3]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rk); r.position.set(x, s * 0.45, z); r.rotation.set(rand(0, 3), rand(0, 3), 0); r.scale.y = 0.6; r.castShadow = true; g.add(r); SW.obst.push({ x0: x - s * 0.8, x1: x + s * 0.8, z0: z - s * 0.8, z1: z + s * 0.8, kind: 'crate', low: s < 1.3 }); }
+  const T = [];
+  for (let i = 0; i < 70; i++) T.push({ x: rand(-36, 36), z: rand(-46, -28), h: rand(6.5, 10), v: Math.floor(rand(0, 4)) });
+  for (let i = 0; i < 26; i++) { const x = rand(-25, 26), z = rand(-27, -6); if (Math.abs(x) < 2.6 || Math.abs(z + 20) < 2 || (x > 8 && x < 18 && z > -20 && z < -12) || (x > -21 && x < -9 && z > -19 && z < -8)) continue; T.push({ x, z, h: rand(5.5, 8.5), v: Math.floor(rand(0, 4)) }); SW.obst.push({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3, kind: 'tree' }); }
+  for (let i = 0; i < 18; i++) T.push({ x: rand(-40, -27.5), z: rand(-31, 26), h: rand(5, 8), v: Math.floor(rand(0, 4)) });
+  for (let i = 0; i < 18; i++) T.push({ x: rand(28, 40), z: rand(-31, 26), h: rand(5, 8), v: Math.floor(rand(0, 4)) });
+  buildTrees(T, 'sw', 'tex3_trees.webp', '#5a6652');
+  const fls = [], fx = () => (Math.random() < 0.5 ? -1 : 1);
+  for (let i = 0; i < 90; i++) { const x = rand(-25, 26), z = rand(-27, -5); if (Math.abs(x) < 2 || (x > -21 && x < -9 && z > -19 && z < -8)) continue; fls.push({ x, z, v: Math.random() < 0.6 ? 3 : 2, h: rand(1.2, 2.4), fx: fx() }); }
+  for (let i = 0; i < 24; i++) { const x = rand(-25, 26), z = rand(8, 24); if (Math.abs(x) < 3 || (x > 6 && x < 19 && z < 13)) continue; fls.push({ x, z, v: Math.random() < 0.5 ? 3 : 1, h: rand(0.8, 1.6), fx: fx() }); }
+  rdBillboards('tex3_flora.webp', fls, '#8e9a84');
+  makeCar('jeep', SW_DEF[6].jeep[0], SW_DEF[6].jeep[1], SW_DEF[6].jeep[2], true);
+  for (let i = 0; i < 12; i++) decal(pick([0, 1, 3]), rand(-20, 20), rand(-26, 22), rand(1.6, 3), null, 0.4, g);
+}
+function t6Setup() {
+  const Dd = SW_DEF[6];
+  fmineClear();
+  for (const [x, z] of [[0.3, -3.9], [-0.4, -4.4], [0.4, -9.5], [-0.3, -15.4], [-6.4, -20.2], [-12, -19.8], [5.6, -20.3]]) fmineAdd(x, z);
+  T6.need = FMINE.list.length; T6.mines = 0;
+  swHide('rifle', 12.4, -16.2, Math.PI / 2, { bld: '탄약 창고' });
+  swHide('grunt', 14.6, -15.2, -Math.PI / 2, { bld: '탄약 창고' });
+  swHide('nader', 9.6, 9.0, Math.PI * 0.75, { bld: 'GP 생활관' });
+  swHide('rusher', 6.4, -9.4, Math.PI, { free: true });
+  swHide('grunt', -7.6, -8.4, -Math.PI / 2, {});
+  swHide('rifle', -4.6, -24.4, Math.PI / 2, {});
+  swHide('grunt', 19.6, -9.6, Math.PI / 2, {});
+  swHide('sniper', 16.4, -25.6, Math.PI * 0.85, { react: 1.6 });
+  const s = swHide('rifle', T6.bunker[0], T6.bunker[1], 0, { bld: '폐 GP 벙커', surrT: true, out: T6.out, outs: [[T6.out[0], T6.out[1] - 0.8], T6.out], pose: 'kneelUp' });
+  s.hp = s.maxhp = 140; s.sw.hp0 = 140; SW.surrE = s;
+  t6Soldier('수색대원 박 상병', 15.6, 8.4, Math.PI, [[12.4, 5.6], [3, 5.8], [0.5, 20], Dd.extract]);
+  t6Soldier('수색대원 이 일병', -9.6, -13.6, Math.PI / 2, [[-6.6, -14.4], [-0.6, -14.4], [-0.6, -1.4], [0.5, 5.6], [0.5, 20], Dd.extract]);
+  t6Soldier('수색대원 최 병장', 21.4, -2.4, Math.PI, [[17, 4.8], [3, 5.8], [0.5, 20], Dd.extract]);
+}
+function t6Tick(dt) {
+  const p = P.a;
+  T6.mines = FMINE.cleared + FMINE.blown;
+  if (SW.persT > 0) {
+    if (!swNearHouse()) { SW.persT = 0; feed('투항 권고가 끊겼습니다 · 다시 다가가세요', 'bad'); }
+    else { SW.persT -= dt; if (SW.persT <= 0) { const e = SW.surrE; e.sw.st = 'surr'; e.hid = false; e.anchor = null; SW.surr = 'done'; radio('???', '…쏘지 마시오. 나가겠소.'); } }
+  }
+  if (!SW.reinf && SW.resolved >= 4) {
+    SW.reinf = true; SW.total += 3;
+    for (const [x, z] of [[-6, -30], [6, -30.5], [15, -30]]) { const e = spawnEnemy(pick(['grunt', 'rifle', 'grunt']), [x, z]); e.sw = { st: 'alert', hp0: e.hp, sus: 0, holdT: 0 }; e.hid = false; SW.enemies.push(e); }
+    banner('군사분계선 쪽에서 3명', '북쪽 수풀로 내려온다'); radio('통제실', '알파1, 군사분계선 쪽에서 세 명이 내려온다! 수색로 북쪽을 막아라!'); SFX.horn();
+  }
+  if (SW.ph === 'search' && SW.resolved >= SW.total && SW.reinf && T6.mines >= T6.need) {
+    SW.ph = 'extract'; const X = SW_DEF[6].extract; setMarker(X[0], X[1], '집결지');
+    banner('수색로 정찰 완료', '지프로 집결지에 복귀하세요'); SFX.clear();
+    radio('통제실', '수색로 이상 무. 통문 아래 지뢰까지 다 걷어 냈다. 알파1, 복귀하라.');
+  } else if (SW.ph === 'search' && SW.resolved >= SW.total && SW.reinf && rl('t6mine', 9000)) feed('남은 목함지뢰를 찾아 제거하세요 · ' + T6.mines + ' / ' + T6.need, 'gold');
+  if (SW.ph === 'extract' && p) { const X = SW_DEF[6].extract; if (Math.hypot(p.x - X[0], p.z - X[1]) < 3.2) { SW.ph = 'done'; setTimeout(() => endGame(true), 600); } }
+}
+function t6Objs() {
+  const r = [];
+  if (SW.ph === 'extract') r.push(['집결지 복귀 (지프 G)', Math.round(Math.hypot(P.a.x - SW_DEF[6].extract[0], P.a.z - SW_DEF[6].extract[1])) + 'm', '']);
+  r.push(['목함지뢰 제거 (쏴서)', T6.mines + ' / ' + T6.need, T6.mines >= T6.need ? 'done' : '']);
+  r.push(['북한군 매설조 소탕', SW.resolved + ' / ' + SW.total, SW.resolved >= SW.total ? 'done' : '']);
+  r.push(['폐 GP 벙커 투항 권고 (G)', SW.surr === 'done' ? '생포' : SW.surr === 'fight' ? '저항' : SW.surr === 'dead' ? '사살' : '대기', SW.surr === 'done' ? 'done' : SW.surr === 'dead' ? 'bad' : '']);
+  r.push(['고립 대원 구조', SW.saved + ' / 3', SW.saved >= 3 ? 'done' : '']);
+  return r;
+}
+function t6Result(win) {
+  let pts = 0;
+  pts += SW.captured ? 1.5 : 0; pts += Math.min(1, (SW.sneak || 0) * 0.25); pts += SW.saved * 0.5; pts -= SW.civHit; pts -= FMINE.blown * 0.75; pts += G.taken < 150 ? 1 : G.taken < 350 ? 0.5 : 0; pts += SW.t < 420 ? 1 : SW.t < 600 ? 0.5 : 0;
+  const rank = !win ? '-' : pts >= 4.5 ? 'S' : pts >= 3.5 ? 'A' : pts >= 2 ? 'B' : 'C';
+  const mm = Math.floor(SW.t / 60), ss = Math.floor(SW.t % 60);
+  return { rank, rows: [['소탕', SW.resolved + ' / ' + SW.total], ['지뢰 제거 · 밟음', FMINE.cleared + '개 · ' + FMINE.blown + '번'], ['생포', SW.captured ? '1명 (폐 GP 벙커)' : SW.surr === 'dead' ? '실패 · 사살' : '없음'], ['구조한 대원', SW.saved + ' / 3'], ['아군 오인 사격', SW.civHit + '회'], ['작전 시간', mm + '분 ' + String(ss).padStart(2, '0') + '초']],
+    h1: win ? '수색로 <span>정찰 완료</span>' : '작전 <span>실패</span>', histHead: '실제 DMZ 목함지뢰 도발', hist: T6_HIST,
+    note: '군견 3D 모델: Low poly fox by PixelMannen (CC0) · 리깅·애니메이션 @tomkranis (CC BY 4.0) · 셰퍼드 색으로 바꿔 사용' };
+}
+SW_DEF[6] = {
+  name: '수색로 정찰', kick: '챕터 6 소탕전 · 작전명 통문', sub: '2015.8.4 새벽 · 파주 DMZ 수색로', h1: '통문 <span>수색로 정찰</span>',
+  story: '2015년 8월 4일 아침, 수색대가 통문을 나서자 목함지뢰가 터졌습니다. 그 몇 시간 전 안개 낀 새벽에 수색로를 먼저 살폈다면? 통문 아래와 수색로에 묻힌 목함지뢰를 찾아 쏴서 제거하고, 군사분계선을 넘어온 북한군 매설조를 찾아내세요. 폐 GP 벙커에 숨은 한 명은 투항시켜 생포합니다. 안개 속에 고립된 우리 수색대원도 있습니다.',
+  clock0: 320, extract: [0, 21.4], start: [0, 20.2], jeep: [2.8, 19.2, Math.PI], snow: 0, sky: SKY_T6,
+  build: buildT6, setup: t6Setup, tick: t6Tick, objs: t6Objs, result: t6Result,
+  kia: '소탕 <b id="swK">0</b> / <b id="swT">9</b> · 대원 <b id="swC">0</b> / 3<b id="kiaN" hidden></b><b id="killN" hidden></b>',
+  intro() {
+    banner('수색로 정찰', '2015.8.4 새벽 · 통문 아래 지뢰와 매설조를 찾아라'); SFX.horn();
+    radio('통제실', '알파1, 밤사이 군사분계선을 넘어온 놈들이 있다. 통문과 수색로를 먼저 살펴라. 지뢰를 묻었을 수 있다. 발밑 조심해라.');
+    radio('분대장', '빨간 표시가 보이면 밟지 말고 쏴서 터뜨린다. 번개가 냄새를 맡으면 바로 멈춘다.');
+    radio('분대장', '폐 GP 벙커에 숨은 놈은 살려서 데려온다. 투항 권고부터 한다.');
+  },
+  other: ['챕터 6 방어전', () => { swExit(); startDefense(); }]
+};
 SW_DEF[684] = {
   name: '684 북한 침투', kick: '특수작전 · 작전명 684', sub: '1971 여름 새벽 · 북한 황해남도 옹진 해안', h1: '작전명 <span>684</span>',
   story: '1971년 여름, 3년을 기다린 출격 명령이 정말 내려졌다면? 684부대 조원들은 북한군 군복을 입고 고무보트로 휴전선 너머 북한 황해남도 옹진 해안에 상륙합니다. 해안 철조망을 자르고, 초소 전화선을 끊고, 검문소는 북한 말씨 암구호로 지나갑니다. 해안경비대 기지의 통신소와 유류고를 폭파하고, 사령부에서 통행증을 챙긴 뒤 북한군 지프를 빼앗아 평양으로 출발하세요.',
@@ -6711,7 +6842,7 @@ function arenaBeams(PS) {
 }
 const _bv = new THREE.Vector3(), _bu = new THREE.Vector3(0, 1, 0);
 function updateBeams(t) {
-  seaTick(t); riverTick(t); arenaDecoTick(t); sub4Tick(t); lh5Tick(t);
+  seaTick(t); riverTick(t); arenaDecoTick(t); sub4Tick(t); lh5Tick(t); speaker6Tick(t);
   if (!ARENA.beams || !ARENA.g || !ARENA.g.visible) return;
   for (const b of ARENA.beams) {
     const an = b.ph + t * b.sp + Math.sin(t * 0.7 + b.ph) * 0.25, r = 19 + Math.sin(t * 0.43 + b.ph * 2) * 6;
@@ -7568,13 +7699,156 @@ function lh5Tick(t) {
   const on = Math.floor(t * 0.5) % 2 === 0 && (t * 0.5) % 1 < 0.35; LH5.lamp.material.color.set(on ? '#ff7a5a' : '#4a1a12'); LH5.beam.intensity = on ? 34 : 0;
 }
 
+// ================= 목함지뢰: 가까이 가거나 손전등에 비치면 보임 · 쏘면 안전하게 제거 · 밟으면 폭발
+const FMINE = { list: [], cleared: 0, blown: 0 };
+function fmineMesh() {
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.13, 0.24), mat('#7a5a34', { roughness: 0.9 })); box.position.y = 0.04; box.rotation.y = rand(0, 3); g.add(box);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.03, 0.26), mat('#5e4426', { roughness: 0.9 })); lid.position.y = 0.12; lid.rotation.y = box.rotation.y + 0.04; g.add(lid);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.56, 24), new THREE.MeshBasicMaterial({ color: '#ff3a2a', transparent: true, opacity: 0, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring); g.userData.ring = ring;
+  scene.add(g); return g;
+}
+function fmineAdd(x, z) {
+  const a = newActor({ type: 'fmine', name: '목함지뢰', x, z, team: FOE, hp: 1, maxhp: 1, r: 0.01, static: true, cd: 99, yaw: 0 });
+  a.ch = { root: fmineMesh(), model: null, mixer: null, holder: null, lockT: 0, mats: [], actions: {} }; a.ch.root.position.set(x, 0, z); a.ch.root.visible = false; a.seen = false; a.hid = true;
+  FMINE.list.push(a); return a;
+}
+// 방어전: 주공 방향 길목에 n개
+function fmineD(n, near) {
+  const fr = (D.fronts && D.fronts.length ? D.fronts : ['N']);
+  for (let i = 0; i < n; i++) { const f = fr[i % fr.length], [x, z] = rotP(rand(-2.6, 2.6), -rand(near ? 13.4 : 14.5, near ? 18 : 25), FRONT_ANG[f]); fmineAdd(x, z); }
+  banner('목함지뢰 매설 흔적', '길목에 지뢰 ' + n + '개 · 가까이 가면 보여요 · 쏴서 제거하세요'); SFX.alarm();
+  if (rl('fmR', 8000)) radio('알파2', '길목에 지뢰 묻은 흔적입니다! 함부로 밟지 마세요!', true);
+}
+function fmineSafe(a, by) {
+  a.removed = true; scene.remove(a.ch.root); FMINE.cleared++;
+  boom(a.x, a.z, 1.2, '#ffcf7a'); dust(a.x, a.z, 1.2);
+  feed(byName(by) + ' ▸ 목함지뢰 제거', 'good'); gainXp(8); if (D.on) D.pts += 0.5;
+  if (rl('fmS', 7000)) radio('알파3', pick(['지뢰 하나 처리했습니다!', '지뢰 제거 확인!', '길 하나 열었습니다!']), true);
+}
+function fmineBlow(a) {
+  a.alive = false; a.removed = true; scene.remove(a.ch.root); FMINE.blown++;
+  boom(a.x, a.z, 2.2, '#ffb25a'); dust(a.x, a.z, 2.4); G.shake = Math.max(G.shake || 0, 0.7); SFX.boom && SFX.boom();
+  for (let i = 0; i < 8; i++) puff(a.x + rand(-0.6, 0.6), 0.2, a.z + rand(-0.6, 0.6), 0.3, 0.9, rand(-1, 1), rand(3, 6), rand(-1, 1), 0.9);
+  for (const q of G.actors) { if (!q.alive || isDown(q) || q.team !== FRIEND) continue; const d = Math.hypot(q.x - a.x, q.z - a.z); if (d < 2.6) hurt(q, q.player ? 62 : 80, 'mine', { kb: [(q.x - a.x) * 4, (q.z - a.z) * 4], stag: 60 }); }
+  banner('목함지뢰 폭발!', '쏴서 먼저 제거하세요 · 빨간 표시를 피해서 움직이세요'); radio('통제실', '지뢰다! 부상자 확인해라!', true);
+}
+function fmineTick(dt) {
+  if (!FMINE.list.length) return;
+  const p = P.a, t = performance.now() / 1000;
+  for (const a of FMINE.list) {
+    if (!a.alive || a.removed) continue;
+    const d = p ? Math.hypot(p.x - a.x, p.z - a.z) : 99;
+    const see = d < 6.5 || (SW.on && flLit(a, true)) || (DOG.d && DOG.d.alive !== false && Math.hypot(DOG.d.x - a.x, DOG.d.z - a.z) < 4);
+    if (see && !a.seen) { a.seen = true; a.hid = false; a.r = 0.6; a.ch.root.visible = true; dnum(a.x, 1.2, a.z, '지뢰!', 'tag gold'); SFX.pin(); if (DOG.d && rl('dogMine', 6000)) feed('군견 번개가 지뢰 냄새를 맡았습니다', 'gold'); }
+    if (a.seen) a.ch.root.userData.ring.material.opacity = 0.35 + Math.sin(t * 6) * 0.25;
+    if (p && p.alive && !VEH.cur && d < 0.7 && !(P.dodge && P.dodge.inv > 0)) fmineBlow(a);
+  }
+}
+function fmineClear() { for (const a of FMINE.list) if (!a.removed) { a.removed = true; a.alive = false; scene.remove(a.ch.root); } FMINE.list.length = 0; FMINE.cleared = 0; FMINE.blown = 0; }
+// ================= 챕터 6 맵: 파주 DMZ — 가운데 대북 확성기 진지, 북쪽 추진철책과 통문·수색로, 그 너머 군사분계선·북측 GP, 남쪽 남방한계선 철책·소초
+const SPK6 = { g: null, ph: 0 };
+function dmzSignTex() {
+  return canvasTex(128, 112, (x, w, h) => {
+    x.clearRect(0, 0, w, h); x.fillStyle = '#c8241c'; x.beginPath(); x.moveTo(w / 2, 6); x.lineTo(w - 6, h - 6); x.lineTo(6, h - 6); x.closePath(); x.fill();
+    x.fillStyle = '#fff'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.fillText('지뢰', w / 2, h - 26);
+  });
+}
+function buildSpeaker6() {
+  const g = new THREE.Group(); g.position.set(0, 0, -1.5); ARENA.g.add(g); SPK6.g = g;
+  const frameM = mat('#3e4a32', { roughness: 0.7, metalness: 0.4 });
+  const face = skin(mat('#ffffff', { roughness: 0.75 }), 'tex6_speaker.webp', { tint: '#ffffff' });
+  const arr = new THREE.Mesh(new THREE.BoxGeometry(6.2, 3.4, 1.2), [frameM, frameM, frameM, frameM, face, face]); arr.position.y = 3.6; arr.castShadow = true; g.add(arr);
+  for (const x of [-2.6, 2.6]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.0, 0.3), frameM); leg.position.set(x, 1.0, 0); g.add(leg); const br = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.4, 0.12), frameM); br.position.set(x * 0.7, 1.0, 0); br.rotation.z = x > 0 ? 0.6 : -0.6; g.add(br); }
+  abox(5.4, 0.5, 2.0, mat('#6f6c62', { roughness: 0.9 }), 0, 0.25, -1.5, 'spk');
+  // 발전기·케이블 드럼·통제 부스
+  abox(1.6, 1.1, 1.0, mat('#4b5a3a', { roughness: 0.6, metalness: 0.3 }), -4.6, 0.55, 1.6, 'gen');
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.5, 14), mat('#7a5a34')); drum.rotation.z = Math.PI / 2; drum.position.set(-3.2, 0.55, 2.8); ARENA.g.add(drum);
+  abox(2.0, 2.2, 2.0, mat('#c9cdb8'), 4.6, 1.1, 2.2, 'booth'); gableRoof(2.5, 2.5, 0.5, a2Mat(slateTex([1, 1])), 4.6, 2.2, 2.2);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.42), new THREE.MeshBasicMaterial({ map: signTex('확성기 진지', '#2b3a22', '#f2e6b8') })); sg.position.set(0, 1.0, -0.86); ARENA.g.add(sg);
+}
+function speaker6Tick(t) {
+  if (ARENA.act !== 6 || !SPK6.g || !ARENA.g || !ARENA.g.visible) return;
+  SPK6.g.position.y = Math.max(0, Math.sin(t * 9) * 0.006);
+}
+function buildArena6() {
+  ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.act = 6; ARENA.flag = null;
+  // 땅: 8월 DMZ 짙은 풀밭
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(132, 132), skin(mat('#4f6a37', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#7a9a56' }));
+  g.rotation.x = -Math.PI / 2; g.position.y = -0.004; g.receiveShadow = true; ARENA.g.add(g);
+  // 수색로·작전도로 (흙길)
+  const dirt = grainTex('#7a6a50', 2600, '#b0a080', '#41372a', [1, 4]);
+  const road = (w, len, x, z, alongX) => { const t = dirt.clone(); t.needsUpdate = true; t.repeat.set(w / 8, len / 8); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), a2Mat(t)); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
+  road(5, 38, 0, -28.5, false); road(7, 38, 0, 28.5, false); road(5, 38, -28.5, 0, true); road(5, 38, 28.5, 0, true);
+  road(4, 70, 0, -21, true);
+  const yard = new THREE.Mesh(new THREE.CircleGeometry(CORE.r + 2.6, 48), a2Mat(grainTex('#7d7462', 2600, '#b2a88e', '#453e32', [5, 5])));
+  yard.rotation.x = -Math.PI / 2; yard.position.y = 0.018; yard.receiveShadow = true; ARENA.g.add(yard);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(CORE.r - 0.12, CORE.r + 0.12, 96), new THREE.MeshBasicMaterial({ color: '#4fb6ff', transparent: true, opacity: 0.38, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ARENA.g.add(ring);
+  buildSpeaker6();
+  // 모래주머니·거치 기관총
+  const bagAt = (x, z, w, ry) => sandbagWall(x, z, w, ry, true);
+  for (const [x, z, ry] of [[-2.2, -17, 0], [2.6, 17, 0], [-17, 2.2, Math.PI / 2], [17, -2.4, Math.PI / 2]]) bagAt(x, z, 3.2, ry);
+  for (const a of [0.25, 0.75, 1.25, 1.75]) { const ang = a * Math.PI, x = Math.cos(ang) * 14.2, z = Math.sin(ang) * 14.2; bagAt(x, z, 3, -ang + Math.PI / 2); }
+  for (const [x, z, yaw] of [[0, -12.6, Math.PI], [0, 12.6, 0], [-12.6, 0, -Math.PI / 2], [12.6, 0, Math.PI / 2]]) { makeMG(x, z, yaw); const m = MGS.pop(); ARENA.g.add(m.piv.parent); ARENA.mgs.push(m); }
+  // 북쪽 추진철책 (z=-23) + 통문, 남쪽 남방한계선 철책 (z=34)
+  const fenceT = canvasTex(128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(70,72,66,.95)'; x.lineWidth = 1.4; for (let i = -w; i < w * 2; i += 9) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + h, h); x.stroke(); x.beginPath(); x.moveTo(i, h); x.lineTo(i + h, 0); x.stroke(); } x.strokeStyle = 'rgba(150,150,140,.9)'; x.lineWidth = 2; for (const y of [8, 40, 72]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } }, [24, 1]);
+  const fenceM = new THREE.MeshBasicMaterial({ map: fenceT, transparent: true, side: THREE.DoubleSide, depthWrite: false, color: '#c9cdc4' });
+  const signM = new THREE.MeshBasicMaterial({ map: dmzSignTex(), transparent: true, side: THREE.DoubleSide });
+  const postM = mat('#5b5f55'), coil = mat('#9a9c96', { metalness: 0.6, roughness: 0.4 });
+  for (const [x0, x1, z] of [[-66, -2.2, -23], [2.2, 66, -23], [-66, 66, 34]]) {
+    const L = x1 - x0, f = new THREE.Mesh(new THREE.PlaneGeometry(L, 2.6), fenceM); f.position.set((x0 + x1) / 2, 1.3, z); ARENA.g.add(f);
+    for (let x = x0; x <= x1; x += 4) { abox(0.12, 2.8, 0.12, postM, x, 1.4, z); if (Math.random() < 0.35) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.54), signM); s.position.set(x + 2, 1.5, z + 0.05); ARENA.g.add(s); } }
+    const c = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 4, 10), coil); for (let x = x0; x < x1; x += 0.5) { const k = c.clone(); k.position.set(x, 2.75, z); k.rotation.y = Math.PI / 2; ARENA.g.add(k); }
+  }
+  // 통문: 철문 두 짝이 열려 있음
+  const gateM = mat('#6d7068', { metalness: 0.5, roughness: 0.5 });
+  for (const s of [-1, 1]) { abox(0.22, 3.0, 0.22, gateM, s * 2.2, 1.5, -23); const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.3, 0.06), gateM); leaf.position.set(s * 2.9, 1.2, -22.2); leaf.rotation.y = s * 1.1; ARENA.g.add(leaf); }
+  abox(4.6, 0.22, 0.22, gateM, 0, 3.0, -23);
+  const gs = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.4), new THREE.MeshBasicMaterial({ map: signTex('통문', '#2b3a22', '#ffffff') })); gs.position.set(0, 3.3, -22.85); ARENA.g.add(gs);
+  // 군사분계선 표지 (노란 판) · 북측 GP · 북쪽 고지
+  const mdlM = new THREE.MeshBasicMaterial({ map: signTex('군사분계선', '#e8c33a', '#1a1a1a'), side: THREE.DoubleSide });
+  for (const x of [-30, -6, 18, 42]) { abox(0.12, 1.6, 0.12, mat('#555'), x, 0.8, -48); const p = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.42), mdlM); p.position.set(x, 1.5, -47.94); ARENA.g.add(p); }
+  const hillM = a2Mat(grainTex('#3b5530', 3200, '#668a50', '#1a2a12', [3, 3]));
+  for (let i = 0; i < 8; i++) { const x = -48 + i * 13 + rand(-2, 2), z = -60 + rand(-3, 3), s = rand(10, 14); const m = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), hillM); m.scale.y = 0.55; m.position.set(x, -s * 0.18, z); m.receiveShadow = true; ARENA.g.add(m); }
+  { const gpM = a2Glow(a2Mat(concreteTex('#8f9089', false)), 0.12); abox(7, 3.4, 5, gpM, 20, 2.4, -56); abox(1.8, 2.2, 1.8, gpM, 23, 4.8, -56); const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshBasicMaterial({ color: '#b8262a', side: THREE.DoubleSide })); fl.position.set(16.5, 5.6, -56); ARENA.g.add(fl); abox(0.08, 3.2, 0.08, mat('#888'), 15.8, 4.6, -56); }
+  // 남쪽 소초 (구출 지점은 서쪽 고장 난 지프)
+  { const sm = a2Glow(a2Mat(concreteTex('#b5b4a8', true)), 0.14); abox(8, 2.6, 4.4, sm, 10, 1.3, 40, 'so'); abox(8.4, 0.25, 4.8, mat('#6d7068'), 10, 2.7, 40); }
+  const mb = ARENA.bus; const jp = texBox(1.85, 1.8, 3.9, vehicleFaces('jeep2', 'webp'), true); jp.position.set(mb.x, 0.9, mb.z); jp.rotation.y = 0.3; ARENA.g.add(jp);
+  ARENA.obst.push({ x0: mb.x - 1.5, x1: mb.x + 1.5, z0: mb.z - 2.3, z1: mb.z + 2.3, kind: 'bus' });
+  // 이정표
+  for (const [x, z, t] of [[4.6, 22, '남방한계선 ↓'], [-20, 4.6, '수색로 ←'], [3.6, -19.6, '통문 · 수색로 ↑'], [20, -4.6, '→ GP']]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.45), new THREE.MeshBasicMaterial({ map: signTex(t, '#1f5a3a', '#ffffff') })); m.position.set(x, 1.8, z + 0.05); ARENA.g.add(m); abox(0.1, 1.6, 0.1, mat('#666'), x, 0.8, z); }
+  // 나무: DMZ 숲 (철책 너머는 빽빽)
+  const spots = []; let guard = 0;
+  const free6 = (x, z) => !(Math.abs(x) < 4.5 && Math.abs(z) > 13) && !(Math.abs(z) < 4.5 && Math.abs(x) > 13) && Math.abs(z + 23) > 3.5 && Math.abs(z + 21) > 3 && Math.abs(z - 34) > 3 && !(Math.abs(x - mb.x) < 3.5 && Math.abs(z - mb.z) < 4.5) && Math.hypot(x, z) > CORE.r + 6 && !(x > 4 && x < 16 && z > 36);
+  while (spots.length < 190 && guard++ < 6000) {
+    const x = rand(-50, 50), z = rand(-54, 46), wild = z < -25 || Math.abs(x) > 24;
+    if (!wild && Math.random() < 0.65) continue;
+    if (free6(x, z) && arenaFree(x, z, 1)) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(6, 10) });
+  }
+  for (const sp of spots) if (Math.abs(sp.x) < 34 && Math.abs(sp.z) < 34) ARENA.trees.push({ x: sp.x, z: sp.z, r: 0.5 });
+  buildTrees(spots, 'def', 'tex3_trees.webp', '#c8d6b8');
+  // 키 큰 풀·덤불
+  const fl = [], fx = () => (Math.random() < 0.5 ? -1 : 1);
+  for (let d = 0; d < 360; d += 9) { const ad = d % 90; if (ad < 22 || ad > 68) continue; const an = d * Math.PI / 180, r = rand(16.3, 17.3), x = Math.cos(an) * r, z = Math.sin(an) * r; if (arenaFree(x, z, 0.9)) fl.push({ x, z, v: 0, h: rand(1.8, 2.5), fx: fx() }); }
+  for (let i = 0; i < 150; i++) { const x = rand(-34, 34), z = rand(-46, 34); if (free6(x, z) && arenaFree(x, z, 0.6)) fl.push({ x, z, v: 1 + Math.floor(Math.random() * 3), h: rand(1.3, 2.4), fx: fx() }); }
+  buildBillboards('tex3_flora.webp', fl, '#d0dcc0');
+  arenaBeams([[-3.4, -1.5, 0.16, 0.6], [3.4, -1.5, -0.14, 3.6]]);
+  ADECO.bodies.length = 0; ADECO.helis.length = 0;
+  arCtx(() => {
+    for (const [x, z, yaw] of [[-5.2, 2.0, 0.2], [2.4, 4.2, -0.3], [-1.4, -20.6, Math.PI]]) arBody('swat', SKIN.unit.rifle, x, z, yaw, 'aim', 'k1a');
+    for (let i = 0; i < 12; i++) decal(pick([0, 1, 3]), rand(-24, 24), rand(-20, 28), rand(1.6, 3), null, 0.26, ARENA.g);
+  });
+  arHeli();
+}
+
 function ensureArena() {
   if (ARENA.built && ARENA.act === ACT.id) return;
   if (ARENA.g) scene.remove(ARENA.g);
   for (const m of MAPMESH.def) scene.remove(m); MAPMESH.def.length = 0;
   Object.assign(ARENA, { g: null, obst: [], trees: [], mgs: [], built: false, beams: null, fire: null, poplar: null, poplarM: null, fallStart: 0 });
   ARENA.act = ACT.id;
-  if (ACT.id === 155) buildArena155(); else if (ACT.id === 5) buildArena5(); else if (ACT.id === 4) buildArena4(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
+  if (ACT.id === 155) buildArena155(); else if (ACT.id === 6) buildArena6(); else if (ACT.id === 5) buildArena5(); else if (ACT.id === 4) buildArena4(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
 }
 const SUNO = [-24, -5, 15];
 const SKY_NIGHT = { bg: '#0a0e1c', fn: 42, hs: '#6f7db0', hg: '#171a28', hi: 0.76, sc: '#d0d9ff', si: 1.95, ex: 1.1, day: false };
@@ -7616,6 +7890,7 @@ function announceFronts() {
 function drawRadarArena(X, Y, k) {
   rx.fillStyle = 'rgba(46,84,60,.35)'; rx.fillRect(X(-48), Y(-50), 96 * k, 30 * k);
   if (ACT && ACT.id === 3) { rx.fillStyle = 'rgba(40,110,150,.45)'; rx.fillRect(X(-72), Y(-60), 34 * k, 120 * k); rx.fillStyle = 'rgba(190,190,180,.55)'; rx.fillRect(X(-55), Y(-3.5), 22 * k, 7 * k); rx.fillStyle = 'rgba(255,240,200,.6)'; rx.fillRect(X(-32), Y(-20.3), 64 * k, Math.max(1.5, 0.6 * k)); }
+  if (ACT && ACT.id === 6) { rx.fillStyle = 'rgba(220,220,210,.55)'; rx.fillRect(X(-60), Y(-23.2), 120 * k, Math.max(1.5, 0.5 * k)); rx.fillStyle = 'rgba(255,215,60,.6)'; rx.fillRect(X(-60), Y(-48.2), 120 * k, Math.max(1.5, 0.4 * k)); for (const m of FMINE.list) if (m.alive && m.seen) { rx.fillStyle = '#ff3a2a'; rx.fillRect(X(m.x) - 2, Y(m.z) - 2, 4, 4); } }
   if (ACT && ACT.id === 5) { rx.fillStyle = 'rgba(40,110,170,.45)'; rx.fillRect(X(38), Y(-60), 30 * k, 120 * k); rx.fillStyle = 'rgba(130,126,118,.4)'; rx.fillRect(X(27), Y(-60), 11 * k, 120 * k); rx.fillStyle = 'rgba(70,74,80,.55)'; rx.fillRect(X(18.5), Y(-60), 6 * k, 120 * k); rx.fillStyle = 'rgba(170,168,160,.7)'; rx.fillRect(X(32), Y(24.3), 26 * k, 3.4 * k); for (const b of BOATS) if (b.alive) { rx.fillStyle = b.boat && b.boat.semi ? '#ff2a2a' : '#ff6a4a'; const w = b.boat && b.boat.semi ? 14 : 6; rx.fillRect(X(b.x) - w / 2, Y(b.z) - 2, w, 4); } }
   if (ACT && ACT.id === 4) { rx.fillStyle = 'rgba(40,110,170,.45)'; rx.fillRect(X(38), Y(-60), 30 * k, 120 * k); rx.fillStyle = 'rgba(150,145,135,.35)'; rx.fillRect(X(28), Y(-60), 10 * k, 120 * k); rx.fillStyle = 'rgba(70,74,80,.55)'; rx.fillRect(X(20.3), Y(-60), 6.5 * k, 120 * k); rx.fillStyle = '#1a1c20'; rx.fillRect(X(39), Y(SUB4.z - 1.6), 18 * k, 3.2 * k); rx.strokeStyle = '#ff6a4a'; rx.lineWidth = 1; rx.strokeRect(X(39), Y(SUB4.z - 1.6), 18 * k, 3.2 * k); for (const b of BOATS) if (b.alive) { rx.fillStyle = '#ff6a4a'; rx.fillRect(X(b.x) - 3, Y(b.z) - 2, 6, 4); } }
   if (ACT && ACT.id === 2) { rx.fillStyle = 'rgba(40,110,170,.45)'; rx.fillRect(X(38), Y(-60), 30 * k, 120 * k); rx.fillStyle = 'rgba(190,170,120,.35)'; rx.fillRect(X(30), Y(-60), 8 * k, 120 * k); for (const b of BOATS) if (b.alive) { rx.fillStyle = '#ff6a4a'; rx.fillRect(X(b.x) - 3, Y(b.z) - 2, 6, 4); } }
@@ -8858,7 +9133,7 @@ function updateHud() {
   $('lvN').textContent = 'Lv.' + R.lv; $('xpBar').firstChild.style.width = (R.xp / xpNeed(R.lv) * 100) + '%'; $('ilvN').textContent = '아이템 레벨 ' + itemLevel().toFixed(1) + ' · ' + DIFF[R.diff].n; const sf = spFree(); $('spN').textContent = sf > 0 ? '스킬 포인트 ' + sf + ' · [I] 재정비' : '[I] 재정비';
   $('kiaN').textContent = G.kia; $('killN').textContent = G.kills; $('gateN').textContent = Math.round(G.gate) + '%';
   $('gateMini').firstChild.style.width = G.gate + '%';
-  $('foeN').textContent = G.actors.filter((x) => x.alive && x.team === FOE && x.type !== 'mortar' && !x.hid).length;
+  $('foeN').textContent = G.actors.filter((x) => x.alive && x.team === FOE && x.type !== 'mortar' && x.type !== 'fmine' && !x.hid).length;
   const S = STEPS[M.step >= 0 ? M.step : Math.max(0, M.next - 1)];
   const rows = D.on ? defObjs() : SW.on ? swObjs() : M.step >= 0 ? S.objs() : [['다음 작전 준비 중', Math.ceil(Math.max(0, M.gap)) + '초', '']];
   if (D.on) { const tt = defTitle(); if ($('objTitle').textContent !== tt) $('objTitle').textContent = tt; updateSquadDef(); updateWaveChip(); }
@@ -9008,7 +9283,7 @@ function tick(dt) {
     p.x -= dx / d * push * wp; p.z -= dz / d * push * wp; q.x += dx / d * push * wq; q.z += dz / d * push * wq;
   }
   G.actors = G.actors.filter((a) => !a.removed);
-  updateBullets(dt); updateNades(dt); updateTeles(dt); updateFx(dt); updateFlare(dt); updateRadio(dt); if (D.on) updateDefense(dt); else if (SW.on) swTick(dt); else updateMission(dt); updateZones(dt); smokeTick(dt); xfxTick(dt); flTick(dt); updateLoot(dt);
+  updateBullets(dt); updateNades(dt); updateTeles(dt); updateFx(dt); updateFlare(dt); updateRadio(dt); fmineTick(dt); if (D.on) updateDefense(dt); else if (SW.on) swTick(dt); else updateMission(dt); updateZones(dt); smokeTick(dt); xfxTick(dt); flTick(dt); updateLoot(dt);
   for (const m of G.meds) { m.t += dt; m.m.rotation.y += dt * 2; m.m.position.y = 0.35 + Math.sin(m.t * 3) * 0.08; if (D.on && m.t > 30) { m.dead = true; scene.remove(m.m); } }
   if (D.on) { G.meds = G.meds.filter((m) => !m.dead); for (const d of G.decals) { d.userData.t = (d.userData.t || 0) + dt; if (d.userData.t > 22) d.material.opacity = Math.max(0, 0.7 * (1 - (d.userData.t - 22) / 6)); if (d.userData.t > 28) { scene.remove(d); d.userData.gone = true; } } G.decals = G.decals.filter((d) => !d.userData.gone); }
 }
@@ -9020,7 +9295,7 @@ function frame() {
   P.hm -= raw; P.hmK -= raw; P.streakT -= raw;
   muzzle.intensity *= Math.exp(-raw * 28); for (const l of EMZ) l.intensity *= Math.exp(-raw * 30); pFlashT -= raw; if (pFlash.visible && pFlashT <= 0) pFlash.visible = false;
   if (G.state === 'play') {
-    MUS.want = G.boss ? 2 : G.actors.filter((x) => x.alive && x.team === FOE && !x.hid).length >= 3 ? 1 : 0;
+    MUS.want = G.boss ? 2 : G.actors.filter((x) => x.alive && x.team === FOE && !x.hid && !x.static).length >= 3 ? 1 : 0;
     musicTick(); updateCas(raw);
     for (const g of MGS) g.ring.visible = !P.mg && !!P.a && Math.hypot(g.x - P.a.x, g.z - P.a.z) < 9;
     let left = raw * G.timeScale * (G.slowT > 0 ? G.slowK : 1), n = 0;
@@ -9141,6 +9416,34 @@ ACTS[5] = { id: 5, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, snow: false, kick: '�
   sky: { bg: '#080c18', fn: 40, hs: '#6e7cab', hg: '#151a26', hi: 0.85, sc: '#c8d3f2', si: 1.4, ex: 1.16, day: false },
   intro: '알파1, 임포소초다. 초병이 앞바다에서 괴선박을 잡았다. 그믐밤이라 아무것도 안 보인다. 탐조등 켜고 바다 쪽부터 막아라.', winH: '임포소초 <span>사수</span>', bossDown: '침투조 지휘관 제압', histHead: '실제 여수 반잠수정 사건', histEnd: HIST_END5,
   waves: WAVES_A5, hist: HIST_A5, counters: {}, fname: FRONT_NAME_A5, fronts: WAVE_FRONTS_A5 };
+// ---- 챕터 6 · 작전명 통문: 2015.8.4 파주 DMZ 목함지뢰 → 확성기 방송 재개 → 8.20 포격. 가운데 대북 확성기 진지를 지킴
+const WAVES_A6 = [
+  { name: '통문 지뢰', intel: '길목마다 목함지뢰 · 가까이 가면 보여요, 쏴서 제거 · 북쪽 통문으로 수색조', build() {
+    devt(0.4, () => { fmineD(6); radio('통제실', '알파, 통문 아래에서 지뢰가 터졌다. 놈들이 길목마다 지뢰를 묻었다. 발밑 확인하고 막아라!', true); });
+    dpack(2, 10, 'north', 0.3); dsch(4, 'rifle', 'north'); dsch(8, 'rifle', 'nw'); dpack(10, 10, 'north', 0.25); devt(15, () => fmineD(4, true)); drun(16, 4, 'north'); dsch(18, 'nader', 'north'); dpack(22, 12, 'ne', 0.25); dsch(24, 'rifle', 'north'); } },
+  { name: '포격 도발', intel: '북측 고사포 진지가 확성기를 노립니다 · 진지를 부숴야 끝납니다 · 지뢰 주의', build() {
+    devt(0, () => { mortarD(0); banner('북한군 포격', '확성기를 노리고 고사포·평곡사포 사격'); radio('통제실', '북측에서 확성기를 노리고 포를 쏜다! 진지를 찾아 부숴라!', true); });
+    dsch(0.2, 'rifle', '@0'); dsch(0.2, 'nader', '@0'); dsch(3, 'sniper', 'ridgeE'); dpack(2, 16, 'north', 0.22); devt(6, () => fmineD(4)); drun(10, 5, 'north');
+    devt(14, () => mortarD(1)); dsch(14.2, 'rifle', '@1'); dpack(16, 14, 'nw', 0.22); dsch(18, 'shield', 'north'); dpack(22, 16, 'north', 0.2); } },
+  { name: '수색대 지휘관', intel: '지휘관을 잡으면 승리 · 파란 돌진은 [E] 카운터 · 길목 지뢰 주의', boss: true, build() {
+    devt(2, () => { spawnEnemy('boss', [0, -32]); $('bossName').textContent = '북한군 수색대 지휘관'; radio('통제실', '북한군 수색대 지휘관이 통문 쪽으로 온다! 놈만 잡으면 끝이다!'); banner('북한군 수색대 지휘관 출현', '파란빛 돌진은 [E] 카운터 · 지뢰를 밟지 않게 조심하세요'); });
+    devt(1, () => fmineD(5, true)); dpack(1, 14, 'north', 0.2); drun(6, 6, 'north'); devt(12, () => fmineD(3)); } }
+];
+const FRONT_NAME_A6 = { N: '북쪽 통문·수색로', E: '동쪽 GP 쪽', S: '남쪽 남방한계선', W: '서쪽 수색로' };
+const WAVE_FRONTS_A6 = [null, ['N'], ['N', 'E', 'W'], ['N', 'E', 'W']];
+// 챕터 6 기록: 서울신문(2015.8.10~11)·노컷뉴스·데일리안 보도 기준
+const HIST_A6 = [
+  ['2015년 8월 4일 오전 7시 35분', '파주 DMZ 추진철책 통문. 수색작전을 나가던 1사단 수색대 앞에서 목함지뢰가 터졌다. 하사 2명이 크게 다쳤다.'],
+  ['통문 바로 아래', '조사 결과 북한군이 군사분계선을 넘어와 우리 군이 지나는 통문 아래에 목함지뢰를 일부러 묻은 것으로 밝혀졌다.'],
+  ['8월 10일 오후 5시', '군은 보복 조치로 대북 확성기 방송을 다시 켰다.'],
+  ['8월 20일 · 8월 25일', '북한이 확성기 쪽으로 포를 쐈고 우리 군은 자주포로 대응했다. 준전시 상태까지 갔던 긴장은 8월 25일 남북 고위급 합의로 가라앉았다.']
+];
+const HIST_END6 = '2015년 8월 4일 오전 7시 35분, 파주 DMZ 추진철책 통문에서 북한군이 몰래 묻은 목함지뢰가 터져 수색대 하사 2명이 크게 다쳤습니다. 군은 대북 확성기 방송을 다시 켰고, 북한은 8월 20일 확성기 쪽으로 포격했습니다. 우리 군이 자주포로 대응하며 긴장이 최고조에 달했지만, 8월 25일 남북 고위급 접촉에서 북한이 부상에 유감을 표하는 합의가 나왔습니다.';
+const STORY_DEF6 = '2015년 8월 4일 아침, 파주 DMZ 추진철책 통문을 나서던 수색대 앞에서 북한군이 몰래 묻은 목함지뢰가 터졌습니다. 군은 대북 확성기를 다시 켰고, 북한은 그 확성기를 향해 포를 쐈습니다. 그 여름이 오늘 다시 온다면? 알파 분대는 DMZ의 확성기 진지를 지켜야 합니다. 길목마다 숨겨진 목함지뢰를 찾아 쏴서 제거하고, 포격과 침투를 막아 내세요.';
+ACTS[6] = { id: 6, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, snow: false, kick: '챕터 6 · 작전명 통문', sub: '2015.8.4 · DMZ 목함지뢰 도발', h1: 'DMZ <span>확성기 진지 방어전</span>', hud: '챕터 6 · 확성기 진지 방어', go: '출동 · 확성기 진지 방어전', core: '확성기', story: STORY_DEF6,
+  sky: { bg: '#b4c3c6', fn: 48, hs: '#e2ecf2', hg: '#4f6a3a', hi: 1.2, sc: '#fff0d4', si: 2.0, ex: 0.95, day: true },
+  intro: '알파1, 파주 DMZ다. 통문에서 지뢰가 터졌다. 놈들이 확성기 진지를 노린다. 길목마다 지뢰가 있을 수 있다. 발밑 확인하고 막아라.', winH: '확성기 진지 <span>사수</span>', bossDown: '북한군 수색대 지휘관 제압', histHead: '실제 DMZ 목함지뢰 도발', histEnd: HIST_END6,
+  waves: WAVES_A6, hist: HIST_A6, counters: {}, fname: FRONT_NAME_A6, fronts: WAVE_FRONTS_A6 };
 ACTS[684] = Object.assign({}, ACTS[1], { id: 684, snow: false, swOnly: true, kick: '특수작전 · 작전명 684', sub: '1971 · 북한 침투', h1: '작전명 <span>684</span>', hud: '특수작전 · 684 북한 침투', go: '출동 · 684 북한 침투', story: '' });
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
 function setAct(id) {
@@ -9211,12 +9514,12 @@ function showInterlude(i) {
 function titleHTML(loading) {
   const nu = nextUnlock();
   const card = (id) => '<button class="actb' + (ACT.id === id ? ' on' : '') + (ACTS[id].swOnly ? ' sp' : '') + '" data-act="act:' + id + '"><b>' + ACTS[id].kick + '</b><span>' + ACTS[id].sub + '</span></button>';
-  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + card(4) + card(5) + '<div class="actb soon"><b>챕터 6 · 제작 예정</b><span>다음 도발 사건</span></div><button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
+  const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + card(4) + card(5) + card(6) + '<div class="actb soon"><b>챕터 7 · 제작 예정</b><span>다음 도발 사건</span></div><button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
   return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts + '<div class="kick">' + ACT.kick + '</div><h1>' + ACT.h1 + '</h1>' +
     '<p>' + (ACT.swOnly ? SW_DEF[ACT.id].story : ACT.story) + '</p>' + charBox() +
     '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + (ACT.swOnly ? '' : '<button class="btn" id="camp"' + (loading ? ' disabled' : '') + '>캠페인 챕터 1 (이전 버전)</button>') + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
-    '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : '') + '</li>' +
+    '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : ACT.id === 6 ? ' · 길목에 <b>목함지뢰</b>가 숨겨져 있어요. 가까이 가면 빨간 표시가 보이고, 쏘면 안전하게 제거돼요' : '') + '</li>' +
     '<li>시작할 때와 단계 사이마다 <b>무전 보급</b>을 두 번 · 3장 중 1장씩 · 분대원·진지·화력 지원·강화</li>' +
     '<li>분대원·진지는 <b>땅을 좌클릭해 배치</b>. 같은 분대원을 또 뽑으면 이병→병장 <b>진급</b></li>' +
     '<li>같은 부대 2·3명이면 <b>시너지</b> · 특전사·해병대·향토방위</li>' +
@@ -9261,6 +9564,7 @@ function pause(on) {
 }
 const curStep = () => (M.step >= 0 ? M.step : Math.max(0, Math.min(STEPS.length - 1, M.next)));
 function clearWorld() {
+  fmineClear();
   for (const a of G.actors) { if (a.ch) removeBody(a.ch); if (a.label) a.label.remove(); }
   for (const b of G.bullets) scene.remove(b.m); for (const t of G.teles) killTele(t); for (const n of G.nades) scene.remove(n.m);
   for (const f of G.fx) { scene.remove(f.m); if (f.L) f.L.intensity = 0; } for (const m of G.meds) scene.remove(m.m);
@@ -10343,7 +10647,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { semiSubD, diveLand, BOATS, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
