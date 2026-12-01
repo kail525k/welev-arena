@@ -7075,7 +7075,7 @@ function arenaGround() {
   const g = new THREE.Mesh(new THREE.PlaneGeometry(132, 132), skin(mat('#c7cfdd', { roughness: 0.95 }), 'tex_snow.jpg', { wrap: 'mirror', rep: [15, 15], tint: '#c4cbd9' }));
   g.rotation.x = -Math.PI / 2; g.position.y = -0.004; g.receiveShadow = true; ARENA.g.add(g);
   const lawnM = skin(mat('#d5dbe6', { roughness: 0.95 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [4, 4], tint: '#c6cddb' });
-  if (ARENA.v1) { const ringC = new THREE.Mesh(new THREE.TorusGeometry(CORE.r + 2.65, 0.14, 6, 72), mat('#a19f98', { roughness: 0.9 })); ringC.rotation.x = Math.PI / 2; ringC.position.y = 0.06; ARENA.g.add(ringC); return; }
+  if (ARENA.v1 || ARENA.act === 12) { const ringC = new THREE.Mesh(new THREE.TorusGeometry(CORE.r + 2.65, 0.14, 6, 72), mat('#a19f98', { roughness: 0.9 })); ringC.rotation.x = Math.PI / 2; ringC.position.y = 0.06; ARENA.g.add(ringC); return; }
   for (const [x0, x1, z0, z1] of [[-34, -5.6, 5.6, 34], [5.6, 34, 13.4, 34], [-34, -5.6, -34, -5.6]]) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), lawnM); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.004, (z0 + z1) / 2); m.receiveShadow = true; ARENA.g.add(m);
   }
@@ -8355,6 +8355,97 @@ const A7N = {
     S: [[[0, 46], [0, 30], [0, 18], [0, 12]]]
   }
 };
+// ================= 챕터 12 맵 (가상 전면전 · 서울 마지막 방어선): 광화문 사거리
+// 가운데 = 이순신 장군 동상(방어 지점), 북 = 광화문광장·세종대왕상·광화문, 남 = 세종대로(시청 방향)·청계광장,
+// 서 = 새문안로·세종문화회관, 동 = 종로·주한 미국대사관·교보빌딩. 길은 실제처럼 네 방향으로 곧게 뻗는다
+function a12Facade(base, cols, rows, lit, trim) {
+  return canvasTex(256, 512, (x, w, h) => {
+    x.fillStyle = base; x.fillRect(0, 0, w, h);
+    const cw = w / cols, rh = h / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { x.fillStyle = Math.random() < lit ? (Math.random() < 0.5 ? '#ffe2a6' : '#cfe6ff') : '#1d2531'; x.fillRect(c * cw + cw * 0.18, r * rh + rh * 0.22, cw * 0.64, rh * 0.56); }
+    if (trim) { x.fillStyle = trim; for (let r = 0; r <= rows; r++) x.fillRect(0, r * rh - 2, w, 4); }
+  });
+}
+function a12Block(w, h, d, x, z, base, cols, rows, lit, kind, trim) {
+  const f = mat('#ffffff', { map: a12Facade(base, cols, rows, lit, trim), roughness: 0.7, emissive: '#ffffff', emissiveIntensity: 0.05 });
+  f.emissiveMap = f.map; const top = mat('#44484f', { roughness: 0.8 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [f, f, top, top, f, f]); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; ARENA.g.add(m);
+  if (kind) ARENA.obst.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, kind });
+  return m;
+}
+function buildArena12() {
+  ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.act = 12; ARENA.bus = { x: -24, z: 30 };
+  arenaGround();
+  const roadM = skin(mat('#30343c', { roughness: 0.75 }), 'tex_road.jpg', { wrap: 'mirror', rep: [1, 6] });
+  const paveM = skin(mat('#b3aea3', { roughness: 0.9 }), 'tex_paving.jpg', { wrap: 'repeat', rep: [6, 14] });
+  const stoneM = skin(mat('#a29d92', { roughness: 0.95 }), 'tex_stonewall.jpg', { wrap: 'repeat', rep: [3, 0.6] });
+  const tileM = skin(mat('#59606d', { roughness: 0.7 }), 'tex_rooftile.jpg', { wrap: 'repeat', rep: [7, 2], tint: '#6f7480' }), redM = mat('#a63a2c', { roughness: 0.7, emissive: '#2a0c08' });
+  const plane = (w, d, m, x, z, y) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); p.rotation.x = -Math.PI / 2; p.position.set(x, y || 0.01, z); p.receiveShadow = true; ARENA.g.add(p); return p; };
+  // 길: 세종대로(남북)·새문안로/종로(동서), 북쪽은 광장 동편 차로
+  a1Seg(-60, 0, 60, 0, 13, roadM); a1Seg(0, 6, 0, 62, 20, roadM); a1Seg(8, -6, 8, -42, 9, roadM);
+  plane(13, 40, paveM, -5.5, -26, 0.014);                  // 광화문광장
+  plane(30, 6, paveM, 0, -46, 0.014);                      // 월대 앞
+  a1Seg(-60, -40, 60, -40, 8, roadM, 0.011);               // 사직로·율곡로 (광화문 앞)
+  for (const z of [-8.4, 8.4]) { const zt = paintTex([], 512, 96, { zebra: 9, wear: 900 }); roadPaint(zt, 0, z, 18, 3, 0); }
+  for (const x of [-12.4, 12.4]) { const zt = paintTex([], 512, 96, { zebra: 9, wear: 900 }); roadPaint(zt, x, 0, 3, 12, 0).material.map.rotation = 0; }
+  // 이순신 장군 동상 (방어 지점 한가운데)
+  abox(3.2, 4.2, 3.2, stoneM, 0, 2.1, 0); abox(4.2, 0.6, 4.2, mat('#8d887e'), 0, 0.3, 0);
+  { const g = mat('#3d4c45', { metalness: 0.6, roughness: 0.4, emissive: '#0b1612' }); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.75, 2.6, 10), g); b.position.set(0, 5.5, 0); ARENA.g.add(b); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), g); hd.position.set(0, 7.1, 0); ARENA.g.add(hd); abox(0.12, 2.6, 0.12, g, 0.7, 6, 0.2); }
+  ARENA.obst.push({ x0: -1.7, x1: 1.7, z0: -1.7, z1: 1.7, kind: 'statue' });
+  // 세종대왕상 (광장 가운데)
+  abox(4.6, 1.6, 4.6, stoneM, -5.5, 0.8, -22, 'statue'); { const g = mat('#b8964a', { metalness: 0.7, roughness: 0.35, emissive: '#2a1e08' }); abox(2.4, 1.8, 2, g, -5.5, 2.5, -22); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), g); hd.position.set(-5.5, 3.8, -22); ARENA.g.add(hd); }
+  // 광장 분수(물줄기 바닥)
+  for (let z = -36; z < -8; z += 2.2) { const f = new THREE.Mesh(new THREE.CircleGeometry(0.35, 12), new THREE.MeshBasicMaterial({ color: '#9fd4ff', transparent: true, opacity: 0.5 })); f.rotation.x = -Math.PI / 2; f.position.set(-11, 0.02, z); ARENA.g.add(f); }
+  // 광화문: 석축 홍예문 3칸 + 2층 문루 (북쪽 끝)
+  abox(9, 5, 5, stoneM, -12, 2.5, -50, 'wall'); abox(9, 5, 5, stoneM, 12, 2.5, -50, 'wall'); abox(3, 5, 5, stoneM, -4, 2.5, -50, 'wall'); abox(3, 5, 5, stoneM, 4, 2.5, -50, 'wall');
+  abox(33, 1.2, 5.4, stoneM, 0, 5.6, -50); abox(20, 2.4, 4.4, redM, 0, 7.4, -50); gableRoof(24, 7.4, 1.6, tileM, 0, 8.6, -50); abox(15, 1.4, 3.4, redM, 0, 10.6, -50); gableRoof(18, 6, 1.8, tileM, 0, 11.3, -50);
+  for (let x = -60; x < -16.5; x += 12) abox(Math.min(12, -16.5 - x), 3.2, 1.4, stoneM, x + Math.min(12, -16.5 - x) / 2, 1.6, -50);
+  for (let x = 16.5; x < 60; x += 12) abox(12, 3.2, 1.4, stoneM, x + 6, 1.6, -50);
+  const gm = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: signTex('光化門', '#2a2016', '#e6c77a', 320, 80) })); gm.position.set(0, 6.6, -47.24); ARENA.g.add(gm);
+  for (const x of [-8, 8]) { abox(1, 1.2, 1.8, stoneM, x, 0.6, -45); abox(0.9, 1.1, 1.4, mat('#c9c2b2'), x, 1.75, -45); }
+  // 북서: 세종문화회관 (흰 기둥 줄), 북동: 주한 미국대사관·KT 빌딩
+  a12Block(18, 9, 16, -27, -26, '#e8e3d6', 6, 6, 0.25, 'hall', '#cfc8b8');
+  for (let z = -33; z <= -19; z += 2.4) abox(0.7, 8, 0.7, mat('#f1ede4'), -17.6, 4, z);
+  { const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.8), new THREE.MeshBasicMaterial({ map: signTex('세종문화회관', '#f2eee2', '#2a2a2a', 400, 72) })); s.position.set(-17.95, 7.4, -26); s.rotation.y = Math.PI / 2; ARENA.g.add(s); }
+  a12Block(12, 14, 14, 24, -28, '#c7c2b6', 5, 9, 0.35, 'hall', '#b0aa9c');
+  abox(0.2, 2, 18, mat('#2a2d33', { metalness: 0.5 }), 17.6, 1, -28, 'fence');
+  { const s = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.6), new THREE.MeshBasicMaterial({ map: signTex('U.S. EMBASSY', '#1c2a4a', '#ffffff', 360, 64) })); s.position.set(17.45, 2.4, -24); s.rotation.y = -Math.PI / 2; ARENA.g.add(s); }
+  a12Block(10, 22, 12, 38, -24, '#5d6670', 6, 14, 0.5, 'hall');
+  // 남동: 교보생명빌딩 + 광화문글판, 남서: 광화문 빌딩들, 청계광장
+  a12Block(16, 18, 14, 25, 17, '#4a3a2e', 6, 11, 0.45, 'hall', '#3a2c22');
+  { const t = canvasTex(1024, 256, (x, w, h) => { x.fillStyle = '#f3efe4'; x.fillRect(0, 0, w, h); x.fillStyle = '#2b3a55'; x.font = '700 58px "Noto Sans KR", sans-serif'; x.textAlign = 'center'; x.fillText('끝나지 않은 겨울에도', w / 2, 100); x.fillText('봄은 기어이 온다', w / 2, 190); });
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), new THREE.MeshBasicMaterial({ map: t })); b.position.set(16.95, 9, 17); b.rotation.y = -Math.PI / 2; ARENA.g.add(b); }
+  a12Block(14, 12, 12, -25, 16, '#b9b3a6', 5, 8, 0.4, 'hall', '#a59f92'); a12Block(10, 16, 12, -40, 16, '#7a8590', 4, 11, 0.5, 'hall');
+  a12Block(12, 10, 12, -26, -46 + 30, '#cfc9bb', 5, 6, 0.3, null);
+  plane(12, 10, mat('#5b7086', { roughness: 0.2, metalness: 0.4, emissive: '#0d1823' }), 16, 38, 0.02);          // 청계천 시작점 물
+  abox(12.6, 0.4, 0.5, stoneM, 16, 0.2, 32.8); abox(0.5, 0.4, 10.6, stoneM, 9.8, 0.2, 38);
+  // 차벽: 경찰 버스를 사거리 둘레에 세워 엄폐물로
+  const pbusM = [mat('#e9eef5'), mat('#e9eef5'), mat('#c9d1dc'), mat('#c9d1dc'), mat('#2f5fae'), mat('#2f5fae')];
+  for (const [x, z, ry] of [[-15, -8.5, Math.PI / 2], [15, 8.6, Math.PI / 2], [-9, 15, 0], [9.6, -15.5, 0]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.8, 9), pbusM); b.position.set(x, 1.4, z); b.rotation.y = ry; b.castShadow = true; ARENA.g.add(b); const c = Math.abs(Math.sin(ry)); ARENA.obst.push({ x0: x - (c ? 4.5 : 1.25), x1: x + (c ? 4.5 : 1.25), z0: z - (c ? 1.25 : 4.5), z1: z + (c ? 1.25 : 4.5), kind: 'bus' }); }
+  const bus = texBox(2.5, 2.9, 10, vehicleFaces('bus', 'jpg'), false); bus.position.set(ARENA.bus.x, 1.45, ARENA.bus.z); bus.rotation.y = 0.4; ARENA.g.add(bus);
+  ARENA.obst.push({ x0: ARENA.bus.x - 3, x1: ARENA.bus.x + 3, z0: ARENA.bus.z - 5, z1: ARENA.bus.z + 5, kind: 'bus' });
+  // 방비
+  const bagAt = (x, z, w, ry) => sandbagWall(x, z, w, ry, true);
+  for (const [x, z, w, ry] of [[-3, -12.5, 3, 0], [6, -12.5, 3, 0], [-12.6, 3, 3, Math.PI / 2], [12.6, -3, 3, Math.PI / 2], [-4, 12.6, 3, 0], [4.5, 12.6, 3, 0]]) bagAt(x, z, w, ry);
+  for (const [x, z, yaw] of [[0, -12.6, Math.PI], [0, 12.6, 0], [-12.6, 0, -Math.PI / 2], [12.6, 0, Math.PI / 2]]) { makeMG(x, z, yaw); const m = MGS.pop(); ARENA.g.add(m.piv.parent); ARENA.mgs.push(m); }
+  jersey(-20, -4, Math.PI / 2); jersey(20, 4, Math.PI / 2); drum(-21, 4); drum(21, -4.5, '#6f7a52'); tires(-6, 22, 2); tires(6, -24, 2);
+  // 가로등·신호등
+  const postM = mat('#5d6470', { metalness: 0.55, roughness: 0.45 }), lampM = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
+  [[-11, -14, 1], [13.5, -14, 1], [-11, 14, 1], [11, 14, 1], [-24, -7.5, 0], [24, 7.5, 1], [-11, 30, 0], [11, -34, 1], [-13, -36, 0]].forEach(([x, z, light]) => {
+    abox(0.16, 5, 0.16, postM, x, 2.5, z); const h = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), lampM); h.position.set(x, 5, z); ARENA.g.add(h);
+    if (light) { const L = new THREE.PointLight('#ffc27a', 30, 16, 1.6); L.position.set(x, 4.6, z); ARENA.g.add(L); }
+  });
+  // 가로수(은행나무)와 광장 화단
+  const spots = [];
+  for (const z of [-38, -32, -26, -20, -14]) for (const x of [-13.2, 13.8]) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(5.5, 7) });
+  for (const x of [-46, -38, -30, -22, 22, 30, 38, 46]) for (const z of [-7.8, 7.8]) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(5.5, 7) });
+  for (const z of [16, 24, 32, 40]) for (const x of [-11.6, 11.6]) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(5.5, 7) });
+  buildTrees(spots, 'def', null, '#d7b24a');
+  for (const s of spots) if (Math.abs(s.x) < 36 && Math.abs(s.z) < 36) ARENA.trees.push({ x: s.x, z: s.z, r: 0.4 });
+  for (let i = 0; i < 26; i++) decal(pick([0, 1, 3]), rand(-30, 30), rand(-36, 40), rand(1.6, 3.2), null, 0.5);
+  arenaBeams([[-8.6, -2.6, 0.19, 0.6], [8.6, 2.6, -0.15, 3.6]]);
+  ARENA.g.traverse((o) => { if (o.isMesh && o.castShadow === undefined) o.castShadow = true; });
+}
 function buildArena7N() {
   ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.act = 7; ARENA.poplar = null; ARENA.poplarM = null; ARENA.fallStart = 0; ARENA.v7n = true;
   ARENA.fpaths = A7N.paths; ARENA.bus = { x: -27, z: 9 };
@@ -9275,7 +9366,7 @@ function m12Open() {
   HD.timers.push({ t: 7.5, fn: () => radio('통제실', '전 전선에서 동시에 도발이다! 알파, 여기가 마지막 방어선이다. 서울을 지켜라!') });
 }
 function m12Mid() { banner('전선 붕괴', '고사총·박격포 진지와 탈취 트럭이 한꺼번에 · 진지부터 부수세요'); SFX.alarm(); radio('통제실', '북쪽 능선에 진지가 들어섰다! 트럭도 온다! 진지부터 부숴라!'); }
-function m12Last() { radio('분대장', '1968년에도 여기서 막았다. 오늘도 여기서 끝낸다!'); }
+function m12Last() { radio('분대장', '1968년엔 자하문에서 막았다. 오늘은 광화문에서 끝낸다!'); }
 function m12Objs() {
   const r = [], dn = DRONES9.filter((a) => a.alive && !a.removed).length, bn = BAL10.filter((a) => a.alive && !a.removed).length;
   if (dn || bn) r.push(['하늘', (dn ? '무인기 ' + dn : '') + (dn && bn ? ' · ' : '') + (bn ? '풍선 ' + bn : ''), 'bad']);
@@ -9289,7 +9380,7 @@ function ensureArena() {
   for (const m of MAPMESH.def) scene.remove(m); MAPMESH.def.length = 0;
   Object.assign(ARENA, { g: null, obst: [], trees: [], mgs: [], built: false, beams: null, fire: null, poplar: null, poplarM: null, fallStart: 0, v1: false, v7n: false, fpaths: null });
   ARENA.act = ACT.id;
-  if (ACT.id === 155) buildArena155(); else if (ACT.id === 7) buildArena7N(); else if (ACT.id === 11) buildArena11(); else if (ACT.id === 10) buildArena10(); else if (ACT.id === 9) buildArena9(); else if (ACT.id === 8) buildArena8(); else if (ACT.id === 6) buildArena6(); else if (ACT.id === 5) buildArena5(); else if (ACT.id === 4) buildArena4(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
+  if (ACT.id === 155) buildArena155(); else if (ACT.id === 7) buildArena7N(); else if (ACT.id === 12) buildArena12(); else if (ACT.id === 11) buildArena11(); else if (ACT.id === 10) buildArena10(); else if (ACT.id === 9) buildArena9(); else if (ACT.id === 8) buildArena8(); else if (ACT.id === 6) buildArena6(); else if (ACT.id === 5) buildArena5(); else if (ACT.id === 4) buildArena4(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
 }
 const SUNO = [-24, -5, 15];
 const SKY_NIGHT = { bg: '#0a0e1c', fn: 42, hs: '#6f7db0', hg: '#171a28', hi: 0.76, sc: '#d0d9ff', si: 1.95, ex: 1.1, day: false };
@@ -11045,8 +11136,8 @@ const HIST_A12 = [
   ['2024 그리고 지금', '오물풍선 살포와 남북 연결도로 폭파. 1953년 정전협정으로 총성은 멈췄지만, 전쟁을 끝내는 평화협정은 아직 맺어지지 않았다.']
 ];
 const HIST_END12 = '이 챕터의 전면전은 가상입니다. 하지만 1968년 청와대 습격부터 2024년 남북 연결도로 폭파까지, 1~11챕터가 바탕으로 삼은 사건은 모두 실제로 있었던 일입니다. 1953년 7월 정전협정으로 총성은 멈췄지만 전쟁을 끝내는 평화협정은 아직 맺어지지 않았습니다. 그래서 이 전쟁은 아직 끝나지 않은 전쟁, UNFINISHED WAR입니다.';
-const STORY_DEF12 = '1968년 1월, 북한 124부대는 청와대를 노렸습니다. 그 뒤로 56년 동안 도발은 바다로, 땅 밑으로, 하늘로 자리를 바꿔 가며 이어졌습니다. 만약 그 모든 전장이 한 번에 다시 불붙는다면? 알파 분대는 1968년 그 자리, 청와대 앞에서 서울을 끝까지 지켜야 합니다. 이 챕터는 가상의 전면전입니다.';
-ACTS[12] = Object.assign({}, ACTS[1], { id: 12, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, snow: true, kick: '챕터 12 · UNFINISHED WAR', sub: '가상 · 전 전선 동시 도발', h1: 'UNFINISHED <span>WAR</span>', hud: '챕터 12 · UNFINISHED WAR', go: '출동 · 최후의 방어전', core: '청와대', story: STORY_DEF12,
+const STORY_DEF12 = '1968년 1월, 북한 124부대는 청와대를 노렸습니다. 그 뒤로 56년 동안 도발은 바다로, 땅 밑으로, 하늘로 자리를 바꿔 가며 이어졌습니다. 만약 그 모든 전장이 한 번에 다시 불붙는다면? 알파 분대는 서울 한복판 광화문 사거리, 이순신 장군 동상 앞에 마지막 방어선을 칩니다. 이 챕터는 가상의 전면전입니다.';
+ACTS[12] = Object.assign({}, ACTS[1], { id: 12, nw: 3, vmap: [0, 2, 7, 10], relicAt: 1, snow: true, kick: '챕터 12 · UNFINISHED WAR', sub: '가상 · 전 전선 동시 도발', h1: 'UNFINISHED <span>WAR</span>', hud: '챕터 12 · UNFINISHED WAR', go: '출동 · 최후의 방어전', core: '광화문', story: STORY_DEF12, fname: { N: '북쪽 광화문광장', W: '서쪽 새문안로', E: '동쪽 종로', S: '남쪽 세종대로' },
   sky: { bg: '#1a0f0e', fn: 40, hs: '#c08a6a', hg: '#1c1312', hi: 0.85, sc: '#ffc29a', si: 1.4, ex: 1.12, day: false },
   intro: '알파1, 여기는 서울이다. 전 전선에서 동시에 도발이 시작됐다. 여기가 마지막 방어선이다.', winH: '서울 <span>사수</span>', bossDown: '총공세 지휘관 제압', histHead: '끝나지 않은 전쟁', histEnd: HIST_END12,
   waves: WAVES_A12, hist: HIST_A12, counters: {}, fronts: WAVE_FRONTS_A12, objs: () => m12Objs() });
