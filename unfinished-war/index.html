@@ -11650,6 +11650,26 @@ function buildArena155() {
     const L = new THREE.PointLight('#ffd7a0', 16, 15, 1.6); L.position.set(x, 4.2, z); ARENA.g.add(L); ARENA.lights.push({ L, h, i: 16 });
   }
   for (const [x, z, c, i] of [[-8, 3, '#f4ead6', 13], [8, 3, '#f4ead6', 13], [0, 3.5, '#f4ead6', 9], [0, -2, '#cfe0ff', 16]]) { const L = new THREE.PointLight(c, i, 20, 1.4); L.position.set(x, z === -2 ? 15 : 1.2, z === -2 ? -1 : z); ARENA.g.add(L); ARENA.lights.push({ L, h: null, i }); }
+  // 실제 국회 배치: 앞마당 분수 두 개·해태상, 남쪽 의사당대로와 여의도 빌딩, 동쪽 의원회관, 서쪽 국회도서관, 북쪽 한강
+  { const wtr = new THREE.MeshStandardMaterial({ color: '#7fa6b8', roughness: 0.15, metalness: 0.3, emissive: '#2a4a5a', emissiveIntensity: 0.6 }), rim = mat('#cfcbc0', { roughness: 0.8 });
+    for (const sx of [-15.5, 15.5]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.6, 32), rim); r.position.set(sx, 0.3, 21); ARENA.g.add(r); const w = new THREE.Mesh(new THREE.CircleGeometry(3.05, 32), wtr); w.rotation.x = -Math.PI / 2; w.position.set(sx, 0.62, 21); ARENA.g.add(w);
+      const jet = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2.4, 10, 1, true), new THREE.MeshBasicMaterial({ color: '#dff0ff', transparent: true, opacity: 0.35, depthWrite: false })); jet.position.set(sx, 1.8, 21); ARENA.g.add(jet); ARENA.obst.push({ x0: sx - 3.5, x1: sx + 3.5, z0: 17.5, z1: 24.5, kind: 'wall' }); }
+    const haeM = mat('#c9c4b6', { roughness: 0.85 }); for (const sx of [-7.2, 7.2]) { abox(1.6, 1.2, 2.4, haeM, sx, 0.6, 26.4, 'wall'); const bd = new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 8), haeM); bd.scale.set(1, 1.1, 1.5); bd.position.set(sx, 1.75, 26.4); ARENA.g.add(bd); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), haeM); hd.position.set(sx, 2.5, 27.2); ARENA.g.add(hd); }
+    const asp = grainTex('#2e3134', 2600, '#4a4e53', '#17191b', [24, 2]); const rd = new THREE.Mesh(new THREE.PlaneGeometry(140, 11), a2Mat(asp)); rd.rotation.x = -Math.PI / 2; rd.position.set(0, 0.012, 37); ARENA.g.add(rd);
+    for (let x = -66; x < 66; x += 5) for (const dz of [-2.7, 2.7]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.14), new THREE.MeshBasicMaterial({ color: '#dfe3e8' })); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.02, 37 + dz); ARENA.g.add(l); }
+    { const l = new THREE.Mesh(new THREE.PlaneGeometry(140, 0.24), new THREE.MeshBasicMaterial({ color: '#e0c060' })); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.021, 37); ARENA.g.add(l); }
+    const rs = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.5), new THREE.MeshBasicMaterial({ map: signTex('의사당대로', '#1f5a8a', '#ffffff') })); rs.position.set(9, 3.2, 31.6); rs.rotation.y = Math.PI; ARENA.g.add(rs); abox(0.14, 3.4, 0.14, mat('#555'), 10.9, 1.7, 31.6);
+    const winT = canvasTex(128, 256, (x, w, h) => { x.fillStyle = '#1a1e26'; x.fillRect(0, 0, w, h); for (let yy = 6; yy < h; yy += 12) for (let xx = 6; xx < w; xx += 14) { x.fillStyle = Math.random() < 0.35 ? '#f2d9a0' : '#2a3140'; x.fillRect(xx, yy, 9, 7); } });
+    const twM = new THREE.MeshStandardMaterial({ map: winT, emissive: '#ffffff', emissiveMap: winT, emissiveIntensity: 0.55, roughness: 0.6 });
+    for (const [x, w, d, h] of [[-52, 10, 10, 38], [-36, 14, 9, 26], [-18, 9, 9, 44], [0, 16, 10, 30], [20, 10, 10, 52], [38, 12, 10, 34], [55, 10, 12, 46]]) { const t = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), twM); t.position.set(x, h / 2, 50 + d / 2 + rand(0, 6)); ARENA.g.add(t); }
+    const bm = a2Glow(a2Mat(concreteTex('#c9c6bc', true)), 0.16);
+    abox(14, 10, 30, bm, 44, 5, -4); abox(15, 0.6, 31, mat('#9a978e'), 44, 10.3, -4);
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.6), new THREE.MeshBasicMaterial({ map: signTex('의원회관', '#1c2a44', '#e8edf6') })); s1.position.set(36.9, 3, -4); s1.rotation.y = -Math.PI / 2; ARENA.g.add(s1);
+    abox(16, 8, 18, bm, -44, 4, -6); abox(17, 0.6, 19, mat('#9a978e'), -44, 8.3, -6); const lc = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 2.2, 24), bm); lc.position.set(-44, 9.6, -6); ARENA.g.add(lc);
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.6), new THREE.MeshBasicMaterial({ map: signTex('국회도서관', '#1c2a44', '#e8edf6') })); s2.position.set(-35.9, 3, -6); s2.rotation.y = Math.PI / 2; ARENA.g.add(s2);
+    const rv = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshStandardMaterial({ map: riverTex(), roughness: 0.25, metalness: 0.25, emissive: '#0c1a26', emissiveIntensity: 0.7 })); rv.rotation.x = -Math.PI / 2; rv.position.set(0, 0.02, -78); ARENA.g.add(rv);
+    const nd = new THREE.Mesh(new THREE.PlaneGeometry(200, 7), a2Mat(asp.clone())); nd.rotation.x = -Math.PI / 2; nd.position.set(0, 0.013, -38); ARENA.g.add(nd);
+    for (let x = -60; x <= 60; x += 12) { const l = new THREE.PointLight('#ffd9a0', 8, 12, 1.6); l.position.set(x, 4, -41); ARENA.g.add(l); abox(0.14, 4.2, 0.14, poleM, x, 2.1, -41.5); } }
   // 나무 (늦가을)
   const spots = [];
   for (let i = 0; i < 70; i++) { const side = i % 4, t = rand(-26, 26); const [x, z] = side === 0 ? [t, 27] : side === 1 ? [27, t] : side === 2 ? [-27, t] : [t, -27]; if (Math.hypot(x, z - 29) < 6 || (side === 2 && z > 3 && z < 13) || (x < -14 && z < -14)) continue; spots.push({ x: x + rand(-1, 1), z: z + rand(-1, 1), v: Math.floor(Math.random() * 4), h: rand(6, 9) }); }
