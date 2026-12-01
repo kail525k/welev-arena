@@ -8141,8 +8141,27 @@ function buildArena5() {
   for (let i = 0; i < 14; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), mat('#e8742a', { roughness: 0.5 })); b.position.set(rand(40, 64), 0.12, rand(-30, 18)); ARENA.g.add(b); }
   // 해안도로(돌산로)
   const asph = grainTex('#323437', 2600, '#4f5256', '#1a1b1d', [1, 12]);
-  const coast = new THREE.Mesh(new THREE.PlaneGeometry(6, 150), a2Mat(asph)); coast.rotation.x = -Math.PI / 2; coast.position.set(21.5, 0.014, 0); coast.receiveShadow = true; ARENA.g.add(coast);
-  const ln = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 150), new THREE.MeshBasicMaterial({ color: '#d8b24a' })); ln.rotation.x = -Math.PI / 2; ln.position.set(21.5, 0.02, 0); ARENA.g.add(ln);
+  // 실제 돌산로: 임포항을 따라 내려오다 향일암 오르막으로 휘어 감기는 길
+  const a5Road = (pts, w, mm, y, line) => { const pos = [], uv = [], idx = []; let acc = 0;
+    for (let i = 0; i < pts.length; i++) { const [x, z] = pts[i], [ax, az] = pts[Math.max(0, i - 1)], [bx, bz] = pts[Math.min(pts.length - 1, i + 1)]; let dx = bx - ax, dz = bz - az; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; if (i) acc += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]); pos.push(x - dz * w / 2, y, z + dx * w / 2, x + dz * w / 2, y, z - dx * w / 2); uv.push(0, acc / w, 1, acc / w); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); mm.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mm); m.receiveShadow = true; ARENA.g.add(m); };
+  const smooth = (P) => { const out = []; for (let i = 0; i < P.length - 1; i++) { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]; for (let k = 0; k < 6; k++) { const t = k / 6, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3))); } } out.push(P[P.length - 1]); return out; };
+  { const t = asph.clone(); t.needsUpdate = true; t.repeat.set(1, 1); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    const main = smooth([[21.5, -80], [21.5, -30], [21.8, -6], [21, 10], [17, 19], [9, 24.5], [3.6, 27]]);
+    a5Road(main, 6, a2Mat(t), 0.014); a5Road(main, 0.12, new THREE.MeshBasicMaterial({ color: '#d8b24a' }), 0.02);
+    const up = smooth([[3.6, 40], [10, 45.5], [17, 44], [22, 41.5], [25, 38]]); a5Road(up, 4.2, a2Mat(t.clone()), 0.016); }
+  // 향일암: 남쪽 금오산 벼랑 위 암자 — 거북등 바위 위 법당과 돌계단
+  { const rockM = a2Mat(grainTex('#6a6458', 3000, '#9b9384', '#2f2b25', [2, 2]), { roughness: 0.95 });
+    for (let i = 0; i < 14; i++) { const r = rand(2.2, 4); const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), rockM); m.scale.y = rand(0.6, 1.1); m.position.set(26 + rand(-5, 6), r * 0.35, 36 + rand(-4, 6)); m.rotation.set(rand(0, 3), rand(0, 3), 0); m.castShadow = true; ARENA.g.add(m); }
+    const pf = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 6.4, 2.2, 10), rockM); pf.position.set(28, 1.1, 37.5); pf.castShadow = pf.receiveShadow = true; ARENA.g.add(pf);
+    const wood = mat('#6b3a22', { roughness: 0.8 }), green = mat('#2f6a56', { roughness: 0.7 });
+    abox(6, 2.6, 4, a2Glow(mat('#c9b48e'), 0.15), 28, 3.5, 37.5); for (const dx of [-2.6, -0.9, 0.9, 2.6]) abox(0.3, 2.6, 0.3, wood, 28 + dx, 3.5, 35.4); abox(6.2, 0.35, 0.3, green, 28, 4.7, 35.4);
+    gableRoof(7.4, 5.4, 1.5, mat('#3a3e40', { roughness: 0.7 }), 28, 4.8, 37.5);
+    const lt = new THREE.PointLight('#ffcf8a', 12, 10, 1.6); lt.position.set(28, 3.5, 34.4); ARENA.g.add(lt);
+    for (let i = 0; i < 6; i++) abox(1.8, 0.3, 0.6, mat('#8a857a'), 23.2 - i * 0.2, 0.15 + i * 0.36, 38.8 + i * 0.6);
+    const hs = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.44), new THREE.MeshBasicMaterial({ map: signTex('향일암', '#5a2a1a', '#f4e6c8') })); hs.position.set(22, 1.6, 41); hs.rotation.y = -0.5; ARENA.g.add(hs);
+    ARENA.obst.push({ x0: 22, x1: 34, z0: 32, z1: 43, kind: 'rock' }); }
+
   // 네 갈래 길과 소초 마당
   const dirt = grainTex('#6b6150', 2600, '#a59a80', '#383126', [1, 4]);
   const road = (w, len, x, z, alongX) => { const t = dirt.clone(); t.needsUpdate = true; t.repeat.set(w / 8, len / 8); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), a2Mat(t)); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
@@ -8176,6 +8195,8 @@ function buildArena5() {
   for (const [z0, z1] of [[-46, -22], [-16, -5], [5, 16], [22, 44]]) { const L = z1 - z0; const f = new THREE.Mesh(new THREE.PlaneGeometry(L, 1.8), new THREE.MeshBasicMaterial({ map: fenceT, transparent: true, side: THREE.DoubleSide, depthWrite: false })); f.position.set(26.4, 0.95, (z0 + z1) / 2); f.rotation.y = Math.PI / 2; ARENA.g.add(f); for (let z = z0; z <= z1; z += 4) abox(0.1, 2, 0.1, mat('#5b5f55'), 26.4, 1, z); }
   // 북쪽 임포 마을: 횟집·민박 (함석 지붕)
   const houses = [[-12, -24, 6.4, 4.6, '#d8d6cc', '#3d6fa3', '임포 횟집'], [-20, -31, 5.6, 4.4, '#e0d8c4', '#a6463a', ''], [10.5, -24, 6, 4.6, '#d8d8cc', '#3f7d6a', '바다 민박'], [15.4, -31, 5.4, 4.2, '#e3dccb', '#3d6fa3', ''], [8.5, -35, 5, 4, '#cfc7b2', '#a6463a', '']];
+  const terM = skin(mat('#8a857a'), 'tex_stonewall.jpg', { wrap: 'repeat', rep: [3, 0.4] });
+  for (const [x, z, w, d] of houses) { abox(w + 2.4, 0.7, 0.45, terM, x, 0.35, z + d / 2 + 1.3); abox(0.45, 0.7, d + 2.6, terM, x - w / 2 - 1.2, 0.35, z); }
   for (const [x, z, w, d, wc, rc, nm] of houses) {
     const hm = a2Glow(a2Mat(house4Tex(wc, '#6c6a64')), 0.14);
     abox(w, 2.6, d, hm, x, 1.3, z, 'house'); gableRoof(w + 0.7, d + 0.7, 1.1, mat(rc, { roughness: 0.55, metalness: 0.35 }), x, 2.6, z);
@@ -8201,7 +8222,7 @@ function buildArena5() {
   for (let i = 0; i < 6; i++) { const z = -40 + i * 15, s = rand(10, 14); const m = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), hillM); m.scale.y = 0.65; m.position.set(-54 + rand(-3, 3), -s * 0.15, z); m.receiveShadow = true; ARENA.g.add(m); }
   for (let i = 0; i < 6; i++) { const x = -44 + i * 11 + rand(-2, 2), z = -54 + rand(-4, 3), s = rand(8, 12); const m = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), hillM); m.scale.y = 0.5; m.position.set(x, -s * 0.18, z); ARENA.g.add(m); }
   const spots = []; let guard = 0;
-  const free5 = (x, z) => !(Math.abs(x) < 5.5 && Math.abs(z) > 14) && !(Math.abs(z) < 5 && x < -14) && !(x > -24 && x < 22 && z < -18 && z > -40) && !(Math.abs(x - mb.x) < 3.5 && Math.abs(z - mb.z) < 6.5) && x < 17 && Math.hypot(x, z) > CORE.r + 6;
+  const free5 = (x, z) => !(Math.abs(x) < 5.5 && Math.abs(z) > 14) && !(Math.abs(z) < 5 && x < -14) && !(x > -24 && x < 22 && z < -18 && z > -40) && !(Math.abs(x - mb.x) < 3.5 && Math.abs(z - mb.z) < 6.5) && x < 17 && Math.hypot(x, z) > CORE.r + 6 && !(z > 14 && z < 32 && x > 2 && Math.abs(Math.hypot(x - 2, z - 6) - 19) < 5) && !(z > 33 && z < 50 && x > 2 && x < 30);
   while (spots.length < 160 && guard++ < 5000) {
     const x = rand(-48, 17), z = rand(-50, 46), wild = x < -20 || z < -38;
     if (!wild && Math.random() < 0.6) continue;
