@@ -4363,6 +4363,7 @@ function swEnd(win, why) {
       '<div class="box"><ul class="swrows">' + rows.map(([a, b]) => '<li><span>' + a + '</span><b>' + b + '</b></li>').join('') + '</ul></div>' +
       '<div class="box hist"><h3>' + histHead + '</h3><ul>' + hist.map((t) => '<li>' + t + '</li>').join('') + '</ul><p class="note">' + note + '</p></div>' +
       '<div class="btns"><button class="btn pri" id="swAgain">다시 하기</button><button class="btn" id="swDef">' + other[0] + '</button><button class="btn" id="toTitle">타이틀로</button></div></div>';
+    const nx = win && nextCh(SW.act); if (nx) { $('swAgain').insertAdjacentHTML('beforebegin', '<button class="btn pri" id="chNext">다음 · ' + ACTS[nx].kick + '</button>'); $('swAgain').classList.remove('pri'); $('chNext').onclick = () => goChapter(nx); }
     $('swAgain').onclick = () => swStart(SW.act); $('swDef').onclick = other[1]; $('toTitle').onclick = () => { swExit(); showTitle(); };
   }, win ? 900 : 1600);
 }
@@ -10504,6 +10505,9 @@ ACTS[12] = Object.assign({}, ACTS[1], { id: 12, nw: 3, vmap: [0, 2, 7, 10], reli
   waves: WAVES_A12, hist: HIST_A12, counters: {}, fronts: WAVE_FRONTS_A12, objs: () => m12Objs() });
 ACTS[684] = Object.assign({}, ACTS[1], { id: 684, snow: false, swOnly: true, kick: '특수작전 · 작전명 684', sub: '1971 · 북한 침투', h1: '작전명 <span>684</span>', hud: '특수작전 · 684 북한 침투', go: '출동 · 684 북한 침투', story: '' });
 const TXT0 = { ev: EVENTS.map((e) => ({ t: e.t, d: e.d, a: e.a.map((o) => o.slice()) })), so: Object.fromEntries(Object.entries(SORTIES).map(([k, v]) => [k, { n: v.n, d: v.d, reward: v.reward }])), cd: Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, { n: v.n, d: v.d }])) };
+const CH_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+function nextCh(id) { const i = CH_ORDER.indexOf(id); return i >= 0 && i < CH_ORDER.length - 1 ? CH_ORDER[i + 1] : null; }
+function goChapter(id) { if (SW.on) swExit(); clearWorld(); D.on = false; R.act = id; saveGame(); showTitle(); }
 function setAct(id) {
   ACT = ACTS[id] || ACTS[1];
   WAVES.length = 0; WAVES.push(...ACT.waves);
@@ -10580,7 +10584,7 @@ function titleHTML(loading) {
   const acts = '<div class="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + card(4) + card(5) + card(6) + card(7) + card(8) + card(9) + card(10) + card(11) + card(12) + '<button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button></div>';
   return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts + '<div class="kick">' + ACT.kick + '</div><h1>' + ACT.h1 + '</h1>' +
     '<p>' + (ACT.swOnly ? SW_DEF[ACT.id].story : ACT.story) + '</p>' + charBox() +
-    '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + (ACT.swOnly ? '' : '<button class="btn" id="camp"' + (loading ? ' disabled' : '') + '>캠페인 챕터 1 (이전 버전)</button>') + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
+    '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + '' + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
     '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : ACT.id === 6 ? ' · 길목에 <b>목함지뢰</b>가 숨겨져 있어요. 가까이 가면 빨간 표시가 보이고, 쏘면 안전하게 제거돼요' : ACT.id === 12 ? ' · 1~11챕터의 위협이 한꺼번에 와요. 무인기·풍선은 <b>그림자</b>를 보고 쏘고, 낙하물은 <b>옆에 서서 수거</b>, 고사총은 <b>빨간 띠</b>를 피하세요' : ACT.id === 11 ? ' · 처음엔 <b>빨간 구역(MDL 이남)</b>에 대응 사격 30발. 그다음 <b>폭파조</b>(주황 표시)가 감시탑으로 뛰어요. 설치된 폭약은 <b>옆에 2초 서 있으면 해체</b>돼요' : ACT.id === 10 ? ' · 풍선을 쏘면 <b>그 자리에 낙하물</b>이 떨어져요. 대피소 위가 아니라 <b>논밭 위</b>에서 쏘세요. 그림자가 <b>빨갛게 깜빡이면</b> 곧 타이머가 터져요. 떨어진 낙하물은 <b>옆에 서 있으면 수거</b>돼요' : ACT.id === 9 ? ' · 무인기는 <b>바닥 그림자</b>를 보고 쏘세요. 마우스를 무인기에 대면 자동으로 조준돼요. <b>주황 구역</b>은 민가라 거기서 떨어뜨리면 잔해 피해가 나요. <b>두루미</b>가 발령되면 [G]로 <b>발칸 대공포</b>를 쓸 수 있어요' : ACT.id === 8 ? ' · 북측 <b>고사총 진지</b>가 쏘기 전에 빨간 띠가 깔려요. 피하고 진지를 부수세요. 북쪽 <b>K-6 중기관총</b>은 공이가 부러져 있어요. 옆에 서 있으면 갈아 끼우고 [G]로 쏠 수 있어요' : ACT.id === 7 ? ' · 쓰러진 <b>귀순 병사</b>에게 가서 [G]로 끌고 <b>자유의집</b> 앞까지 데려오세요. 늦을수록 출혈로 위험해져요' : '') + '</li>' +
     '<li>시작할 때와 단계 사이마다 <b>무전 보급</b>을 두 번 · 3장 중 1장씩 · 분대원·진지·화력 지원·강화</li>' +
@@ -10674,7 +10678,7 @@ function endGame(win, why) {
     setTimeout(() => {
       $('ov').hidden = false; $('ov').innerHTML = defResultHTML(win, why, rew, unlock);
       $('again').onclick = () => startDefense(); resultBind(win);
-      if (win && SW_DEF[ACT.id]) { $('again').insertAdjacentHTML('beforebegin', '<button class="btn pri" id="swNext">이어서 · ' + SW_DEF[ACT.id].name + '</button>'); $('swNext').onclick = () => swStart(ACT.id); } $('toTitle').onclick = () => { clearWorld(); D.on = false; showTitle(); };
+      if (win && SW_DEF[ACT.id]) { $('again').insertAdjacentHTML('beforebegin', '<button class="btn pri" id="swNext">이어서 · 소탕전 ' + SW_DEF[ACT.id].name + '</button>'); $('swNext').onclick = () => swStart(ACT.id); } else if (win && nextCh(ACT.id)) { const n = nextCh(ACT.id); $('again').insertAdjacentHTML('beforebegin', '<button class="btn pri" id="chNext">다음 · ' + ACTS[n].kick + '</button>'); $('chNext').onclick = () => goChapter(n); } $('toTitle').onclick = () => { clearWorld(); D.on = false; showTitle(); };
       if ($('harder')) $('harder').onclick = () => { R.diff++; saveGame(); startDefense(); };
     }, win ? 700 : 1500);
     return;
