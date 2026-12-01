@@ -7942,6 +7942,23 @@ function buildArena4() {
   const railM = mat('#b9bcbf', { roughness: 0.4, metalness: 0.6 });
   for (let z = -46; z <= 46; z += 3) abox(0.12, 0.75, 0.12, mat('#6b6e72'), 27.1, 0.37, z);
   { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 92), railM); r.position.set(27.1, 0.62, 0); ARENA.g.add(r); }
+  // 영동선 철길: 안인진~정동진 구간은 바닷가 바로 옆을 달린다 (실제 지형)
+  { const bal = a2Mat(grainTex('#6a645a', 2600, '#958e80', '#38342d', [2, 40])); abox(3.2, 0.3, 150, bal, 30.6, 0.15, 0);
+    const slM = mat('#4a3f33', { roughness: 0.95 }), rlM = mat('#9a9ea3', { roughness: 0.35, metalness: 0.7 });
+    const sl = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.12, 0.26), slM, 200); const dm = new THREE.Object3D();
+    for (let i = 0; i < 200; i++) { dm.position.set(30.6, 0.34, -74 + i * 0.74); dm.updateMatrix(); sl.setMatrixAt(i, dm.matrix); } sl.receiveShadow = true; ARENA.g.add(sl);
+    for (const dx of [-0.72, 0.72]) abox(0.09, 0.14, 150, rlM, 30.6 + dx, 0.45, 0);
+    for (const z of [-40, -12, 16, 44]) { abox(0.2, 6, 0.2, mat('#5e6266'), 32.6, 3, z); abox(0.12, 0.12, 2.4, mat('#5e6266'), 31.8, 5.8, z); }
+    abox(0.06, 0.06, 150, mat('#2a2c2e'), 30.6, 5.6, 0);
+    const ts = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.4), new THREE.MeshBasicMaterial({ map: signTex('영동선', '#24405a', '#ffffff') })); ts.position.set(28.9, 1.1, 6); ts.rotation.y = -Math.PI / 2; ARENA.g.add(ts); abox(0.1, 1.1, 0.1, mat('#555'), 28.9, 0.55, 6); }
+  // 북쪽 안인항: 방파제와 테트라포드, 작은 어선 선착장
+  { const conc = a2Mat(grainTex('#7f7c74', 2200, '#a29f96', '#4a4842', [2, 6]));
+    abox(4, 1.2, 24, conc, 46, 0.6, -50); abox(18, 1.2, 4, conc, 55, 0.6, -38.5); abox(8, 0.7, 3, conc, 42, 0.35, -44);
+    const tpG = new THREE.TetrahedronGeometry(1.1, 0), tpM = mat('#b9b6ac', { roughness: 0.9 });
+    for (let i = 0; i < 40; i++) { const t = Math.random(); const [x, z] = i < 22 ? [48.6 + rand(0, 1.6), -62 + t * 24] : [46 + t * 18, -35.8 + rand(0, 1.4)]; const m = new THREE.Mesh(tpG, tpM); m.position.set(x, 0.6, z); m.rotation.set(rand(0, 6), rand(0, 6), rand(0, 6)); m.castShadow = true; ARENA.g.add(m); }
+    const lh = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 4.4, 12), mat('#c2362e')); lh.position.set(62, 3.3, -38.5); ARENA.g.add(lh); const lt = new THREE.PointLight('#ff5040', 10, 14, 1.6); lt.position.set(62, 5.8, -38.5); ARENA.g.add(lt);
+    const hullM = a2Mat(plankTex(), { roughness: 0.9 }); for (const [x, z, ry] of [[40, -48, 0.1], [42, -52, -0.15], [39.5, -41, 1.4]]) { const h = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.9, 5.2), hullM); h.position.set(x, 0.3, z); h.rotation.y = ry; ARENA.g.add(h); abox(1.2, 1, 1.4, mat('#e8e6e0'), x, 1.2, z + 0.8, null, ry); }
+    const hs = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.4), new THREE.MeshBasicMaterial({ map: signTex('안인항', '#24405a', '#ffffff') })); hs.position.set(38.4, 1.2, -42.4); ARENA.g.add(hs); }
   // 네 갈래 길과 지휘소 마당
   const dirt = grainTex('#6a5f4c', 2600, '#a3977c', '#372f24', [1, 4]);
   const road = (w, len, x, z, alongX) => { const t = dirt.clone(); t.needsUpdate = true; t.repeat.set(w / 8, len / 8); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), a2Mat(t)); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
