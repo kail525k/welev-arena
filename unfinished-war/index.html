@@ -11599,7 +11599,7 @@ const OP_TOOLS = [
 
 // ---------- 지도: 국회 본관(돔)·정문·서문·담장·운동장
 const OPTEX = {};
-function opTex(name, apply) { const base = VOX.base + 'img/'; (OPTEX[name] = OPTEX[name] || fetch(base + name + '.json', { cache: 'force-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => j && new Promise((res) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; res(t); }; im.onerror = () => res(null); im.src = j.d; })).catch(() => null)).then((t) => { if (t && ARENA.act === 155) apply(t); }); }
+function opTex(name, apply) { const base = VOX.base + 'img/'; (OPTEX[name] = OPTEX[name] || fetch(base + name + '.json', { cache: 'force-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => j && new Promise((res) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; res(t); }; im.onerror = () => res(null); im.src = j.d; })).catch(() => null)).then((t) => { if (!t) return; const g = ARENA.g; const go = () => { if (ARENA.act === 155 && ARENA.g === g) apply(t); }; go(); setTimeout(go, 2500); setTimeout(go, 7000); }); }
 function op155Fx(dt) { const F = OP.fx; if (!F || ARENA.act !== 155) return; F.t += dt; const t = F.t;
   for (const b of F.beams) { b.piv.rotation.order = 'YXZ'; b.piv.rotation.set(0.22 + Math.sin(t * 0.37 + b.ph) * 0.12, t * 0.15 + b.ph, 0); }
   for (const s of F.strobes) { const k = ((t * 3.2 + s.ph) % 2) < 1; s.r.visible = k; s.bl.visible = !k; s.L.color.set(k ? '#ff2a2a' : '#2a6cff'); s.L.intensity = 14 + Math.sin(t * 22) * 6; }
@@ -11610,7 +11610,8 @@ function buildArena155() {
   ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.act = 155;
   const g = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), skin(mat('#3b4a35', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#647a56' }));
   g.rotation.x = -Math.PI / 2; g.position.y = -0.004; g.receiveShadow = true; ARENA.g.add(g);
-  const pave = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), skin(mat('#7d7a74', { roughness: 0.9 }), 'tex_paving.jpg', { wrap: 'repeat', rep: [w / 5, d / 5], tint: '#a8a49c' })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.01, z); m.receiveShadow = true; ARENA.g.add(m); };
+  const pave = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), skin(mat('#7d7a74', { roughness: 0.9 }), 'tex_paving.jpg', { wrap: 'repeat', rep: [w / 5, d / 5], tint: '#a8a49c' })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.01, z); m.receiveShadow = true; ARENA.g.add(m); paves.push([m, w, d]); };
+  const paves = []; opTex('op155_plaza', (t) => { for (const [m, w, d] of paves) { const tt = t.clone(); tt.wrapS = tt.wrapT = THREE.RepeatWrapping; tt.repeat.set(w / 7, d / 7); tt.needsUpdate = true; m.material = new THREE.MeshStandardMaterial({ map: tt, roughness: 0.35, metalness: 0.15 }); } });
   pave(26, 30, 0, 14); pave(34, 5, 0, 0.5); pave(60, 5, 0, 22.5); pave(5, 60, -22.5, 0); pave(5, 60, 22.5, 0); pave(60, 5, 0, -22.5);
   // 본관: 흰 화강암, 앞 열주, 돔
   const stone = mat('#d9d6cc', { roughness: 0.8 }), stoneD = mat('#bdb9ae', { roughness: 0.85 });
