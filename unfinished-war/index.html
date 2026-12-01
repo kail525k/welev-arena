@@ -2434,12 +2434,13 @@ const SPAWN = {
   west: () => [-17.2, rand(-33, -15)], east: () => [17.2, rand(-33, -15)], sideW: () => [-17.2, rand(-4, 10)], sideE: () => [17.2, rand(-4, 10)],
   busN: () => [rand(-6, 9), rand(-31, -27)], ridgeW: () => SNIPER_POS[0].slice(), ridgeE: () => SNIPER_POS[1].slice(), road: () => [rand(-2, 2), -16]
 };
+let SPAWN_PATH = null;
 function spawnEnemy(type, zone) {
-  const T = ETYPE[type];
+  const T = ETYPE[type]; SPAWN_PATH = null;
   let x, z, anchor = null;
   if (Array.isArray(zone)) [x, z] = zone;
   else if (zone[0] === '@') { const mt = M.mortars[+zone.slice(1)]; const ang = rand(0, TAU), r = rand(2.6, 3.8); x = mt.x + Math.cos(ang) * r; z = mt.z + Math.sin(ang) * r; if (D.on) { const dd = Math.hypot(mt.x, mt.z) || 1, kk = rand(2, 3.6); anchor = { x: mt.x - mt.x / dd * kk + rand(-2, 2), z: mt.z - mt.z / dd * kk + rand(-2, 2) }; } else anchor = { x: mt.x + rand(-2.5, 2.5), z: mt.z + rand(2, 3.6) }; }
-  else if (D.on) { const r = defPos(zone, type); x = r[0]; z = r[1]; anchor = r[2]; }
+  else if (D.on) { const r = defPos(zone, type); x = r[0]; z = r[1]; anchor = r[2]; SPAWN_PATH = r[3] || null; }
   else [x, z] = SPAWN[zone]();
   if (type === 'sniper' && !anchor) anchor = { x, z };
   const hpm = (type === 'boss' ? (D.on ? 0.75 : 1) : (1 + (D.on ? D.wave * 0.07 : Math.max(0, M.step) * 0.1)) * (D.on ? D.mods.hp : 1)) * DIFF[R.diff].hp;
@@ -2449,6 +2450,7 @@ function spawnEnemy(type, zone) {
   if (type === 'shield') { addShieldMesh(a); if (D.on) HST.shield++; }
   if (a.boss) { G.boss = a; a.pi = 0; a.patT = 3; a.phases = [0.62, 0.28]; a.plant = null; a.groggyT = 0; a.counterT = 0; $('boss').hidden = false; SFX.horn(); }
   else addLabel(a, T.grunt ? 'ehp sm' : 'ehp');
+  if (SPAWN_PATH) { a.path = SPAWN_PATH; a.pi = 1; }
   M.list.push(a);
   return a;
 }
@@ -6928,7 +6930,7 @@ function swNav(a, gx, gz) {
 let MAPCUR = 'camp';
 const FRONT_ANG = { N: 0, E: Math.PI / 2, S: Math.PI, W: -Math.PI / 2 };
 const FRONT_NAME = { N: '북쪽 북악산', E: '동쪽 삼청동', S: '남쪽 효자로', W: '서쪽 자하문 고개' };
-const FRONT_NAME_A1 = Object.assign({}, FRONT_NAME), FRONT_NAME_A2 = { N: '북쪽 태백 능선', E: '동쪽 나곡 해안', S: '남쪽 신작로', W: '서쪽 골짜기' }, FRONT_NAME_A3 = { N: '북쪽 군사분계선', E: '동쪽 철책', S: '남쪽 판문점 도로', W: '서쪽 돌아오지 않는 다리' };
+const FRONT_NAME_A1 = { N: '북악산 성곽 암문', E: '삼청동천 돌다리', S: '경복궁 신무문', W: '자하문 고개' }, FRONT_NAME_A2 = { N: '북쪽 태백 능선', E: '동쪽 나곡 해안', S: '남쪽 신작로', W: '서쪽 골짜기' }, FRONT_NAME_A3 = { N: '북쪽 군사분계선', E: '동쪽 철책', S: '남쪽 판문점 도로', W: '서쪽 돌아오지 않는 다리' };
 const FRONT_SHORT = { N: '북쪽', E: '동쪽', S: '남쪽', W: '서쪽' };
 // 단계별 주공 방향 (1~10단계)
 const WAVE_FRONTS_A1 = [null, ['N'], ['N', 'W'], ['E'], ['W'], ['S'], ['W', 'E'], ['N'], ['N'], ['N', 'E', 'S', 'W'], ['N']];
@@ -6952,6 +6954,13 @@ function frontAng() { return FRONT_ANG[pick(D.fronts && D.fronts.length ? D.fron
 // 스케줄에 넣을 때 무리마다 방향 하나를 정해 둠 (한 무리는 같은 길로 옴)
 function defZ(zone) { if (!D.on || typeof zone !== 'string' || !REL_Z.has(zone)) return zone; return { zn: zone, th: frontAng() }; }
 function defPos(zone, type) {
+  const r0 = defPos0(zone, type);
+  if (!ARENA.v1 || !D.on) return r0;
+  const x = r0[0], z = r0[1], f = Math.abs(z) >= Math.abs(x) ? (z < 0 ? 'N' : 'S') : (x < 0 ? 'W' : 'E');
+  const path = pick(A1N.paths[f]), s0 = path[0];
+  return [s0[0] + rand(-1.6, 1.6), s0[1] + rand(-1.6, 1.6), type === 'sniper' ? { x: path[1][0], z: path[1][1] } : r0[2], path];
+}
+function defPos0(zone, type) {
   let zn = zone, th = 0;
   if (zone && typeof zone === 'object') { zn = zone.zn; th = zone.th; } else if (REL_Z.has(zone)) th = frontAng();
   if (SPAWN_ABS[zn]) { const p = SPAWN_ABS[zn](); return [p[0], p[1], type === 'sniper' ? { x: p[0] * 0.6, z: p[1] * 0.6 } : null]; }
@@ -6965,7 +6974,9 @@ function homePt() { return D.on ? ARENA.home : [0, 19]; }
 // 링 바깥 가장 가까운 지점 (적이 노리는 방어선)
 function ringPt(x, z, pad) { const d = Math.hypot(x - CORE.x, z - CORE.z) || 1, r = CORE.r + (pad || 0); return [CORE.x + (x - CORE.x) / d * r, CORE.z + (z - CORE.z) / d * r]; }
 // 적이 원거리에서 갈 곳: 청와대 중심으로, 멀면 자기 쪽 길을 따라
-function defGoal(e) { const L = e.lane * 0.12, d = Math.hypot(e.x, e.z) || 1, px = -e.z / d, pz = e.x / d; return [CORE.x + px * L, CORE.z + pz * L]; }
+function defGoal(e) {
+  if (e.path) { while (e.pi < e.path.length) { const w = e.path[e.pi]; if (Math.hypot(e.x - w[0], e.z - w[1]) < 2.4) e.pi++; else return [w[0] + e.lane * 0.05, w[1]]; } }
+  const L = e.lane * 0.12, d = Math.hypot(e.x, e.z) || 1, px = -e.z / d, pz = e.x / d; return [CORE.x + px * L, CORE.z + pz * L]; }
 
 // ---- 맵 만들기
 function abox(w, h, d, m, x, y, z, block, ry) {
@@ -6982,6 +6993,7 @@ function aroad(w, len, x, z, alongX) {
   m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); return m;
 }
 function arenaClear(x, z) {
+  if (ARENA.v1) return a1Clear(x, z);
   const r = Math.hypot(x, z);
   if (r < 19) return false;
   if (Math.abs(x) < 7 || Math.abs(z) < 7) return false;                                   // 네 길
@@ -7062,6 +7074,7 @@ function arenaGround() {
   const g = new THREE.Mesh(new THREE.PlaneGeometry(132, 132), skin(mat('#c7cfdd', { roughness: 0.95 }), 'tex_snow.jpg', { wrap: 'mirror', rep: [15, 15], tint: '#c4cbd9' }));
   g.rotation.x = -Math.PI / 2; g.position.y = -0.004; g.receiveShadow = true; ARENA.g.add(g);
   const lawnM = skin(mat('#d5dbe6', { roughness: 0.95 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [4, 4], tint: '#c6cddb' });
+  if (ARENA.v1) { const ringC = new THREE.Mesh(new THREE.TorusGeometry(CORE.r + 2.65, 0.14, 6, 72), mat('#a19f98', { roughness: 0.9 })); ringC.rotation.x = Math.PI / 2; ringC.position.y = 0.06; ARENA.g.add(ringC); return; }
   for (const [x0, x1, z0, z1] of [[-34, -5.6, 5.6, 34], [5.6, 34, 13.4, 34], [-34, -5.6, -34, -5.6]]) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), lawnM); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.004, (z0 + z1) / 2); m.receiveShadow = true; ARENA.g.add(m);
   }
@@ -7153,7 +7166,155 @@ function updateBeams(t) {
     b.cone.position.copy(b.o); b.cone.quaternion.setFromUnitVectors(_bu, _bv); b.cone.scale.set(1, L, 1);
   }
 }
+// ================= 챕터 1 맵 (실제 지형): 청와대 본관을 가운데 두고
+// 북 = 북악산 숲과 한양도성 성곽(암문 두 곳), 서 = 자하문로(창의문 고개·청운동 비탈 주택·자하문 검문소),
+// 남 = 청와대로와 경복궁 북쪽 궁장(신무문), 동 = 삼청동천 개울(돌다리 두 곳)과 삼청동 한옥
+// 적은 방향마다 실제 길(산길·도로·문·다리)을 따라 들어온다
+const A1N = {
+  paths: {
+    N: [[[-12, -46], [-8, -40], [-7, -36], [-9, -27], [-4, -16]], [[14, -46], [12, -40], [11, -36], [12, -27], [5, -16]]],
+    W: [[[-18, -50], [-21, -38], [-24, -24], [-24, -4], [-16, 4], [-9, 3]], [[-34, 46], [-28, 24], [-24, 10], [-14, 7], [-9, 4]]],
+    S: [[[-4, 44], [3, 32], [4.5, 25], [4.5, 19], [3, 13]], [[14, 44], [8, 32], [4.5, 25], [4.5, 19], [3, 13]]],
+    E: [[[44, -22], [30, -15], [24, -14], [16, -12], [9, -7]], [[44, 12], [30, 7], [24, 6], [16, 5], [9, 3]]]
+  }
+};
+function a1Seg(x0, z0, x1, z1, w, m, y) {
+  const L = Math.hypot(x1 - x0, z1 - z0), mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, L + w * 0.6), m);
+  mesh.rotation.set(-Math.PI / 2, 0, Math.atan2(x1 - x0, z1 - z0)); mesh.position.set((x0 + x1) / 2, y || 0.012, (z0 + z1) / 2); mesh.receiveShadow = true; ARENA.g.add(mesh); return mesh;
+}
+function a1Clear(x, z) {
+  if (Math.hypot(x, z) < 17) return false;
+  const near = (pts, w) => { for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < w) return true; } return false; };
+  for (const k in A1N.paths) for (const p of A1N.paths[k]) if (near(p, k === 'N' ? 2.6 : 4.2)) return false;
+  if (Math.abs(z - 15.5) < 4.5 && x > -28) return false;            // 청와대로
+  if (Math.abs(z + 38) < 2.2 || (z > 19 && z < 24.5)) return false;  // 성곽·궁장
+  if (x > 16.5 && x < 23.5 && z > -38 && z < 22) return false;       // 삼청동천
+  if (x > 26.5 && x < 33.5) return false;                            // 삼청로
+  if (Math.abs(x - ARENA.bus.x) < 3 && Math.abs(z - ARENA.bus.z) < 7) return false;
+  return true;
+}
+function buildArena1N() {
+  ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.v1 = true;
+  ARENA.bus = { x: -23.6, z: -26 };
+  arenaGround();
+  const roadM = skin(mat('#30343c', { roughness: 0.75 }), 'tex_road.jpg', { wrap: 'mirror', rep: [1, 6] });
+  const dirtM = skin(mat('#cbc3b4', { roughness: 1, transparent: true, opacity: 0.85 }), 'tex_snow.jpg', { wrap: 'mirror', rep: [1, 5], tint: '#d6cbb8' });
+  const stoneM = skin(mat('#a29d92', { roughness: 0.95 }), 'tex_stonewall.jpg', { wrap: 'repeat', rep: [3, 0.6] });
+  const tileM = skin(mat('#4f5663', { roughness: 0.7 }), 'tex_rooftile.jpg', { wrap: 'repeat', rep: [6, 2], tint: '#626977' });
+  const plasterM = mat('#f1ebdc', { roughness: 0.9, emissive: '#2a2620' }), redM = mat('#a63a2c', { roughness: 0.7, emissive: '#2a0c08' }), woodM = mat('#4a3426');
+  // 청와대 앞마당
+  const plaza = new THREE.Mesh(new THREE.CircleGeometry(CORE.r + 2.6, 48), skin(mat('#9a968c'), 'tex_paving.jpg', { wrap: 'mirror', rep: [4, 4] }));
+  plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.018; plaza.receiveShadow = true; ARENA.g.add(plaza);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(CORE.r - 0.12, CORE.r + 0.12, 96), new THREE.MeshBasicMaterial({ color: '#4fb6ff', transparent: true, opacity: 0.38, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ARENA.g.add(ring);
+  buildBlueHouse();
+  // ---- 서쪽 자하문로: 창의문 고개에서 청운동을 지나 효자동으로 휘어 내려간다
+  const W1 = [[-17, -56], [-21, -38], [-24, -24], [-24, 8], [-28, 24], [-35, 52]];
+  for (let i = 0; i < W1.length - 1; i++) a1Seg(...W1[i], ...W1[i + 1], 8, roadM);
+  a1Seg(-24, 6, -12, 4, 6.5, roadM);
+  // 청와대로: 궁장 앞을 동서로
+  a1Seg(-27, 15, 48, 16, 7, roadM);
+  a1Seg(4.5, 16, 4.5, 23, 4.6, skin(mat('#8f8a80'), 'tex_paving.jpg', { wrap: 'mirror', rep: [1, 2] }));
+  // 삼청로 + 북쪽 산길 두 갈래
+  a1Seg(30, -56, 30, 52, 6, roadM);
+  for (const p of A1N.paths.N) for (let i = 0; i < p.length - 1; i++) a1Seg(...p[i], ...p[i + 1], 2.4, dirtM, 0.014);
+  for (const p of A1N.paths.E) a1Seg(p[1][0], p[1][1], p[3][0], p[3][1], 3, skin(mat('#8f8a80'), 'tex_paving.jpg', { wrap: 'mirror', rep: [1, 2] }), 0.014);
+  // ---- 북: 한양도성 성곽 (z=-38), 창의문과 암문 두 곳
+  const capM = mat('#6d6a64', { roughness: 0.9 });
+  const wallSeg = (x0, x1) => { if (x1 - x0 < 0.3) return; abox(x1 - x0, 2.6, 1.6, stoneM, (x0 + x1) / 2, 1.3, -38, 'wall'); for (let x = x0 + 0.5; x < x1 - 0.3; x += 1.25) abox(0.85, 0.55, 1.5, capM, x, 2.88, -38); };
+  const gaps = [[-25.2, -16.8], [-8.6, -5.4], [9.4, 12.6]];
+  let cx = -60; for (const [g0, g1] of gaps) { wallSeg(cx, g0); cx = g1; } wallSeg(cx, 60);
+  // 창의문(자하문): 무지개 문 + 문루
+  abox(1.6, 3.6, 2.4, stoneM, -25.6, 1.8, -38, 'wall'); abox(1.6, 3.6, 2.4, stoneM, -16.4, 1.8, -38, 'wall');
+  abox(10.8, 1.4, 2.6, stoneM, -21, 4.3, -38); abox(9.6, 2.2, 3.6, redM, -21, 6.1, -38); gableRoof(11.4, 5.4, 1.7, tileM, -21, 7.2, -38);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.7), new THREE.MeshBasicMaterial({ map: signTex('彰義門', '#2a2016', '#e6c77a', 256, 72) })); sg.position.set(-21, 5.1, -36.68); ARENA.g.add(sg);
+  for (const x of [-7, 11]) { abox(0.7, 3.2, 2, stoneM, x - 1.9, 1.6, -38, 'wall'); abox(0.7, 3.2, 2, stoneM, x + 1.9, 1.6, -38, 'wall'); abox(4.5, 0.9, 2, stoneM, x, 3.1, -38); }
+  // 북악산: 성곽 뒤로 솟는 산자락 (보기용 경사면)
+  { const geo = new THREE.PlaneGeometry(220, 90, 70, 30); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 85, d = Math.max(0, -40 - z); p.setZ(i, z); p.setY(i, d * 0.55 + Math.max(0, d - 10) * 0.3 + Math.sin(x * 0.11) * Math.min(d, 8) * 0.35 - 0.05); }
+    geo.computeVertexNormals(); const hill = new THREE.Mesh(geo, skin(mat('#8b93a2', { roughness: 1 }), 'tex_snow.jpg', { wrap: 'mirror', rep: [10, 5], tint: '#9aa3b4' })); hill.receiveShadow = true; ARENA.g.add(hill);
+    A1N.hillY = (x, z) => { const d = Math.max(0, -40 - z); return d * 0.55 + Math.max(0, d - 10) * 0.3 + Math.sin(x * 0.11) * Math.min(d, 8) * 0.35; }; }
+  // 성곽 안쪽 숲의 큰 바위
+  const rockM = skin(mat('#9da3ad', { roughness: 0.95 }), 'tex_stonewall.jpg', { wrap: 'mirror', rep: [1, 1], tint: '#a5abb6' });
+  for (const [x, z, s] of [[-17, -30, 2.4], [-1.5, -28, 2.1], [4, -32, 1.8], [20, -29, 2.6], [-15, -21, 1.6], [17, -20, 1.8], [0.5, -22, 1.4], [26, -33, 2]]) {
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rockM); m.scale.y = 0.7; m.position.set(x, s * 0.35, z); m.rotation.y = rand(0, 3); m.castShadow = m.receiveShadow = true; ARENA.g.add(m);
+    const c = new THREE.Mesh(new THREE.DodecahedronGeometry(s * 0.7, 0), mat('#e4e9f1', { roughness: 0.9 })); c.scale.y = 0.3; c.position.set(x, s * 0.72, z); ARENA.g.add(c);
+    ARENA.obst.push({ x0: x - s * 0.8, x1: x + s * 0.8, z0: z - s * 0.8, z1: z + s * 0.8, kind: 'rock' });
+  }
+  // ---- 서: 자하문 검문소와 멈춰 선 버스 (1968년 1월 21일 밤 그 자리)
+  abox(2.6, 2.6, 2.4, mat('#d9dde6'), -18.8, 1.3, -18, 'booth'); abox(3.1, 0.25, 2.9, mat('#3e5aa8'), -18.8, 2.72, -18);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.45), new THREE.MeshBasicMaterial({ map: signTex('자하문 검문소', '#1c3d8f', '#ffffff') })); sign.position.set(-18.8, 2.3, -16.78); ARENA.g.add(sign);
+  abox(7.4, 0.14, 0.14, mat('#ffffff', { map: canvasTex(64, 8, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#f2f2f2' : '#d8342a'; x.fillRect(i * 8, 0, 8, h); } }) }), -23.8, 1.05, -17.4);
+  const bus = texBox(2.5, 2.9, 10, vehicleFaces('bus', 'jpg'), false); bus.position.set(ARENA.bus.x, 1.45, ARENA.bus.z); bus.rotation.y = 0.05; ARENA.g.add(bus);
+  ARENA.obst.push({ x0: ARENA.bus.x - 1.6, x1: ARENA.bus.x + 1.6, z0: ARENA.bus.z - 5.1, z1: ARENA.bus.z + 5.1, kind: 'bus' });
+  // 청운동 비탈 주택: 서쪽으로 갈수록 축대를 쌓아 한 칸씩 높아진다
+  const hcol = ['#d9d1bf', '#c9c3b5', '#d7cbb0', '#bfc4c2', '#d4c4a8'], trims = ['#6e6252', '#5b6470', '#7a5b45'];
+  for (let row = 0; row < 3; row++) for (let z = -34; z < 44; z += rand(7.2, 9)) {
+    const x = -32.5 - row * 8.4 + rand(-0.8, 0.8), y0 = row * 1.1, w = rand(5.4, 6.8), d = rand(5.4, 6.6), h = rand(2.8, 3.6);
+    if (row === 0 && z > 14 && z < 30) continue;
+    const m = mat('#ffffff', { map: house4Tex(pick(hcol), pick(trims)) });
+    if (y0 > 0) abox(w + 1.6, y0, d + 1.6, stoneM, x, y0 / 2, z);
+    abox(w, h, d, m, x, y0 + h / 2, z, row === 0 ? 'house' : null);
+    if (Math.random() < 0.55) gableRoof(w + 0.6, d + 0.8, 1.3, tileM, x, y0 + h, z, Math.PI / 2);
+    else { abox(w + 0.3, 0.25, d + 0.3, mat('#8e8a82'), x, y0 + h + 0.12, z); abox(1.2, 1, 1.2, mat('#3f6fa8'), x + rand(-1.5, 1.5), y0 + h + 0.75, z + rand(-1.5, 1.5)); }
+  }
+  // 효자동 쪽 작은 가게들 (도로 동쪽)
+  for (const [x, z, t] of [[-16.5, -6, '효자 상회'], [-17, 12, '청운 이발'], [-17.5, 26, '자하 약방']]) {
+    abox(4.6, 3, 5.2, mat('#ffffff', { map: house4Tex('#cfc8b6', '#5a4a3a') }), x, 1.5, z, 'shop'); gableRoof(5.2, 5.8, 1.1, tileM, x, 3, z);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.55), new THREE.MeshBasicMaterial({ map: signTex(t, '#f2eee2', '#2a2a2a', 320, 72) })); s.position.set(x - 2.32, 2.4, z); s.rotation.y = -Math.PI / 2; ARENA.g.add(s);
+  }
+  // ---- 남: 경복궁 북쪽 궁장과 신무문
+  const pWallM = skin(mat('#b9a58a', { roughness: 0.95 }), 'tex_stonewall.jpg', { wrap: 'repeat', rep: [4, 0.5], tint: '#b4a084' });
+  const capT = skin(mat('#8a93a3', { roughness: 0.7 }), 'tex_rooftile.jpg', { wrap: 'repeat', rep: [14, 1], tint: '#9aa3b2' });
+  const pw = (x0, x1) => { abox(x1 - x0, 0.9, 1.2, pWallM, (x0 + x1) / 2, 0.45, 22, 'wall'); abox(x1 - x0, 0.8, 1, plasterM, (x0 + x1) / 2, 1.3, 22, 'wall'); gableRoof(x1 - x0, 1.5, 0.35, capT, (x0 + x1) / 2, 1.7, 22); };
+  pw(-22, 1.8); pw(7.2, 60);
+  abox(1.4, 2.8, 2.2, stoneM, 1.4, 1.4, 22, 'wall'); abox(1.4, 2.8, 2.2, stoneM, 7.6, 1.4, 22, 'wall'); abox(7.6, 0.7, 2.4, stoneM, 4.5, 3.15, 22);
+  for (const x of [2.2, 6.8]) abox(0.3, 0.9, 0.3, redM, x, 3.95, 22); gableRoof(8.4, 3.4, 0.9, capT, 4.5, 4.35, 22);
+  for (const x of [1.4, 7.6]) { const L = new THREE.PointLight('#ffb866', 26, 14, 1.6); L.position.set(x, 3.4, 19.8); ARENA.g.add(L); const lan = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffcf8a' })); lan.position.set(x, 3.3, 20.7); ARENA.g.add(lan); }
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.62), new THREE.MeshBasicMaterial({ map: signTex('神武門', '#2a2016', '#e6c77a', 256, 72) })); sm.position.set(4.5, 3.15, 20.78); sm.rotation.y = Math.PI; ARENA.g.add(sm);
+  // 궁 안: 박석 마당과 전각 지붕들
+  const pave = new THREE.Mesh(new THREE.PlaneGeometry(70, 26), skin(mat('#b7b0a2'), 'tex_paving.jpg', { wrap: 'repeat', rep: [12, 5] })); pave.rotation.x = -Math.PI / 2; pave.position.set(6, 0.011, 37); pave.receiveShadow = true; ARENA.g.add(pave);
+  for (const [x, z, w, d] of [[-13, 36, 12, 7], [22, 38, 14, 7], [5, 46, 18, 8]]) { abox(w, 0.9, d, stoneM, x, 0.45, z, 'hall'); abox(w - 1, 3, d - 1.4, redM, x, 2.4, z); gableRoof(w + 1.8, d + 2.2, 2.2, tileM, x, 3.9, z); }
+  // ---- 동: 삼청동천 (석축 개울, 돌다리 두 곳)
+  const wtr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 60), new THREE.MeshStandardMaterial({ map: riverTex(), color: '#9fb6c8', emissive: '#16222c', roughness: 0.12, metalness: 0.25 })); wtr.rotation.x = -Math.PI / 2; wtr.position.set(20, 0.03, -8); ARENA.g.add(wtr); A1N.water = wtr;
+  for (let z = -36; z < 21; z += rand(1.6, 3)) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.18, 0.32), 0), mat('#e9eef5', { roughness: 0.9 })); r.scale.y = 0.5; r.position.set(20 + rand(-1.2, 1.2), 0.06, z); ARENA.g.add(r); }
+  const bank = (x) => { let z0 = -38; for (const [b0, b1] of [[-16, -12], [4, 8]]) { abox(0.7, 0.8, b0 - z0, stoneM, x, 0.3, (z0 + b0) / 2, 'wall'); z0 = b1; } abox(0.7, 0.8, 22 - z0, stoneM, x, 0.3, (z0 + 22) / 2, 'wall'); };
+  bank(17.9); bank(22.1);
+  for (const z of [-14, 6]) { abox(5.4, 0.35, 4, stoneM, 20, 0.12, z); for (const s of [-1, 1]) abox(5.4, 0.5, 0.3, stoneM, 20, 0.5, z + s * 1.95); }
+  // 삼청동 한옥 (삼청로 동쪽·개울과 길 사이)
+  for (const [x, z, f] of [[39, -26, false], [39, -8, false], [39, 22, true], [25.2, -27, false], [25.2, 16, true]]) buildHanok(x, z, f);
+  // ---- 길목 방비: 모래주머니·기관총
+  const bagAt = (x, z, w, ry) => sandbagWall(x, z, w, ry, true);
+  for (const [x, z, w, ry] of [[-6, -13.5, 3, 0], [6.5, -13.8, 3, 0], [-13.6, 6.5, 3, Math.PI / 2], [2, 13.6, 3, 0], [13.6, -6.5, 3, Math.PI / 2], [13.6, 5.5, 3, Math.PI / 2], [-11.5, -9.5, 2.6, 0.8]]) bagAt(x, z, w, ry);
+  for (const [x, z, yaw] of [[0, -12.6, Math.PI], [0, 12.6, 0], [-12.6, 0, -Math.PI / 2], [12.6, 0, Math.PI / 2]]) { makeMG(x, z, yaw); const m = MGS.pop(); ARENA.g.add(m.piv.parent); ARENA.mgs.push(m); }
+  jersey(-21.5, -12, Math.PI / 2); jersey(-26.5, -12, Math.PI / 2 + 0.2); drum(-20, -9.5); drum(-19.4, -10.2, '#6f7a52'); tires(-27, -6, 2);
+  jersey(2, 18.5, 0.1); jersey(8.6, 18.8, -0.15); drum(23.8, -11); drum(24.4, 9, '#6f7a52'); tires(25, -17, 2);
+  // 가로등
+  const postM = mat('#5d6470', { metalness: 0.55, roughness: 0.45 }), lampM = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
+  [[-19.6, -30, 1], [-19.6, -8, 1], [-20, 14, 0], [-12, 12.4, 1], [12, 12.6, 1], [26.5, 12.6, 0], [26.6, -18, 1], [33.5, 4, 0], [-28, 34, 1]].forEach(([x, z, light]) => {
+    abox(0.14, 3.4, 0.14, postM, x, 1.7, z); const h = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), lampM); h.position.set(x, 3.4, z); ARENA.g.add(h);
+    if (light) { const L = new THREE.PointLight('#ffc27a', 30, 16, 1.6); L.position.set(x, 3.1, z); ARENA.g.add(L); }
+  });
+  const jeep = texBox(1.85, 1.8, 3.9, vehicleFaces('jeep', 'webp'), true); jeep.position.set(-6, 0.9, 16.5); jeep.rotation.y = 1.2; ARENA.g.add(jeep); vmodSwap(jeep, 'jeep', 3.7);
+  ARENA.obst.push({ x0: -8, x1: -4, z0: 15, z1: 18, kind: 'jeep' });
+  ARENA.fire = new THREE.PointLight('#ff7a2a', 30, 12, 1.6); ARENA.fire.position.set(-6, 2.4, 16.5); ARENA.g.add(ARENA.fire);
+  // 소나무: 북악산 숲은 빽빽하게, 성곽 너머 산자락에도
+  const spots = []; let guard = 0;
+  while (spots.length < 170 && guard++ < 6000) {
+    const x = rand(-48, 48), z = rand(-58, 46), north = z < -16;
+    if (!north && Math.random() < 0.7) continue;
+    if (z < -39) { spots.push({ x, z, y: A1N.hillY(x, z) - 0.2, v: Math.floor(Math.random() * 4), h: rand(6.5, 10) }); continue; }
+    if (a1Clear(x, z) && arenaFree(x, z, 1.2) && !(x < -27 && z > -36)) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(6.2, 10) });
+  }
+  for (const s of spots) if (!s.y && Math.abs(s.x) < 36 && Math.abs(s.z) < 36) ARENA.trees.push({ x: s.x, z: s.z, r: 0.5 });
+  buildTrees(spots, 'def');
+  arenaFlora(); arenaBeams();
+  for (const k in A1N.paths) for (const p of A1N.paths[k]) for (let i = 1; i < p.length - 1; i++) if (Math.random() < 0.5) decal(pick([0, 1, 3]), p[i][0] + rand(-1, 1), p[i][1] + rand(-1, 1), rand(1.6, 3.2), null, 0.55);
+  ARENA.g.traverse((o) => { if (o.isMesh && o.castShadow === undefined) o.castShadow = true; });
+}
 function buildArena() {
+  if (ACT.id === 1) { buildArena1N(); return; }
+  ARENA.v1 = false;
   ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true;
   arenaGround();
   // 네 갈래 길과 청와대 앞마당
@@ -10524,7 +10685,7 @@ const STORY_DEF2 = '1968년 10월 30일, 1·21 사태를 일으킨 북한 124군
 const STORY_DEF3 = '1976년 8월 18일 오전, 판문점 공동경비구역. 유엔군 초소의 시야를 가리던 미루나무 가지를 치던 작업조를 북한군이 도끼와 몽둥이로 덮쳤습니다. 사흘 뒤 한미 연합군은 폴 버니언 작전으로 그 나무를 베러 들어갔습니다. 그 아침이 오늘 다시 온다면? 알파 분대는 미루나무 작업조를 지켜야 합니다. 군사분계선과 돌아오지 않는 다리를 건너오는 북한 경비대를 막아 내면, 나무가 쓰러집니다.';
 const ACTS = {
   1: { id: 1, nw: 10, snow: true, kick: '챕터 1 · 작전명 북악', sub: '1968.1.21 · 청와대 사방 방어', h1: '1·21 <span>청와대 방어전</span>', hud: '챕터 1 · 청와대 방어전', go: '출동 · 청와대 방어전', core: '청와대', story: STORY_DEF,
-    intro: '알파1, 네 길목에 경계조를 세워 뒀다. 침투조가 사방에서 온다. 병력을 더 요청해 막아라.', winH: '청와대 <span>사수</span>', bossDown: '침투조 지휘관 제압', histHead: '실제 1·21 사태', histEnd: HIST_END,
+    intro: '알파1, 북악산 성곽 암문·자하문 고개·신무문·삼청동 돌다리에 경계조를 세웠다. 놈들은 길을 따라 온다. 길목에서 끊어라.', winH: '청와대 <span>사수</span>', bossDown: '침투조 지휘관 제압', histHead: '실제 1·21 사태', histEnd: HIST_END,
     waves: WAVES_A1, hist: HIST_A1, counters: COUNTERS_A1, fname: FRONT_NAME_A1, fronts: WAVE_FRONTS_A1 },
   2: { id: 2, nw: 10, snow: false, kick: '챕터 2 · 작전명 태백', sub: '1968.10.30 · 울진 해안 마을 방어', h1: '울진·삼척 <span>해안 마을 방어전</span>', hud: '챕터 2 · 나곡 마을 방어전', go: '출동 · 나곡 마을 방어전', core: '마을', story: STORY_DEF2,
     intro: '알파1, 해안 초소 보고다. 바다에 배가 보인다. 마을 길목마다 경계조를 세웠다. 해안부터 막아라.', winH: '나곡 마을 <span>사수</span>', bossDown: '침투조 지휘관 제압', histHead: '실제 울진·삼척 무장공비 침투 사건', histEnd: HIST_END2,
