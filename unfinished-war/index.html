@@ -7463,7 +7463,9 @@ function buildChoga(x, z, flip) {
   ARENA.obst.push({ x0: x - W / 2, x1: x + W / 2, z0: z - Dp / 2, z1: z + Dp / 2, kind: 'house' });
   const L = new THREE.PointLight('#ffc06a', 4, 7, 1.8); L.position.set(x, 1.3, z + (flip ? -Dp / 2 - 1 : Dp / 2 + 1)); ARENA.g.add(L);
 }
-function arenaClear2(x, z) { return x < 31 && arenaClear(x, z) && !(x < -18 && x > -31 && Math.abs(z - 7.5) < 7); }
+const A2_STREAM = [[-66, 30], [-52, 27.5], [-40, 26.5], [-28, 27], [-16, 25.6], [-6, 25], [4, 25.6], [14, 26.8], [24, 25.4], [33, 24.2], [41, 24]];
+function a2StreamZ(x) { const P = A2_STREAM; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const f = (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0]); return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f; } return P[P.length - 1][1]; }
+function arenaClear2(x, z) { return x < 31 && arenaClear(x, z) && !(x < -18 && x > -31 && Math.abs(z - 7.5) < 7) && Math.abs(z - a2StreamZ(x)) > 4.5 && !(x < -12 && x > -48 && ((z > 13 && z < 20) || (z > 30.5 && z < 38.5))); }
 function arenaFlora2() {
   const fl = [], rk = [], fx = () => (Math.random() < 0.5 ? -1 : 1);
   // 감나무·느티나무: 신작로 양쪽, 집 둘레
@@ -7485,6 +7487,8 @@ function arenaFlora2() {
   for (let i = 0; i < 18; i++) { const x = rand(-42, 42), z = rand(-46, -33); if (Math.abs(x) > 5.5) rk.push({ x, z, v: i % 4, h: rand(2.4, 3.8), fx: fx() }); }
   for (const [x, z] of [[36.5, -24], [40, -21], [35.5, 22], [39.5, 26], [35, -33], [38, 33], [41, 9], [42.5, -8]]) rk.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(1.8, 3.2), fx: fx() });
   for (const [x, z] of [[-33, -15], [-16, 37], [-34, 31], [-36, 17]]) rk.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(1.9, 2.9), fx: fx() });
+  const a2ok = (o) => Math.abs(o.z - a2StreamZ(o.x)) > 3.6 && !(o.x < -12 && o.x > -48 && ((o.z > 13.5 && o.z < 19.5) || (o.z > 31 && o.z < 38)));
+  for (const arr of [fl, rk]) for (let i = arr.length - 1; i >= 0; i--) if (!a2ok(arr[i])) arr.splice(i, 1);
   for (const s of fl) if (s.v === 0 || s.v === 2) ARENA.trees.push({ x: s.x, z: s.z, r: 0.35 });
   buildBillboards('tex2_flora.webp', fl, '#c9c2b2');
   buildBillboards('tex2_rocks.webp', rk, '#b9b4a8');
@@ -7552,6 +7556,44 @@ function buildArena2() {
   const jeep = texBox(1.85, 1.8, 3.9, vehicleFaces('jeep', 'webp'), true); jeep.position.set(9.5, 0.9, 21); jeep.rotation.y = 0.5; ARENA.g.add(jeep); vmodSwap(jeep, 'jeep', 3.7);
   ARENA.obst.push({ x0: 8, x1: 11, z0: 19, z1: 23, kind: 'jeep' });
   ARENA.fire = new THREE.PointLight('#ff7a2a', 30, 12, 1.6); ARENA.fire.position.set(9.5, 2.4, 21); ARENA.g.add(ARENA.fire);
+  // 나곡천: 서쪽 골짜기에서 내려와 마을 남쪽으로 바다에 닿는 개울 (실제 나곡리 지형)
+  { const pts = A2_STREAM, w0 = 1.7, pos = [], uv = [], idx = []; let acc = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [x, z] = pts[i], [ax, az] = pts[Math.max(0, i - 1)], [bx, bz] = pts[Math.min(pts.length - 1, i + 1)];
+      let dx = bx - ax, dz = bz - az; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      const w = w0 + i * 0.12; if (i) acc += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]);
+      pos.push(x - dz * w, 0.022, z + dx * w, x + dz * w, 0.022, z - dx * w); uv.push(0, acc / 10, 1, acc / 10);
+      if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    }
+    const bank = (sgn, wid, col) => { const p2 = []; for (let i = 0; i < pos.length; i += 6) { const cx = (pos[i] + pos[i + 3]) / 2, cz = (pos[i + 2] + pos[i + 5]) / 2; const ex = (pos[i + 3] - pos[i]) / 2, ez = (pos[i + 5] - pos[i + 2]) / 2, el = Math.hypot(ex, ez) || 1; const f = (el + wid) / el; p2.push(cx - ex * f, 0.014, cz - ez * f, cx + ex * f, 0.014, cz + ez * f); } const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); gg.setIndex(idx); gg.computeVertexNormals(); col.side = THREE.DoubleSide; const m = new THREE.Mesh(gg, col); m.receiveShadow = true; ARENA.g.add(m); };
+    bank(1, 1.3, a2Mat(grainTex('#6b6656', 2600, '#a8a08a', '#2f2c24', [1, 8])));
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const wm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: riverTex(), roughness: 0.25, metalness: 0.2, emissive: '#0d2a2a', emissiveIntensity: 0.6, side: THREE.DoubleSide })); ARENA.g.add(wm);
+    // 개울 자갈과 둑 바위
+    const rkM = mat('#7d7a70', { roughness: 0.95 });
+    for (let i = 0; i < 70; i++) { const t = Math.random() * (pts.length - 1), k = Math.floor(t), f = t - k, x = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, z = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f + (Math.random() < 0.5 ? -1 : 1) * rand(2.6, 4); const r = rand(0.25, 0.7); const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rkM); m.position.set(x, r * 0.35, z); m.rotation.set(rand(0, 3), rand(0, 3), 0); ARENA.g.add(m); }
+    // 신작로 돌다리
+    const bz = a2StreamZ(0), brM = skin(mat('#6e6a5e'), 'tex_stonewall.jpg', { wrap: 'repeat', rep: [1.5, 0.6], tint: '#77735f' }); abox(9.6, 0.32, 5.6, brM, 0, 0.14, bz);
+    for (const sx of [-4.6, 4.6]) abox(0.45, 0.75, 5.8, brM, sx, 0.6, bz);
+    const bs = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.36), new THREE.MeshBasicMaterial({ map: signTex('나곡교', '#3a3a32', '#f0ead8') })); bs.position.set(-4.85, 0.75, bz - 2.95); bs.rotation.y = Math.PI; ARENA.g.add(bs);
+  }
+  // 골짜기 다랑논: 추수 끝난 계단식 논 (서남쪽 개울가)
+  { const stub = a2Mat(grainTex('#7a6d46', 2400, '#b19f6c', '#3c3320', [2, 2]));
+    const dike = mat('#5d5440', { roughness: 0.95 });
+    for (const [x, z, w, d, y] of [[-17, 16.2, 7, 4.6, 0.06], [-25, 16.4, 7.5, 4.6, 0.16], [-34, 16.8, 8, 4.8, 0.28], [-43, 17.2, 8, 5, 0.42], [-16, 33.5, 7, 5, 0.06], [-24.5, 34, 8, 5.4, 0.18], [-33.5, 34.6, 8.5, 5.6, 0.32], [-43, 35, 8.5, 6, 0.48]]) {
+      abox(w, y + 0.02, d, stub, x, (y + 0.02) / 2, z); abox(w + 0.3, y + 0.22, 0.3, dike, x, (y + 0.22) / 2, z - d / 2); abox(w + 0.3, y + 0.22, 0.3, dike, x, (y + 0.22) / 2, z + d / 2);
+    }
+    // 볏짚 낟가리
+    const strawM = mat('#b89a58', { roughness: 1 });
+    for (const [x, z] of [[-19, 15], [-27, 17.5], [-37, 16], [-21, 35], [-30, 33]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.7, 10), strawM); c.position.set(x, 1.0, z); c.castShadow = true; ARENA.g.add(c); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.9, 0.6, 10), strawM); b.position.set(x, 0.3, z); ARENA.g.add(b); }
+  }
+  // 동북쪽 바위 곶: 실제 나곡리 북쪽 해안처럼 바다로 튀어나온 갯바위
+  { const cliffM = a2Mat(grainTex('#5a5548', 2600, '#8e877a', '#2a2720', [2, 2]), { roughness: 0.95 });
+    for (let i = 0; i < 26; i++) { const t = i / 25, x = 33 + t * 14 + rand(-2, 2), z = -30 - t * 16 + rand(-3, 3), r = rand(1.6, 3.6) * (1.2 - t * 0.5); const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), cliffM); m.scale.y = rand(0.5, 0.9); m.position.set(x, r * 0.25, z); m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); m.castShadow = true; m.receiveShadow = true; ARENA.g.add(m); }
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(9, 16, 10), a2Mat(grainTex('#4a4a34', 3000, '#76704f', '#23221a', [2, 2]))); cap.scale.set(1.1, 0.45, 1.5); cap.position.set(38, -1.2, -44); ARENA.g.add(cap);
+    const sw = new THREE.MeshBasicMaterial({ color: '#e6f2f6', transparent: true, opacity: 0.28, depthWrite: false });
+    for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.1, 18), sw); f.rotation.x = -Math.PI / 2; f.position.set(36 + i * 2, 0.05, -30 - i * 2.2); f.scale.set(1.3, 0.8, 1); ARENA.g.add(f); }
+  }
   // 북쪽 태백 능선 (늦가을 산)
   const hillM = a2Mat(grainTex('#4d4a36', 3200, '#7e7556', '#25241a', [3, 3]));
   for (let i = 0; i < 9; i++) { const x = -44 + i * 11 + rand(-2, 2), z = -50 + rand(-4, 3), s = rand(8, 13); const m = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), hillM); m.scale.y = 0.55; m.position.set(x, -s * 0.18, z); m.receiveShadow = true; ARENA.g.add(m); }
