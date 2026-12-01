@@ -5126,10 +5126,17 @@ function rdAllies(x, z) {
     addLabel(a, 'nm', '안내' + (i + 1)); RD.rx.push(a);
   });
 }
+// 대원 표적: 우리를 본 적, 분대장이 교전 중인 적(엄호 사격), 이미 맞은 적
+function mateTg(a, R) {
+  const p = P.a, fight = P.shotT < 2.5, aim = p && fight ? [p.x + fwdX(p.yaw) * 8, p.z + fwdZ(p.yaw) * 8] : null;
+  const t = nearest(a, FOE, R, true, (e) => !e.hid && (!e.sw || e.sw.st === 'alert' || e.hp < e.maxhp || (aim && (Math.hypot(e.x - aim[0], e.z - aim[1]) < 7 || Math.hypot(e.x - p.x, e.z - p.z) < 9))));
+  if (t && t !== a.lastTg) { a.lastTg = t; if (rl('coverR', 9000)) radio(a.name || '대원', pick(['엄호한다!', '적 확인, 사격!', '분대장 엄호!', '좌측 맡는다!']), true); }
+  return t;
+}
 function rdAlly(a, dt) {
   const p = P.a; if (!p) return;
   a.cd -= dt;
-  const tg = RD.loud ? nearest(a, FOE, 15, true, (e) => !e.hid && e.sw && e.sw.st === 'alert') : null;
+  const tg = mateTg(a, 15);
   const C = RD.crumbs, lag = 2 + a.ri * 2, pt = C.length > lag ? C[C.length - 1 - lag] : null;
   let gx = pt ? pt[0] : p.x + (a.ri - 1) * 0.9, gz = pt ? pt[1] : p.z + 1.6;
   if (RD.plantI >= 0 || SW.persT > 0) { gx = a.x; gz = a.z; }
@@ -5520,7 +5527,7 @@ function t2Allies(x, z) {
 function t2Ally(a, dt) {
   const p = P.a; if (!p) return;
   a.cd -= dt;
-  const tg = nearest(a, FOE, 16, true, (e) => !e.hid && e.sw && e.sw.st === 'alert');
+  const tg = mateTg(a, 16);
   const C = T2.crumbs, lag = 3 + a.ri * 3, pt = VEH.cur ? null : C.length > lag ? C[C.length - 1 - lag] : null;
   let gx = pt ? pt[0] : p.x + (a.ri ? 1 : -1) * 1.2, gz = pt ? pt[1] : p.z + 1.8;
   const dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz);
@@ -5797,7 +5804,7 @@ function t3Threat(e, s, dt) {
 function t3Ally(a, dt) {
   const p = P.a; if (!p) return;
   a.cd -= dt;
-  const tg = nearest(a, FOE, 16, true, (e) => !e.hid && e.sw && e.sw.st === 'alert');
+  const tg = mateTg(a, 16);
   // 막을 경비병: 공병 쪽으로 가장 깊이 들어온 놈 (분대장이 막고 있지 않은 놈)
   let gx, gz, blocking = false;
   if (!tg) {
@@ -6060,7 +6067,7 @@ function m6Ally(a, dt) {
   const p = P.a; if (!p) return;
   if (a.inJeep) { if (!VEH.cur) { a.inJeep = false; a.hid = false; a.ch.root.visible = true; } else return; }
   a.cd -= dt;
-  const tg = M6.loud ? nearest(a, FOE, 15, true, (e) => !e.hid && e.sw && e.sw.st === 'alert') : null;
+  const tg = mateTg(a, 15);
   const C = M6.crumbs, lag = 2 + a.ri * 2, pt = C.length > lag ? C[C.length - 1 - lag] : null;
   let gx = pt ? pt[0] : p.x + (a.ri - 1) * 0.9, gz = pt ? pt[1] : p.z + 1.6;
   if (M6.plantI >= 0 || M6.cutT > 0 || M6.wireT > 0) { gx = a.x; gz = a.z; }
