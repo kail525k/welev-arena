@@ -8359,6 +8359,10 @@ function speaker6Tick(t) {
   if (ARENA.act !== 6 || !SPK6.g || !ARENA.g || !ARENA.g.visible) return;
   SPK6.g.position.y = Math.max(0, Math.sin(t * 9) * 0.006);
 }
+function smoothPts(P, n) { n = n || 6; const out = []; for (let i = 0; i < P.length - 1; i++) { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3))); } } out.push(P[P.length - 1]); return out; }
+function ribbonMesh(pts, w, mm, y) { const pos = [], uv = [], idx = []; let acc = 0;
+  for (let i = 0; i < pts.length; i++) { const [x, z] = pts[i], [ax, az] = pts[Math.max(0, i - 1)], [bx, bz] = pts[Math.min(pts.length - 1, i + 1)]; let dx = bx - ax, dz = bz - az; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; if (i) acc += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]); pos.push(x - dz * w / 2, y, z + dx * w / 2, x + dz * w / 2, y, z - dx * w / 2); uv.push(0, acc / w, 1, acc / w); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); mm.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mm); m.receiveShadow = true; ARENA.g.add(m); return m; }
 function buildArena6() {
   ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.act = 6; ARENA.flag = null;
   // 땅: 8월 DMZ 짙은 풀밭
@@ -8400,6 +8404,23 @@ function buildArena6() {
   const hillM = a2Mat(grainTex('#3b5530', 3200, '#668a50', '#1a2a12', [3, 3]));
   for (let i = 0; i < 8; i++) { const x = -48 + i * 13 + rand(-2, 2), z = -60 + rand(-3, 3), s = rand(10, 14); const m = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), hillM); m.scale.y = 0.55; m.position.set(x, -s * 0.18, z); m.receiveShadow = true; ARENA.g.add(m); }
   { const gpM = a2Glow(a2Mat(concreteTex('#8f9089', false)), 0.12); abox(7, 3.4, 5, gpM, 20, 2.4, -56); abox(1.8, 2.2, 1.8, gpM, 23, 4.8, -56); const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshBasicMaterial({ color: '#b8262a', side: THREE.DoubleSide })); fl.position.set(16.5, 5.6, -56); ARENA.g.add(fl); abox(0.08, 3.2, 0.08, mat('#888'), 15.8, 4.6, -56); }
+  // 불모지: 철책 양쪽 시야 확보용으로 불태워 깎은 띠 (실제 DMZ 불모지 작업)
+  { const burnt = a2Mat(grainTex('#74593a', 3200, '#9a7a52', '#3a2a18', [20, 2]));
+    for (const [z, d] of [[-23, 9], [34, 7]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(132, d), burnt); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.009, z); m.receiveShadow = true; ARENA.g.add(m); }
+  // 통문 북쪽 수색로: 휘어 들어가는 좁은 오솔길, 양옆 지뢰 표지 삼각판
+    const trail = smoothPts([[0, -23], [-1.5, -28], [-7, -33], [-5, -39], [2, -43], [3, -49], [-2, -56]]);
+    const tt = grainTex('#7a6c52', 2400, '#a8977a', '#3e3426', [1, 6]); ribbonMesh(trail, 2.2, a2Mat(tt), 0.016);
+    const triT = canvasTex(64, 64, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#c8241c'; x.beginPath(); x.moveTo(w / 2, 4); x.lineTo(w - 4, h - 6); x.lineTo(4, h - 6); x.closePath(); x.fill(); x.fillStyle = '#fff'; x.font = '700 15px "Noto Sans KR", sans-serif'; x.textAlign = 'center'; x.fillText('지뢰', w / 2, h - 16); });
+    const triM = new THREE.MeshBasicMaterial({ map: triT, transparent: true, side: THREE.DoubleSide });
+    for (let i = 3; i < trail.length; i += 4) { const [x, z] = trail[i]; for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), triM); t.position.set(x + s * 1.8, 0.9, z); t.rotation.y = rand(-0.4, 0.4); ARENA.g.add(t); abox(0.04, 0.5, 0.04, mat('#555'), x + s * 1.8, 0.25, z); } }
+  // 목함지뢰가 터진 자리: 통문 바로 북쪽
+    const cr = new THREE.Mesh(new THREE.CircleGeometry(1.4, 20), new THREE.MeshBasicMaterial({ color: '#1e1a14', transparent: true, opacity: 0.75, depthWrite: false })); cr.rotation.x = -Math.PI / 2; cr.position.set(0.6, 0.02, -25.4); ARENA.g.add(cr);
+  // 철책 너머 습지: 사천강 지류가 만든 DMZ 늪지와 갈대
+    const wet = new THREE.MeshStandardMaterial({ map: riverTex(), roughness: 0.25, metalness: 0.2, color: '#9fc4c0', emissive: '#1f4a48', emissiveIntensity: 0.8, transparent: true, opacity: 0.92 });
+    for (const [x, z, rx, rz] of [[30, -36, 9, 5], [42, -32, 6, 4], [22, -44, 5, 3.4], [-34, -38, 7, 4]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 24), wet); m.scale.set(rx, rz, 1); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.022, z); ARENA.g.add(m); }
+    const reedM = mat('#9a9a5e', { roughness: 1 }); for (let i = 0; i < 180; i++) { const [cx, cz, rx, rz] = pick([[30, -36, 9, 5], [42, -32, 6, 4], [22, -44, 5, 3.4], [-34, -38, 7, 4]]), a = rand(0, 6.28), k = rand(0.85, 1.25); const h = rand(1, 2); const r = new THREE.Mesh(new THREE.ConeGeometry(0.07, h, 4), reedM); r.position.set(cx + Math.cos(a) * rx * k, h / 2, cz + Math.sin(a) * rz * k); r.rotation.z = rand(-0.2, 0.2); ARENA.g.add(r); }
+  // 남방한계선 철책 경계등
+    for (let x = -60; x <= 60; x += 10) { abox(0.14, 4.2, 0.14, postM, x, 2.1, 35.2); const h = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 0.3), new THREE.MeshBasicMaterial({ color: '#fff2c8' })); h.position.set(x, 4.1, 34.9); ARENA.g.add(h); if (Math.abs(x) < 35 && (x / 10) % 2 === 0) { const l = new THREE.PointLight('#fff0c0', 10, 12, 1.6); l.position.set(x, 3.9, 33.8); ARENA.g.add(l); } } }
   // 남쪽 소초 (구출 지점은 서쪽 고장 난 지프)
   { const sm = a2Glow(a2Mat(concreteTex('#b5b4a8', true)), 0.14); abox(8, 2.6, 4.4, sm, 10, 1.3, 40, 'so'); abox(8.4, 0.25, 4.8, mat('#6d7068'), 10, 2.7, 40); }
   const mb = ARENA.bus; const jp = texBox(1.85, 1.8, 3.9, vehicleFaces('jeep2', 'webp'), true); jp.position.set(mb.x, 0.9, mb.z); jp.rotation.y = 0.3; ARENA.g.add(jp);
@@ -8408,7 +8429,7 @@ function buildArena6() {
   for (const [x, z, t] of [[4.6, 22, '남방한계선 ↓'], [-20, 4.6, '수색로 ←'], [3.6, -19.6, '통문 · 수색로 ↑'], [20, -4.6, '→ GP']]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.45), new THREE.MeshBasicMaterial({ map: signTex(t, '#1f5a3a', '#ffffff') })); m.position.set(x, 1.8, z + 0.05); ARENA.g.add(m); abox(0.1, 1.6, 0.1, mat('#666'), x, 0.8, z); }
   // 나무: DMZ 숲 (철책 너머는 빽빽)
   const spots = []; let guard = 0;
-  const free6 = (x, z) => !(Math.abs(x) < 4.5 && Math.abs(z) > 13) && !(Math.abs(z) < 4.5 && Math.abs(x) > 13) && Math.abs(z + 23) > 3.5 && Math.abs(z + 21) > 3 && Math.abs(z - 34) > 3 && !(Math.abs(x - mb.x) < 3.5 && Math.abs(z - mb.z) < 4.5) && Math.hypot(x, z) > CORE.r + 6 && !(x > 4 && x < 16 && z > 36);
+  const free6 = (x, z) => !(Math.abs(x) < 4.5 && Math.abs(z) > 13) && !(Math.abs(z) < 4.5 && Math.abs(x) > 13) && Math.abs(z + 23) > 3.5 && Math.abs(z + 21) > 3 && Math.abs(z - 34) > 4.2 && Math.abs(z + 23) > 5 && !(z < -23 && z > -58 && Math.abs(x - (z > -36 ? -3 : 0)) < 6) && !(x > 16 && z < -28 && z > -50) && !(x < -26 && x > -42 && z < -33 && z > -44) && !(Math.abs(x - mb.x) < 3.5 && Math.abs(z - mb.z) < 4.5) && Math.hypot(x, z) > CORE.r + 6 && !(x > 4 && x < 16 && z > 36);
   while (spots.length < 190 && guard++ < 6000) {
     const x = rand(-50, 50), z = rand(-54, 46), wild = z < -25 || Math.abs(x) > 24;
     if (!wild && Math.random() < 0.65) continue;
