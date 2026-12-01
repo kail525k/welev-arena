@@ -486,7 +486,7 @@ body.touch .pc{min-height:0!important;padding:8px;font-size:11.5px}
 .sk.warn{border-color:#ff5a4a;box-shadow:0 0 14px rgba(255,80,60,.6)}
 body.op #lvRow,body.op #strat,body.op #ammoBox{display:none!important}body.sw #gateLab,body.sw #gateN,body.sw #gateMini,body.sw #strat,body.sw #ammoBox,body.sw #wv,body.sw #sk-f,body.sw #tcGate{display:none!important}#swBar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:baseline;padding:6px 16px;border-radius:999px;background:rgba(6,10,20,.62);border:1px solid rgba(143,179,255,.22);pointer-events:none;text-shadow:0 1px 2px #000}#swBar b{font:700 20px Rajdhani,sans-serif;color:#ffd28a;letter-spacing:1px}#swBar span{font-size:12px;color:#c8d4f0}#scope{position:fixed;inset:0;z-index:30;pointer-events:none;--ox:0px;--oy:0px;--r:42vmin;--blur:0px}
 #scope .scw{position:absolute;inset:0;overflow:hidden}
-#scope .scmask{position:absolute;inset:-10vmin;background:radial-gradient(circle at calc(50% + var(--ox)) calc(50% + var(--oy)),transparent 0,transparent calc(var(--r) - 1.2vmin),rgba(0,0,0,.7) calc(var(--r) - .2vmin),#000 calc(var(--r) + 1.4vmin))}
+#scope .scmask{position:absolute;inset:-10vmin;background:radial-gradient(circle at calc(50% + var(--ox)) calc(50% + var(--oy)),transparent 0,transparent calc(var(--r) - 1vmin),rgba(0,0,0,.75) calc(var(--r) - .1vmin),#0b0c0d calc(var(--r) + .6vmin),#1d2023 calc(var(--r) + 2.2vmin),rgba(0,0,0,.55) calc(var(--r) + 2.6vmin),rgba(0,0,0,.32) calc(var(--r) + 9vmin),rgba(0,0,0,.42) 100%)}
 #scope .sclens{position:absolute;left:calc(50% + var(--ox) - var(--r));top:calc(50% + var(--oy) - var(--r));width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;box-shadow:inset 0 0 6vmin 1.5vmin rgba(0,0,0,.85),inset 0 0 1.4vmin .3vmin rgba(90,140,255,.35),inset .5vmin -.4vmin 1vmin rgba(255,80,60,.18);background:radial-gradient(circle at 35% 30%,rgba(190,220,255,.07),transparent 40%),rgba(40,70,60,.06);backdrop-filter:blur(var(--blur))}
 #scope .ret{position:absolute;left:calc(50% + var(--ox)*.55 - var(--r));top:calc(50% + var(--oy)*.55 - var(--r));width:calc(var(--r)*2);height:calc(var(--r)*2);overflow:visible}
 #scope .ret .thin line{stroke:#050505;stroke-width:1.6}#scope .ret line.post{stroke-width:9}
@@ -1023,9 +1023,30 @@ function play(ch, role, speed) {
   if (prev) act.crossFadeFrom(prev, r === 'die' || r === 'die2' ? 0.1 : 0.2, false);
   act.play(); ch.action = act; ch.role = r;
 }
+// 다리 방향 맞추기: 몸(조준)은 yaw를 보고, 다리는 실제로 움직이는 쪽으로 튼다. 뒤로 갈 때는 걷기를 거꾸로 돌린다
+const LOCO = /^(walk|run|walkGun|runGun|rWalk|rRun|crouch|shootWalk)$/;
+const _twQ = new THREE.Quaternion(), _twP = new THREE.Quaternion(), _twY = new THREE.Vector3(0, 1, 0);
+function twistBone(b, ang) { if (!b || Math.abs(ang) < 1e-3) return; b.parent.getWorldQuaternion(_twP); _twQ.setFromAxisAngle(_twY, ang); const inv = _twP.clone().invert(); b.quaternion.premultiply(inv.multiply(_twQ).multiply(_twP)); b.updateMatrixWorld(true); }
+function legTwist(ch, x, z, yaw, dt) {
+  if (ch.px == null || dt <= 0) { ch.px = x; ch.pz = z; ch.tw = 0; return; }
+  const vx = (x - ch.px) / dt, vz = (z - ch.pz) / dt; ch.px = x; ch.pz = z;
+  ch.vs = (ch.vs || 0) + (Math.hypot(vx, vz) - (ch.vs || 0)) * Math.min(1, dt * 10);
+  let want = 0, back = false;
+  if (ch.role && LOCO.test(ch.role) && ch.vs > 0.35) {
+    let d = Math.atan2(vx, vz) - yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    if (Math.abs(d) > 1.9) { back = true; d = d > 0 ? d - Math.PI : d + Math.PI; }
+    want = clamp(d, -1.25, 1.25);
+  }
+  ch.tw = (ch.tw || 0) + (want - (ch.tw || 0)) * Math.min(1, dt * 9);
+  if (ch.action) { const ts = Math.abs(ch.action.timeScale); ch.action.timeScale = back && ch.vs > 0.35 ? -ts : ts; }
+  if (Math.abs(ch.tw) < 0.01) return;
+  if (!ch.bH) { ch.bH = ch.model.getObjectByName('mixamorigHips'); ch.bS = ch.model.getObjectByName('mixamorigSpine'); ch.bS2 = ch.model.getObjectByName('mixamorigSpine1'); }
+  ch.root.updateMatrixWorld(true);
+  twistBone(ch.bH, ch.tw); twistBone(ch.bS, -ch.tw * 0.6); twistBone(ch.bS2, -ch.tw * 0.4);
+}
 function bodyUpdate(ch, x, z, yaw, dt) {
   ch.root.position.set(x, D.on && ACT && ACT.id === 8 && !SW.on ? SLOPE8(Math.hypot(x, z)) : 0, z); ch.root.rotation.y = yaw;
-  if (ch.mixer) ch.mixer.update(dt);
+  if (ch.mixer) { ch.mixer.update(dt); if (ch.model) legTwist(ch, x, z, yaw, dt); }
   if (ch.holder && ch.hand) { ch.root.updateMatrixWorld(true); ch.hand.getWorldPosition(ch.holder.position); gripAlign(ch, yaw, dt); }
 }
 // 두 손으로 잡기: 오른손(손잡이) → 왼손(총열 덮개) 방향으로 총을 눕힌다. 권총·대검·던지기·쓰러짐 같은 자세에선 예전처럼 정면
@@ -4551,9 +4572,11 @@ function scCam(dt) {
   const sw = scSway(), y = SC.yaw + sw[0], pt = SC.pitch + sw[1] + SC.kick * 0.035;
   const ex = a.x + fwdX(y) * 0.3, ez = a.z + fwdZ(y) * 0.3;
   camera.position.set(ex, 1.55, ez); camera.lookAt(ex + fwdX(y) * Math.cos(pt), 1.55 + Math.sin(pt), ez + fwdZ(y) * Math.cos(pt));
-  const f = SC.zi ? 7 : 15; SC.fov = f; if (Math.abs(camera.fov - f) > 0.05) { camera.fov += (f - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix(); }
+  if (Math.abs(camera.fov - 52) > 0.05) { camera.fov += (52 - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix(); }
+  { const H = innerHeight, R = 0.42 * Math.min(innerWidth, H), mag = SC.zi ? 8 : 4, fz = 2 * Math.atan(Math.tan(26 * Math.PI / 180) * (2 * R / H) / mag) * 180 / Math.PI; SC.fovZ = (SC.fovZ || fz) + (fz - (SC.fovZ || fz)) * Math.min(1, dt * 14); SC.fov = SC.zi ? 7 : 15; }
   const el = $('scope'), op = SC.open, r = 42 * (0.55 + 0.45 * op * op);
-  el.style.setProperty('--ox', clamp(SC.ox + sw[0] * 900, -90, 90).toFixed(1) + 'px'); el.style.setProperty('--oy', clamp(SC.oy - sw[1] * 900 + SC.kick * 30, -90, 90).toFixed(1) + 'px'); el.style.setProperty('--r', r.toFixed(2) + 'vmin');
+  SC.pxo = clamp(SC.ox + sw[0] * 900, -90, 90); SC.pyo = clamp(SC.oy - sw[1] * 900 + SC.kick * 30, -90, 90); SC.rr = r;
+  el.style.setProperty('--ox', SC.pxo.toFixed(1) + 'px'); el.style.setProperty('--oy', SC.pyo.toFixed(1) + 'px'); el.style.setProperty('--r', r.toFixed(2) + 'vmin');
   el.style.setProperty('--blur', ((1 - op) * 3 + SC.kick * 1.5).toFixed(2) + 'px');
   // 거리계
   let best = null, bd = 60; for (const e of G.actors) { if (!e.alive || e.team !== FOE || e.hid || e.removed) continue; const dx = e.x - a.x, dz = e.z - a.z, al = dx * fwdX(y) + dz * fwdZ(y); if (al < 1 || al > bd) continue; if (Math.abs(dx * fwdZ(y) - dz * fwdX(y)) < 0.45) { bd = al; best = e; } }
@@ -4563,6 +4586,22 @@ function scCam(dt) {
   $('scBolt').textContent = SC.boltT > 0 ? '노리쇠 후퇴…' : WS.relT > 0 ? '재장전…' : '장전됨';
   scMarkTick(dt);
   if (SC.tg && SC.tgT > 0) { SC.tgT -= dt; if (SC.tgT <= 0) { const k = !SC.tg.alive; scMark(k); SC.tg = null; } }
+}
+// 원 안: 같은 방향을 확대 카메라로 따로 그려서 원판에 붙인다
+const SCR = { rt: null, cam: new THREE.PerspectiveCamera(12, 1, 0.1, 260), os: new THREE.Scene(), oc: new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1), disc: null };
+function scRender() {
+  const w = innerWidth, h = innerHeight, R = (SC.rr || 42) / 100 * Math.min(w, h);
+  const sz = Math.max(256, Math.min(1024, Math.round(R * 2 * Math.min(devicePixelRatio || 1, 1.5) / 64) * 64));
+  if (!SCR.rt || SCR.rt.width !== sz) {
+    if (SCR.rt) SCR.rt.dispose(); SCR.rt = new THREE.WebGLRenderTarget(sz, sz, { samples: 2 });
+    if (!SCR.disc) { SCR.disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ depthTest: false, depthWrite: false })); SCR.os.add(SCR.disc); }
+    SCR.disc.material.map = SCR.rt.texture; SCR.disc.material.needsUpdate = true;
+  }
+  SCR.cam.position.copy(camera.position); SCR.cam.quaternion.copy(camera.quaternion); SCR.cam.fov = SC.fovZ || 12; SCR.cam.updateProjectionMatrix();
+  renderer.setRenderTarget(SCR.rt); renderer.clear(); renderer.render(scene, SCR.cam); renderer.setRenderTarget(null);
+  Object.assign(SCR.oc, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2 }); SCR.oc.updateProjectionMatrix();
+  SCR.disc.position.set(SC.pxo || 0, -(SC.pyo || 0), 0); SCR.disc.scale.setScalar(R);
+  const ac = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(SCR.os, SCR.oc); renderer.autoClear = ac;
 }
 function scShot() {
   SC.kick = 1; SC.oy += 34; SC.ox += rand(-12, 12); SC.settle = Math.max(SC.settle, 0.6); SC.boltT = 1.15; SC.pitch += 0.012;
@@ -10473,6 +10512,7 @@ function frame() {
   updateGhost(); updateAimFx();
   if (G.state === 'play' || G.state === 'pause' || G.state === 'menu') { updateLabels(); placeLootLabels(); drawRadar(); drawEdge(); } else ex.clearRect(0, 0, edge.width, edge.height);
   if (window.__noRender) return; if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera);
+  if (SC.on) scRender();
 }
 
 // ================= screens
