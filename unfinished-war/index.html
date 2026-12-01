@@ -6955,9 +6955,10 @@ function frontAng() { return FRONT_ANG[pick(D.fronts && D.fronts.length ? D.fron
 function defZ(zone) { if (!D.on || typeof zone !== 'string' || !REL_Z.has(zone)) return zone; return { zn: zone, th: frontAng() }; }
 function defPos(zone, type) {
   const r0 = defPos0(zone, type);
-  if (!ARENA.v1 || !D.on) return r0;
+  const FP = ARENA.fpaths; if (!FP || !D.on) return r0;
   const x = r0[0], z = r0[1], f = Math.abs(z) >= Math.abs(x) ? (z < 0 ? 'N' : 'S') : (x < 0 ? 'W' : 'E');
-  const path = pick(A1N.paths[f]), s0 = path[0];
+  if (!FP[f]) return r0;
+  const path = pick(FP[f]), s0 = path[0];
   return [s0[0] + rand(-1.6, 1.6), s0[1] + rand(-1.6, 1.6), type === 'sniper' ? { x: path[1][0], z: path[1][1] } : r0[2], path];
 }
 function defPos0(zone, type) {
@@ -7194,7 +7195,7 @@ function a1Clear(x, z) {
   return true;
 }
 function buildArena1N() {
-  ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.v1 = true;
+  ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.v1 = true; ARENA.fpaths = A1N.paths;
   ARENA.bus = { x: -23.6, z: -26 };
   arenaGround();
   const roadM = skin(mat('#30343c', { roughness: 0.75 }), 'tex_road.jpg', { wrap: 'mirror', rep: [1, 6] });
@@ -8343,15 +8344,113 @@ function buildArena6() {
 // ================= 챕터 7 · 작전명 72시간 다리: 2017.11.13 판문점. 챕터 3 판문점 맵을 다시 쓰고(가을·미루나무 없음), 쓰러진 귀순 병사를 자유의집까지 끌고 온다
 const A3V = { v7: false };
 const M7 = { a: null, carry: false, bleed: 0, done: false, jeep: null, heli: null, smkT: 0, safe: [-5.0, -3.5], told: false };
+// ================= 챕터 7 맵 (판문점 공동경비구역 회담장 일대, 2017.11.13 귀순 경로)
+// 북 = 판문각(북측 3층 석조 건물)과 72시간 다리에서 내려오는 길, 가운데 = 군사분계선 콘크리트 턱을 걸친 회담장 건물 줄(파란 T1·T2·T3와 회색 건물),
+// 남 = 자유의집(방어 지점)과 진입로·유엔사 검문소, 동 = 평화의집, 서 = 숲과 낮은 담장·고장 난 견학 버스
+const A7N = {
+  paths: {
+    N: [[[-3, -42], [-13, -35], [-12, -24], [-6.8, -15], [-3, -8]], [[3, -42], [13, -35], [12, -24], [6.8, -15], [3, -8]], [[44, -46], [24, -34], [13, -26], [6.8, -15], [3, -8]]],
+    W: [[[-44, -6], [-30, -6], [-21, -5.5], [-12, -4]], [[-36, 30], [-28, 18], [-18, 10], [-11, 5]]],
+    E: [[[44, -6], [32, -6], [20, -4], [12, -3]]],
+    S: [[[0, 46], [0, 30], [0, 18], [0, 12]]]
+  }
+};
+function buildArena7N() {
+  ARENA.g = new THREE.Group(); scene.add(ARENA.g); ARENA.built = true; ARENA.act = 7; ARENA.poplar = null; ARENA.poplarM = null; ARENA.fallStart = 0; ARENA.v7n = true;
+  ARENA.fpaths = A7N.paths; ARENA.bus = { x: -27, z: 9 };
+  // 늦가을 풀밭 + 자갈·아스팔트
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), skin(mat('#6f6a48', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#9d915f' }));
+  g.rotation.x = -Math.PI / 2; g.position.y = -0.004; g.receiveShadow = true; ARENA.g.add(g);
+  const gravelM = skin(mat('#a9a59b', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'repeat', rep: [14, 4], tint: '#b9b5aa' });
+  const asphM = skin(mat('#3a3d42', { roughness: 0.8 }), 'tex_road.jpg', { wrap: 'mirror', rep: [2, 6] });
+  const plane = (w, d, m, x, z, y) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); p.rotation.x = -Math.PI / 2; p.position.set(x, y || 0.008, z); p.receiveShadow = true; ARENA.g.add(p); return p; };
+  plane(56, 30, gravelM, 0, -22);                     // 회담장 앞뒤 자갈 마당
+  plane(40, 22, skin(mat('#a8a49a', { roughness: 0.9 }), 'tex_paving.jpg', { wrap: 'repeat', rep: [8, 5] }), 0, 6, 0.01); // 자유의집 앞마당(돌 포장)
+  a1Seg(0, 17, 0, 60, 8, asphM);                      // 남쪽 진입로
+  a1Seg(46, -48, 14, -26, 6, asphM);                  // 72시간 다리 쪽 길
+  a1Seg(-24, -32, 24, -32, 6, asphM, 0.011);          // 판문각 앞길
+  a1Seg(14, 6, 40, 8, 6, asphM);                      // 평화의집 가는 길
+  // 군사분계선: 폭 50cm 콘크리트 턱
+  abox(80, 0.12, 0.5, mat('#d9d6ce', { roughness: 0.9 }), 0, 0.06, -15);
+  const mdl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.6), new THREE.MeshBasicMaterial({ map: signTex('군사분계선 MDL', '#e8c33a', '#1a1a1a', 400, 72) })); mdl.position.set(-26, 0.7, -14.7); ARENA.g.add(mdl); abox(0.1, 0.8, 0.1, mat('#555'), -26, 0.4, -14.8);
+  // 회담장 건물 줄: 파란 T1·T2·T3 + 회색 건물, 남북으로 길게 걸쳐 있음
+  const blueM = mat('#3f7fd1', { roughness: 0.6, emissive: '#0c1a30' }), grayM = mat('#b9bcc0', { roughness: 0.8 }), trimM = mat('#e9edf2'), winM = new THREE.MeshBasicMaterial({ color: '#ffe6a8' });
+  for (const [x, blue, nm] of [[-16, false, ''], [-11, true, 'T1'], [-2.6, true, 'T2'], [2.6, true, 'T3'], [11, false, ''], [16, false, '']]) {
+    const m = blue ? blueM : grayM, h = blue ? 3 : 3.3;
+    abox(3, h, 9, m, x, h / 2, -15, 'hut'); abox(3.3, 0.22, 9.3, blue ? mat('#4f8fe0', { roughness: 0.5, emissive: '#10223c' }) : mat('#cfd2d6'), x, h + 0.1, -15); abox(3.32, 0.08, 9.32, trimM, x, h - 0.05, -15);
+    for (const s of [-1, 1]) for (const zz of [-18, -12]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.8), winM); w.position.set(x + s * 1.51, 1.8, zz); w.rotation.y = s * Math.PI / 2; ARENA.g.add(w); }
+    if (nm) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.5), new THREE.MeshBasicMaterial({ map: signTex(nm, '#ffffff', '#1d3d7a', 160, 72) })); sg.position.set(x, 2.5, -10.48); ARENA.g.add(sg); }
+  }
+  // 판문각: 북측 3층 석조 건물 + 계단 + 기둥
+  const graniteM = mat('#d6d2c8', { roughness: 0.85 });
+  abox(18, 8.4, 6, graniteM, 0, 4.2, -31.5, 'hall'); abox(19, 0.5, 7, mat('#8d8a84'), 0, 8.65, -31.5); abox(10, 1.4, 5, graniteM, 0, 9.6, -31.5);
+  for (let x = -7.5; x <= 7.6; x += 2.5) abox(0.55, 6, 0.55, mat('#e7e3da'), x, 3.2, -28.2);
+  for (let i = 0; i < 3; i++) abox(12 - i * 1.2, 0.25, 1, mat('#bdb8ae'), 0, 0.12 + i * 0.25, -27.2 + i * 0.6);
+  for (const x of [-5, 0, 5]) for (const y of [2.2, 4.8, 7.2]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.1), winM); w.position.set(x, y, -28.47); ARENA.g.add(w); }
+  const pg = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.62), new THREE.MeshBasicMaterial({ map: signTex('판 문 각', '#3a2a20', '#f0e2b8', 360, 72) })); pg.position.set(0, 9.6, -28.98); ARENA.g.add(pg);
+  // 자유의집 (방어 지점): 낮고 긴 건물 + 지붕 위 팔각 누각, 출입문은 북쪽(회담장 쪽)
+  const fhM = a2Glow(a2Mat(concreteTex('#dcd9d0', true)), 0.16), tileM = skin(mat('#4f5663', { roughness: 0.7 }), 'tex_rooftile.jpg', { wrap: 'repeat', rep: [6, 2], tint: '#626977' });
+  abox(16, 4.6, 6.4, fhM, 0, 2.3, 5.6, 'house'); abox(16.6, 0.3, 7, mat('#9aa0a6'), 0, 4.75, 5.6);
+  abox(4.2, 1.8, 4.2, mat('#e4e0d6'), 0, 5.8, 5.6); const roofT = skin(mat('#7d8796', { roughness: 0.6 }), 'tex_rooftile.jpg', { wrap: 'repeat', rep: [4, 2], tint: '#8f9aaa' });
+  for (const [r, y, h] of [[3.4, 7, 0.9], [2.4, 8.1, 1.1]]) { const oct = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), roofT); oct.position.set(0, y, 5.6); oct.castShadow = true; ARENA.g.add(oct); }
+  abox(2.6, 0.8, 2.6, mat('#e4e0d6'), 0, 7.6, 5.6);
+  const fs = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.55), new THREE.MeshBasicMaterial({ map: signTex('자유의집', '#1f3b6a', '#ffffff') })); fs.position.set(0, 3.6, 2.36); fs.rotation.y = Math.PI; ARENA.g.add(fs);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(3, 2.4), new THREE.MeshBasicMaterial({ color: '#f3d79a' })); door.position.set(0, 1.2, 2.37); door.rotation.y = Math.PI; ARENA.g.add(door);
+  { const L = new THREE.PointLight('#ffd9a0', 18, 10, 1.6); L.position.set(0, 2.4, 1.4); ARENA.g.add(L); }
+  // 동쪽 평화의집 (유리 벽 3층)
+  abox(12, 8, 8, mat('#d6d9dc', { roughness: 0.5, metalness: 0.2 }), 26, 4, 12, 'hall'); abox(10, 5.6, 0.2, mat('#5e7f99', { roughness: 0.15, metalness: 0.6, emissive: '#0d1c28' }), 26, 4.4, 7.9);
+  const ps = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.5), new THREE.MeshBasicMaterial({ map: signTex('평화의집', '#ffffff', '#1d3d7a') })); ps.position.set(26, 1.4, 7.78); ps.rotation.y = Math.PI; ARENA.g.add(ps);
+  // 남쪽 유엔사 검문소
+  abox(2.4, 2.6, 2.4, mat('#d9dde6'), 5.2, 1.3, 26, 'booth'); abox(2.9, 0.25, 2.9, mat('#3e5aa8'), 5.2, 2.72, 26);
+  const cs = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.45), new THREE.MeshBasicMaterial({ map: signTex('UNC CHECKPOINT', '#1c3d8f', '#ffffff') })); cs.position.set(5.2, 2.2, 24.78); cs.rotation.y = Math.PI; ARENA.g.add(cs);
+  // 서쪽: 낮은 담장(가운데 틈)과 고장 난 견학 버스
+  abox(0.5, 1.3, 14, mat('#a9a69e'), -22, 0.65, -16, 'wall'); abox(0.5, 1.3, 16, mat('#a9a69e'), -22, 0.65, 6, 'wall');
+  const bus = texBox(2.5, 2.9, 10, vehicleFaces('bus', 'jpg'), false); bus.position.set(ARENA.bus.x, 1.45, ARENA.bus.z); bus.rotation.y = 0.25; ARENA.g.add(bus);
+  ARENA.obst.push({ x0: ARENA.bus.x - 2.2, x1: ARENA.bus.x + 2.2, z0: ARENA.bus.z - 5.2, z1: ARENA.bus.z + 5.2, kind: 'bus' });
+  // 북측 초소 두 곳, 남측 감시탑
+  for (const x of [-20, 20]) { abox(2.2, 3.4, 2.2, mat('#8a8c7c'), x, 1.7, -36, 'booth'); abox(2.8, 0.3, 2.8, mat('#5b5e52'), x, 3.55, -36); }
+  abox(2, 5, 2, mat('#7d8288'), -14, 2.5, 18, 'tower'); abox(2.8, 0.3, 2.8, mat('#555'), -14, 5.15, 18);
+  // 길목 방비
+  const bagAt = (x, z, w, ry) => sandbagWall(x, z, w, ry, true);
+  for (const [x, z, w, ry] of [[-6.5, -9.5, 3, 0], [6.5, -9.5, 3, 0], [-13, 0.5, 3, Math.PI / 2], [13, 0.5, 3, Math.PI / 2], [-3.2, 15, 2.6, 0]]) bagAt(x, z, w, ry);
+  for (const [x, z, yaw] of [[0, -12.6, Math.PI], [-12.6, -3, -Math.PI / 2], [12.6, -3, Math.PI / 2]]) { makeMG(x, z, yaw); const m = MGS.pop(); ARENA.g.add(m.piv.parent); ARENA.mgs.push(m); }
+  // 가로등
+  const postM = mat('#5d6470', { metalness: 0.55, roughness: 0.45 }), lampM = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
+  [[-8, 12, 1], [8, 12, 1], [4.5, 22, 0], [-4.5, 34, 1], [18, 4, 1], [-14, -26, 1], [14, -26, 1], [26, -34, 0]].forEach(([x, z, light]) => {
+    abox(0.14, 4, 0.14, postM, x, 2, z); const h = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), lampM); h.position.set(x, 4, z); ARENA.g.add(h);
+    if (light) { const L = new THREE.PointLight('#ffc27a', 26, 15, 1.6); L.position.set(x, 3.7, z); ARENA.g.add(L); }
+  });
+  // 늦가을 나무: 북쪽 고지와 양옆 숲
+  const spots = []; let guard = 0;
+  while (spots.length < 130 && guard++ < 6000) {
+    const x = rand(-50, 50), z = rand(-56, 46), edge = Math.abs(x) > 30 || z < -38;
+    if (!edge && Math.random() < 0.85) continue;
+    if (Math.abs(x) < 30 && z > -38 && z < 30) continue;
+    if (Math.abs(x) < 6 && z > 14) continue;
+    if (x > 18 && x < 34 && z > 4 && z < 20) continue;
+    if (arenaFree(x, z, 1.4)) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(6, 9.5) });
+  }
+  for (const s of spots) if (Math.abs(s.x) < 36 && Math.abs(s.z) < 36) ARENA.trees.push({ x: s.x, z: s.z, r: 0.5 });
+  buildTrees(spots, 'def', null, '#c79a5a');
+  // 북쪽 고지(보기용)
+  { const geo = new THREE.PlaneGeometry(220, 80, 60, 24); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 82, d = Math.max(0, -44 - z); p.setZ(i, z); p.setY(i, d * 0.45 + Math.sin(x * 0.09) * Math.min(d, 9) * 0.4 - 0.05); }
+    geo.computeVertexNormals(); const hill = new THREE.Mesh(geo, skin(mat('#5f5a3e', { roughness: 1 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [10, 4], tint: '#7d7046' })); hill.receiveShadow = true; ARENA.g.add(hill); }
+  for (const k in A7N.paths) for (const p of A7N.paths[k]) for (let i = 1; i < p.length - 1; i++) if (Math.random() < 0.5) decal(pick([0, 1, 3]), p[i][0] + rand(-1, 1), p[i][1] + rand(-1, 1), rand(1.6, 3), null, 0.5);
+  ADECO.bodies.length = 0; ADECO.helis.length = 0; arena7Polish();
+  ARENA.g.traverse((o) => { if (o.isMesh && o.castShadow === undefined) o.castShadow = true; });
+}
 function arena7Polish() {
   arCtx(() => {
     // 자유의집 (남측, 구출 지점은 동쪽 출입문 앞)
+    if (!ARENA.v7n) {
     const fh = a2Glow(a2Mat(concreteTex('#d9d6cc', true)), 0.18);
     const b = new THREE.Mesh(new THREE.BoxGeometry(6, 3.4, 4), [fh, fh, mat('#9aa0a6'), mat('#9aa0a6'), fh, fh]); b.position.set(-10, 1.7, -3.5); b.castShadow = true; ARENA.g.add(b);
     ARENA.obst.push({ x0: -13, x1: -7, z0: -5.5, z1: -1.5, kind: 'house' });
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.48), new THREE.MeshBasicMaterial({ map: signTex('자유의집', '#1f3b6a', '#ffffff') })); sg.position.set(-10, 2.7, -1.47); ARENA.g.add(sg);
     const door = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.2), new THREE.MeshBasicMaterial({ color: '#f3d79a' })); door.position.set(-6.97, 1.1, -3.5); door.rotation.y = Math.PI / 2; ARENA.g.add(door);
     const dl = new THREE.PointLight('#ffd9a0', 14, 8, 1.6); dl.position.set(-6, 2, -3.5); ARENA.g.add(dl);
+    }
     // 구출 지점 표시
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.7, 2.1, 32), new THREE.MeshBasicMaterial({ color: '#5fe08a', transparent: true, opacity: 0.55, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(M7.safe[0], 0.05, M7.safe[1]); ARENA.g.add(ring); M7.ring = ring;
     // 72시간 다리 이정표 · 판문각
@@ -9188,9 +9287,9 @@ function ensureArena() {
   if (ARENA.built && ARENA.act === ACT.id) return;
   if (ARENA.g) scene.remove(ARENA.g);
   for (const m of MAPMESH.def) scene.remove(m); MAPMESH.def.length = 0;
-  Object.assign(ARENA, { g: null, obst: [], trees: [], mgs: [], built: false, beams: null, fire: null, poplar: null, poplarM: null, fallStart: 0 });
+  Object.assign(ARENA, { g: null, obst: [], trees: [], mgs: [], built: false, beams: null, fire: null, poplar: null, poplarM: null, fallStart: 0, v1: false, v7n: false, fpaths: null });
   ARENA.act = ACT.id;
-  if (ACT.id === 155) buildArena155(); else if (ACT.id === 7) { A3V.v7 = true; try { buildArena3(); } finally { A3V.v7 = false; } } else if (ACT.id === 11) buildArena11(); else if (ACT.id === 10) buildArena10(); else if (ACT.id === 9) buildArena9(); else if (ACT.id === 8) buildArena8(); else if (ACT.id === 6) buildArena6(); else if (ACT.id === 5) buildArena5(); else if (ACT.id === 4) buildArena4(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
+  if (ACT.id === 155) buildArena155(); else if (ACT.id === 7) buildArena7N(); else if (ACT.id === 11) buildArena11(); else if (ACT.id === 10) buildArena10(); else if (ACT.id === 9) buildArena9(); else if (ACT.id === 8) buildArena8(); else if (ACT.id === 6) buildArena6(); else if (ACT.id === 5) buildArena5(); else if (ACT.id === 4) buildArena4(); else if (ACT.id === 3) buildArena3(); else if (ACT.id === 2) buildArena2(); else buildArena();
 }
 const SUNO = [-24, -5, 15];
 const SKY_NIGHT = { bg: '#0a0e1c', fn: 42, hs: '#6f7db0', hg: '#171a28', hi: 0.76, sc: '#d0d9ff', si: 1.95, ex: 1.1, day: false };
@@ -9231,7 +9330,7 @@ function announceFronts() {
 // 레이더: 네 길, 앞마당 링, 건물
 function drawRadarArena(X, Y, k) {
   rx.fillStyle = 'rgba(46,84,60,.35)'; rx.fillRect(X(-48), Y(-50), 96 * k, 30 * k);
-  if (ACT && (ACT.id === 3 || ACT.id === 7)) { rx.fillStyle = 'rgba(40,110,150,.45)'; rx.fillRect(X(-72), Y(-60), 34 * k, 120 * k); rx.fillStyle = 'rgba(190,190,180,.55)'; rx.fillRect(X(-55), Y(-3.5), 22 * k, 7 * k); rx.fillStyle = 'rgba(255,240,200,.6)'; rx.fillRect(X(-32), Y(-20.3), 64 * k, Math.max(1.5, 0.6 * k)); }
+  if (ACT && ACT.id === 3) { rx.fillStyle = 'rgba(40,110,150,.45)'; rx.fillRect(X(-72), Y(-60), 34 * k, 120 * k); rx.fillStyle = 'rgba(190,190,180,.55)'; rx.fillRect(X(-55), Y(-3.5), 22 * k, 7 * k); rx.fillStyle = 'rgba(255,240,200,.6)'; rx.fillRect(X(-32), Y(-20.3), 64 * k, Math.max(1.5, 0.6 * k)); }
   if (ACT && ACT.id === 9) { rx.strokeStyle = 'rgba(255,138,58,.75)'; rx.lineWidth = 1.5; for (const r of M9.zones) rx.strokeRect(X(r[0]), Y(r[2]), (r[1] - r[0]) * k, (r[3] - r[2]) * k); }
   if (ACT && ACT.id === 8) { rx.strokeStyle = 'rgba(220,220,210,.5)'; rx.lineWidth = 1.5; rx.beginPath(); rx.arc(X(0), Y(0), 19.5 * k, 0, TAU); rx.stroke(); }
   if (ACT && ACT.id === 6) { rx.fillStyle = 'rgba(220,220,210,.55)'; rx.fillRect(X(-60), Y(-23.2), 120 * k, Math.max(1.5, 0.5 * k)); rx.fillStyle = 'rgba(255,215,60,.6)'; rx.fillRect(X(-60), Y(-48.2), 120 * k, Math.max(1.5, 0.4 * k)); for (const m of FMINE.list) if (m.alive && m.seen) { rx.fillStyle = '#ff3a2a'; rx.fillRect(X(m.x) - 2, Y(m.z) - 2, 4, 4); } }
