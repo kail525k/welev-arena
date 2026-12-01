@@ -186,11 +186,27 @@ button{font:inherit;color:inherit}
 .cinfo span{font-size:13px;color:#cdd6ee}
 .av.big{width:52px;height:52px;border-radius:10px;background:#0a0d14 var(--face) no-repeat;background-size:200% 200%}
 .diffs{display:flex;gap:6px;flex-wrap:wrap}
-.acts{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;margin:4px 0 6px;padding:2px 2px 8px;scrollbar-width:thin}
-.acts .actb{flex:0 0 230px;scroll-snap-align:start}
-.actb.lock{opacity:.62;cursor:not-allowed;position:relative}.actb.lock b::before{content:'🔒 '}.actb .blur{filter:blur(5px);user-select:none}.actb.lock i{display:block;font:500 11px 'Noto Sans KR';font-style:normal;color:#9aa6c4;margin-top:2px}
-.actb.done b::after{content:' ✓';color:#7fe0a0}
-.actnav{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:500 12px 'Noto Sans KR';color:#9aa6c4}.actnav .btn{padding:2px 12px;min-width:0;font-size:18px}
+.acts{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:10px 0 2px;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab}
+.acts::-webkit-scrollbar{display:none}
+.actw{position:relative}
+.chs{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;padding:4px 58px 8px;user-select:none}
+.chs .chn{font:700 12px Rajdhani,'Noto Sans KR';letter-spacing:.22em;color:#7d89a8;margin-bottom:2px}
+.chs h1{font-size:clamp(44px,6.6vw,80px)!important}
+.chs .csub{margin-top:10px;font:700 17px 'Noto Sans KR';color:#ffd9a8}
+.chs p{min-height:4.6em}
+.chs .blur{filter:blur(6px)}
+.chs.lock h1{opacity:.72}.chs.lock .kick::before{content:'🔒 '}
+.chs.done .kick::after{content:'  ✓ 완료';color:#7fe0a0}
+.chs .lk{display:inline-block;margin-top:12px;padding:6px 14px;border:1px dashed #5a6386;border-radius:999px;color:#b4bfdc;font:600 13px 'Noto Sans KR'}
+.chs .btn{margin-top:12px}
+.anav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:42px;height:72px;border-radius:12px;border:1px solid #3a4566;background:rgba(10,14,26,.72);color:#fff;font:700 30px/1 sans-serif;cursor:pointer;padding:0}
+.anav.l{left:0}.anav.r{right:0}.anav:disabled{opacity:.2;cursor:default}
+.adots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
+.adots i{width:20px;height:6px;border-radius:3px;background:#3a4566;cursor:pointer}
+.adots i.done{background:#3f8a5e}.adots i.lock{opacity:.4}.adots i.cur{background:#ffc94a;width:30px}
+.panel.away>.btns{visibility:hidden}
+@media (max-height:520px){.chs h1{font-size:clamp(34px,5vw,48px)!important}.chs p{min-height:0;font-size:13px}}
+@media (max-width:640px){.chs{padding:4px 40px 8px}.anav{width:32px;height:56px;font-size:24px}}
 .actb{flex:1 1 180px;min-height:54px;padding:8px 14px;border-radius:12px;border:1px solid #3a4566;background:rgba(21,28,48,.85);cursor:pointer;font:700 15px 'Noto Sans KR';color:inherit;text-align:left}
 .actb span{display:block;font:600 11.5px 'Noto Sans KR';color:#9aa6c6;margin-top:2px}
 .actb.on{border-color:#ffc94a;background:rgba(255,201,74,.16);box-shadow:0 0 0 1px rgba(255,201,74,.3) inset}
@@ -4772,6 +4788,7 @@ const RD_HIST = [
   '1966년 42건이던 휴전선 일대 무력 충돌은 1967년 360건으로 늘었고, 교전에서 국군과 미군 63명이 숨졌습니다. 북한 무장 요원의 침투와 매복이 대부분이었습니다.',
   '국군은 여기에 맞서 휴전선 너머로 보복 침투를 했습니다. 당시 대위로 작전에 자원한 이진삼 전 육군참모총장은 2011년 인터뷰에서, 1967년 말 세 차례 귀순한 북한군과 함께 북측 초소에 들어갔고 북한군 33명을 사살하고 시설 약 50곳을 파괴했다고 밝혔습니다.',
   '미국 정부 문서에도 국군의 휴전선 너머 침투를 걱정하는 기록이 남아 있습니다. 미국은 전쟁이 커질 것을 우려해 국군을 말렸고, 이 작전들은 40년 넘게 공개되지 않았습니다.',
+  '작전 지점은 지금도 공개되지 않았습니다. 이 맵은 철원 중부전선 비무장지대의 지형(남쪽의 네모난 철원평야 논, 수풀 속 불모지와 개울, 언덕 위 북측 경계초소)을 참고한 가상의 장소입니다.',
   '석 달 뒤인 1968년 1월 21일, 북한 124부대 31명이 청와대를 노리고 휴전선을 넘어 내려옵니다. (챕터 1)'
 ];
 function angDiff(a, b) { return ((a - b + Math.PI) % TAU + TAU) % TAU - Math.PI; }
@@ -4913,20 +4930,56 @@ function rdTarget(name, x, z, kind) {
   const t = { name, x, z, g, ch, led, done: false };
   RD.tgts.push(t); return t;
 }
+// ---- 응징 맵 지형: 철원 중부전선 DMZ 참고 (실제 작전 위치는 비공개)
+// 위성사진에서 본 것: 남방한계선 순찰로 아래 네모난 철원평야 논·저수지, 수풀 덮인 비무장지대의 누런 불모지와 구불구불한 개울, 북측 GP는 깎아 낸 언덕 위
+function rdStreamZ(x) { return 6.1 + 1.9 * Math.sin((x + 3) * 0.16) + 0.8 * Math.sin((x + 3) * 0.41); }
+function rdStream(g) {
+  const pos = [], idx = []; let n = 0;
+  for (let x = -34; x <= 34.01; x += 0.8) { const z = rdStreamZ(x), dz = (rdStreamZ(x + 0.3) - rdStreamZ(x - 0.3)) / 0.6, L = Math.hypot(1, dz), w = 1.05 + 0.25 * Math.sin(x * 0.7); const nx = -dz / L * w, nz = 1 / L * w; pos.push(x - nx, 0.006, z - nz, x + nx, 0.006, z + nz); if (n) idx.push(2 * n - 2, 2 * n - 1, 2 * n, 2 * n - 1, 2 * n + 1, 2 * n); n++; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#2a4656', emissive: '#0c1a22', roughness: 0.12, metalness: 0.35 })); m.receiveShadow = true; g.add(m); return m;
+}
+function rdBlob(g, x, z, r, color, y, k) {
+  const N = 22, pos = [0, 0, 0], idx = [];
+  for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, rr = r * (1 + 0.22 * Math.sin(a * 3 + x) + 0.12 * Math.sin(a * 7 + z)); pos.push(Math.cos(a) * rr * (k || 1), 0, Math.sin(a) * rr); if (i) idx.push(0, i + 1, i); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, transparent: true, opacity: 0.9, depthWrite: false })); m.position.set(x, y || 0.004, z); m.receiveShadow = true; g.add(m); return m;
+}
+function rdChorwon(g) {
+  // 비무장지대 불모지: 시야를 틔우려고 태운 누런 맨땅 (억새 은신처와 겹치지 않게)
+  for (const [x, z, r, k] of [[-20, 9.5, 3.2, 1.4], [14.5, 0.5, 2.6, 1.3], [21, 11.5, 2.8, 1.1], [-12.5, -2.5, 2.2, 1.2], [5.5, 3.2, 1.8, 1.5], [-22, 1, 2.4, 1]]) rdBlob(g, x, z, r, '#9a8a62', 0.005, k);
+  // 북측 GP 언덕: 나무를 베어 낸 흙바닥과 둘레 토성
+  rdBlob(g, 2.5, -19.5, 15.5, '#8a7a58', 0.003, 1.45);
+  const berm = mat('#6e5f44', { roughness: 1 });
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; if (a > 1.15 && a < 1.95) continue; const x = 2.5 + Math.cos(a) * 23, z = -19.5 + Math.sin(a) * 11.2; if (z > -8.6) continue; const b = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), berm); b.scale.set(2.9, 0.55, 1.1); b.rotation.y = -a + Math.PI / 2; b.position.set(x, 0, z); b.receiveShadow = true; g.add(b); }
+  // 남방한계선 남쪽: 추수 끝난 철원평야 논 (네모 반듯한 경지정리)과 논둑
+  const stub = [mat('#a88f55', { roughness: 1 }), mat('#94804e', { roughness: 1 }), mat('#7f7350', { roughness: 1 })], wet = new THREE.MeshStandardMaterial({ color: '#4a6270', emissive: '#0e171c', roughness: 0.15, metalness: 0.3 }), dike = mat('#6a5d43', { roughness: 1 });
+  for (let x = -40; x < 40; x += 7.6) for (let z = 21; z < 46; z += 5.2) {
+    if (x > -16 && x < 3.6 && z < 27) continue; // 아군 GP·통문 앞
+    if (x < -24 && z > 27) continue; // 저수지 자리
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.8), Math.random() < 0.2 ? wet : pick(stub)); p.rotation.x = -Math.PI / 2; p.position.set(x + 3.8, 0.008, z + 2.6); p.receiveShadow = true; g.add(p);
+    const d1 = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.16, 0.32), dike); d1.position.set(x + 3.8, 0.08, z); g.add(d1);
+    const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 5.2), dike); d2.position.set(x, 0.08, z + 2.6); g.add(d2);
+  }
+  const res = rdBlob(g, -33, 36, 8.5, '#0d1820', 0.012, 1.3); res.material.metalness = 0.6; res.material.roughness = 0.1; res.material.opacity = 1; res.material.transparent = false;
+  // 북쪽 멀리: 산줄기 (철원 북방 고지들)
+  const hm = [mat('#2a3138', { roughness: 1, flatShading: true }), mat('#232a31', { roughness: 1, flatShading: true })];
+  for (const [x, z, r, h] of [[-38, -64, 20, 15], [-12, -72, 26, 22], [16, -66, 22, 16], [42, -70, 24, 19], [-58, -52, 18, 12], [60, -55, 18, 12]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7, 1), pick(hm)); c.position.set(x, h / 2 - 2, z); c.rotation.y = rand(0, 3); c.scale.z = 0.6; g.add(c); }
+}
 function buildRaid() {
   const g = SW.g;
   RD.tgts.length = 0; RD.mines.length = 0; RD.mz = RD_MZ; RD.grass = RD_GRASS; RD.lite = null;
   SW.bounds = { x0: -26, x1: 27, z0: -31, z1: 26 };
-  const ground = skin(mat('#7a7656', { roughness: 0.97 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#8d8964' });
+  const ground = skin(mat('#6f6a48', { roughness: 0.98 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#857c55' });
   swPlane(130, 130, ground, 0, -3, -0.004);
   const dirt = skin(mat('#5d5444', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [12, 1], tint: '#7a6f5e' });
   swPlane(50, 2.2, dirt, 0, -9.6, 0.01); swPlane(50, 2.0, dirt, 0, 18.2, 0.01); swPlane(2.4, 6, dirt, 0, 21.5, 0.011);
   swPlane(2.6, 18, dirt, 11, -18.5, 0.011); swPlane(17, 2.4, dirt, 2.5, -23.4, 0.011); swPlane(2.4, 14, dirt, -6.2, -18, 0.011); swPlane(17, 2.2, dirt, 2.5, -13, 0.011);
   for (let i = 0; i < RD_LANE.length - 1; i++) { const [ax, az] = RD_LANE[i], [bx, bz] = RD_LANE[i + 1], L = Math.hypot(bx - ax, bz - az); const p = swPlane(1.5, L + 0.8, skin(mat('#544c3c', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [1, L / 3], tint: '#6a604f' }), (ax + bx) / 2, (az + bz) / 2, 0.012); p.rotation.z = Math.atan2(bx - ax, bz - az); }
   // 개울: 군사분계선 남쪽을 가로지른다. 디딤돌은 흰 띠 길
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 2.2), new THREE.MeshStandardMaterial({ color: '#0a1118', roughness: 0.1, metalness: 0.65 })); water.rotation.x = -Math.PI / 2; water.position.set(0, 0.006, 6.1); g.add(water);
+  const water = rdStream(g);
   const rk = skin(mat('#6f6c66', { roughness: 1 }), 'tex_stonewall.jpg', { wrap: 'mirror', rep: [1, 1], tint: '#7b7870' });
-  for (let x = -28; x < 29; x += rand(1.2, 2.6)) for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.18, 0.36), 0), rk); r.position.set(x, 0.08, 6.1 + s * rand(1.05, 1.35)); r.scale.y = 0.55; r.rotation.set(rand(0, 3), rand(0, 3), 0); g.add(r); }
+  for (let x = -30; x < 31; x += rand(1.2, 2.6)) for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.18, 0.36), 0), rk); r.position.set(x, 0.08, rdStreamZ(x) + s * rand(1.05, 1.4)); r.scale.y = 0.55; r.rotation.set(rand(0, 3), rand(0, 3), 0); g.add(r); }
   for (const [x, z] of [[-3.3, 5.4], [-2.7, 6.2], [-3.2, 7.0]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.14, 9), rk); r.position.set(x, 0.07, z); r.receiveShadow = true; g.add(r); }
   // 큰 바위·고목
   for (const [x, z, s] of [[8.6, -5.0, 1.0], [-9, 4.2, 1.2], [14, 9.5, 1.3], [-18, -3, 1.4], [20, -2, 1.1], [-21, 10.5, 1.2]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rk); r.position.set(x, s * 0.5, z); r.rotation.set(rand(0, 3), rand(0, 3), 0); r.scale.y = 0.65; r.castShadow = r.receiveShadow = true; g.add(r); SW.obst.push({ x0: x - s * 0.75, x1: x + s * 0.75, z0: z - s * 0.75, z1: z + s * 0.75, kind: 'rock' }); }
@@ -4940,7 +4993,7 @@ function buildRaid() {
   // 억새: 숨을 곳은 빽빽하게, 나머지는 드문드문
   const fl = [], fx = () => (Math.random() < 0.5 ? -1 : 1);
   for (const r of RD_GRASS) { const A = (r[1] - r[0]) * (r[3] - r[2]); for (let i = 0; i < A * 0.62; i++) { const x = rand(r[0] + 0.2, r[1] - 0.2), z = rand(r[2] + 0.2, r[3] - 0.2); fl.push({ x, z, v: 3, h: rand(1.45, 2.15), fx: fx() }); } }
-  for (let i = 0; i < 70; i++) { const x = rand(-25, 26), z = rand(-5.8, 15); if (Math.abs(z - 6.1) < 1.4 || Math.abs(x) < 2.2 && z > 10) continue; fl.push({ x, z, v: 3, h: rand(1.0, 1.7), fx: fx() }); }
+  for (let i = 0; i < 70; i++) { const x = rand(-25, 26), z = rand(-5.8, 15); if (Math.abs(z - rdStreamZ(x)) < 1.4 || Math.abs(x) < 2.2 && z > 10) continue; fl.push({ x, z, v: 3, h: rand(1.0, 1.7), fx: fx() }); }
   for (let i = 0; i < 26; i++) { const x = rand(-25, 26), z = rand(-30, -11); if (Math.abs(x - 2) < 13 && z > -30 && z < -11) continue; fl.push({ x, z, v: 3, h: rand(1.0, 1.6), fx: fx() }); }
   rdBillboards('tex2_flora.webp', fl, '#a59f86');
   // 철책 두 줄: 남측 GOP(통문 열림), 북측(동쪽 바위 옆이 약한 곳)
@@ -4983,6 +5036,7 @@ function buildRaid() {
   board(CB, '경각성을 높이자', 17, 1.9, -10.86, 3.4, 0.55);
   // 참호·모래주머니 (북측)
   swCtx(() => { sandbagWall(-15, -12.2, 3, 0, true); sandbagWall(16.5, -9.2, 3.2, 0, true); sandbagWall(-1.5, -12.4, 2.2, 0, true); });
+  rdChorwon(g);
   // 표적 3곳
   rdTarget('탄약고', -13.6, -17.2, 'ammo'); rdTarget('지휘 벙커', 17.6, -14.2, 'map'); rdTarget('통신소', -1.2, -27.4, 'radio');
   rdTower(-7, -10.4);
@@ -5231,8 +5285,8 @@ function rdRadar(X, Y, k) {
 }
 
 SW_DEF[67] = {
-  name: '응징 작전', kick: '특수작전 · 작전명 응징', sub: '1967.10.18 새벽 · DMZ 북측 경계초소', h1: '작전명 <span>응징</span>',
-  story: '1967년 가을, 북한군은 휴전선 곳곳에서 아군 초소를 습격하고 매복을 벌였습니다. 사단은 같은 방식으로 되갚기로 합니다. 귀순한 북한군 세 명이 길을 안내합니다. 지뢰밭 사이 흰 띠 길로 비무장지대를 건너 북측 철책을 자르고, 경계초소의 탄약고·지휘 벙커·통신소에 폭약을 설치한 뒤 돌아오세요.',
+  name: '응징 작전', kick: '특수작전 · 작전명 응징', sub: '1967.10.18 새벽 · 중부전선 북측 경계초소', h1: '작전명 <span>응징</span>',
+  story: '1967년 가을, 북한군은 휴전선 곳곳에서 아군 초소를 습격하고 매복을 벌였습니다. 사단은 같은 방식으로 되갚기로 합니다. 귀순한 북한군 세 명이 길을 안내합니다. 지뢰밭 사이 흰 띠 길로 비무장지대를 건너 북측 철책을 자르고, 경계초소의 탄약고·지휘 벙커·통신소에 폭약을 설치한 뒤 돌아오세요. 실제 작전 지점은 공개되지 않아, 지형은 철원 중부전선 비무장지대를 참고해 만들었어요.',
   clock0: 130, extract: [0, 21.6], start: [0, 20.4], jeep: null, dog: false, fl: false, snow: 0, sky: SKY_RAID,
   build: buildRaid, setup: rdSetup, tick: rdTick, objs: rdObjs, hint: rdHint, use: rdUse, canUse: () => RD.cutT > 0 || RD.plantI >= 0 || rdNearCut() || !!rdNearTgt(), see: rdSee, vis: rdVis, nav: rdNav, radar: rdRadar, result: rdResult,
   kia: '처치 <b id="swK">0</b> · 안내조 <b id="swC">3</b> / 3<b id="swT" hidden></b><b id="kiaN" hidden></b><b id="killN" hidden></b>',
@@ -10588,11 +10642,17 @@ function showInterlude(i) {
 
 function titleHTML(loading) {
   const nu = nextUnlock();
-  const card = (id) => chOpen(id) ? '<button class="actb' + (ACT.id === id ? ' on' : '') + (ACTS[id].swOnly ? ' sp' : '') + ((R.cleared || {})[id] ? ' done' : '') + '" data-act="act:' + id + '"><b>' + ACTS[id].kick + '</b><span>' + ACTS[id].sub + '</span></button>' : '<button class="actb lock' + (ACTS[id].swOnly ? ' sp' : '') + '" disabled><b>' + ACTS[id].kick + '</b><span class="blur">' + ACTS[id].sub + '</span><i>앞 작전을 깨면 열려요</i></button>';
-  const acts = '<div class="acts" id="acts">' + card(67) + card(1) + card(684) + card(2) + card(3) + card(4) + card(5) + card(6) + card(7) + card(8) + card(9) + card(10) + card(11) + card(12) + (chOpen(155) ? '<button class="actb op" data-act="op:155"><b>특별 작전 · 155분</b><span>2024.12.3 · 그날 밤의 국회</span></button>' : '<button class="actb op lock" disabled><b>특별 작전 · 155분</b><span class="blur">2024.12.3 · 그날 밤의 국회</span><i>앞 작전을 깨면 열려요</i></button>') + '</div><div class="actnav"><button class="btn" id="actPrev" aria-label="이전 챕터">‹</button><span>옆으로 넘겨 챕터 보기</span><button class="btn" id="actNext" aria-label="다음 챕터">›</button></div>';
-  return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts + '<div class="kick">' + ACT.kick + '</div><h1>' + ACT.h1 + '</h1>' +
-    '<p>' + (ACT.swOnly ? SW_DEF[ACT.id].story : ACT.story) + '</p>' + charBox() +
-    '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + '' + '<span id="load"></span></div>' + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
+  const slide = (id, n) => {
+    const op = id === 155, open = chOpen(id), A = ACTS[id], done = (R.cleared || {})[id];
+    const kick = op ? '특별 작전 · 작전명 여의도' : A.kick, h1 = op ? '155분 <span>국회의 밤</span>' : A.h1, sub = op ? '2024.12.3 · 그날 밤의 국회' : A.sub;
+    const story = op ? '비상계엄이 선포된 밤, 의원들이 본회의장에 들어가 표결을 마칠 때까지 총 없이 국회 본관을 지켜야 합니다.' : (A.swOnly ? SW_DEF[id].story : A.story);
+    return '<section class="chs' + (open ? '' : ' lock') + (done ? ' done' : '') + (!op && ACT.id === id && open ? ' on' : '') + '" data-id="' + id + '"><div class="chn">' + String(n + 1).padStart(2, '0') + ' / ' + CH_ORDER.length + '</div><div class="kick">' + kick + '</div><h1>' + h1 + '</h1><div class="csub' + (open ? '' : ' blur') + '">' + sub + '</div><p' + (open ? '' : ' class="blur"') + '>' + story + '</p>' +
+      (open ? (op ? '<button class="btn pri" data-act="op:155">특별 작전 화면으로</button>' : '') : '<div class="lk">🔒 앞 작전을 깨면 열려요</div>') + '</section>';
+  };
+  const acts = '<div class="actw"><button class="anav l" id="actPrev" aria-label="이전 챕터">‹</button><div class="acts" id="acts">' + CH_ORDER.map(slide).join('') + '</div><button class="anav r" id="actNext" aria-label="다음 챕터">›</button></div>' +
+    '<div class="adots" id="adots">' + CH_ORDER.map((id) => '<i class="' + (chOpen(id) ? '' : 'lock') + ((R.cleared || {})[id] ? ' done' : '') + '"></i>').join('') + '</div>';
+  return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts +
+    '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + '' + '<span id="load"></span></div>' + charBox() + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
     '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : ACT.id === 6 ? ' · 길목에 <b>목함지뢰</b>가 숨겨져 있어요. 가까이 가면 빨간 표시가 보이고, 쏘면 안전하게 제거돼요' : ACT.id === 12 ? ' · 1~11챕터의 위협이 한꺼번에 와요. 무인기·풍선은 <b>그림자</b>를 보고 쏘고, 낙하물은 <b>옆에 서서 수거</b>, 고사총은 <b>빨간 띠</b>를 피하세요' : ACT.id === 11 ? ' · 처음엔 <b>빨간 구역(MDL 이남)</b>에 대응 사격 30발. 그다음 <b>폭파조</b>(주황 표시)가 감시탑으로 뛰어요. 설치된 폭약은 <b>옆에 2초 서 있으면 해체</b>돼요' : ACT.id === 10 ? ' · 풍선을 쏘면 <b>그 자리에 낙하물</b>이 떨어져요. 대피소 위가 아니라 <b>논밭 위</b>에서 쏘세요. 그림자가 <b>빨갛게 깜빡이면</b> 곧 타이머가 터져요. 떨어진 낙하물은 <b>옆에 서 있으면 수거</b>돼요' : ACT.id === 9 ? ' · 무인기는 <b>바닥 그림자</b>를 보고 쏘세요. 마우스를 무인기에 대면 자동으로 조준돼요. <b>주황 구역</b>은 민가라 거기서 떨어뜨리면 잔해 피해가 나요. <b>두루미</b>가 발령되면 [G]로 <b>발칸 대공포</b>를 쓸 수 있어요' : ACT.id === 8 ? ' · 북측 <b>고사총 진지</b>가 쏘기 전에 빨간 띠가 깔려요. 피하고 진지를 부수세요. 북쪽 <b>K-6 중기관총</b>은 공이가 부러져 있어요. 옆에 서 있으면 갈아 끼우고 [G]로 쏠 수 있어요' : ACT.id === 7 ? ' · 쓰러진 <b>귀순 병사</b>에게 가서 [G]로 끌고 <b>자유의집</b> 앞까지 데려오세요. 늦을수록 출혈로 위험해져요' : '') + '</li>' +
     '<li>시작할 때와 단계 사이마다 <b>무전 보급</b>을 두 번 · 3장 중 1장씩 · 분대원·진지·화력 지원·강화</li>' +
@@ -10613,17 +10673,24 @@ function charBox() {
     '<div class="diffs">' + diffs + '</div>' + (il < D.rec ? '<p class="warn">권장 아이템 레벨보다 낮아요. 아래 난이도에서 장비를 더 모으면 좋아요.</p>' : '') +
     '<p class="sub" style="margin:0">진행 기록은 이 브라우저에만 저장돼요. ' + (GS.wipeArm ? '<button class="btn sm" data-act="wipe">정말 처음부터 (레벨·장비 삭제)</button>' : '<button class="btn sm" data-act="wipe1">진행 초기화</button>') + '</p></div>';
 }
-function showTitle() { if (OP.want) { opTitle(); return; } if (!chOpen(R.act || 1) || !ACTS[R.act || 1]) { R.act = CH_ORDER.find((id) => id !== 155 && chOpen(id) && !(R.cleared || {})[id]) || 67; } setAct(R.act || 1); setTimeout(actsNav, 0); G.state = 'title'; $('ov').hidden = false; $('ov').classList.add('art'); $('hud').hidden = true; $('ov').innerHTML = titleHTML(!CHR.loaded); bindGo(); }
+function showTitle() { if (OP.want) { opTitle(); return; } if (!chOpen(R.act || 1) || !ACTS[R.act || 1]) { R.act = CH_ORDER.find((id) => id !== 155 && chOpen(id) && !(R.cleared || {})[id]) || 67; } setAct(R.act || 1); actsNav.view = null; G.state = 'title'; $('ov').hidden = false; $('ov').classList.add('art'); $('hud').hidden = true; $('ov').innerHTML = titleHTML(!CHR.loaded); bindGo(); actsNav(); }
 function actsNav() {
   const el = $('acts'); if (!el) return;
-  const on = el.querySelector('.actb.on'); if (on) el.scrollLeft = Math.max(0, on.offsetLeft - el.offsetLeft - 20);
-  const step = () => Math.max(240, el.clientWidth * 0.8);
-  if ($('actPrev')) $('actPrev').onclick = () => { el.scrollLeft -= step(); };
-  if ($('actNext')) $('actNext').onclick = () => { el.scrollLeft += step(); };
-  el.onwheel = (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); } };
-  let dn = null; el.onpointerdown = (e) => { if (e.pointerType === 'mouse') dn = { x: e.clientX, s: el.scrollLeft, m: 0 }; };
-  el.onpointermove = (e) => { if (dn) { const d = e.clientX - dn.x; if (Math.abs(d) > 6) dn.m = 1; el.style.scrollBehavior = 'auto'; el.scrollLeft = dn.s - d; } };
-  el.onpointerup = el.onpointerleave = () => { el.style.scrollBehavior = ''; if (dn && dn.m) { const blk = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click', blk, { capture: true, once: true }); } dn = null; };
+  const S = [...el.querySelectorAll('.chs')], dots = [...document.querySelectorAll('#adots i')], pan = el.closest('.panel');
+  const W = () => el.clientWidth || 1, idx = () => Math.max(0, Math.min(S.length - 1, Math.round(el.scrollLeft / W())));
+  let tgt = -1; const go = (i, sm) => { i = Math.max(0, Math.min(S.length - 1, i)); tgt = sm ? i : -1; el.scrollTo({ left: i * W(), behavior: sm ? 'smooth' : 'auto' }); };
+  const mark = () => { const i = idx(), s = S[i]; actsNav.view = i; dots.forEach((d, k) => d.classList.toggle('cur', k === i)); $('actPrev').disabled = i === 0; $('actNext').disabled = i === S.length - 1; if (pan) pan.classList.toggle('away', !s.classList.contains('on')); return s; };
+  const on = S.findIndex((s) => s.classList.contains('on')); go(actsNav.view != null ? actsNav.view : (on < 0 ? 0 : on), false); mark();
+  let t = 0, dn = null;
+  const settle = () => { if (dn || !el.isConnected) return; if (tgt >= 0 && idx() !== tgt) return; tgt = -1; const s = mark(), id = +s.dataset.id; if (!s.classList.contains('lock') && id !== 155 && id !== ACT.id) { R.act = id; saveGame(); showTitle(); } };
+  el.onscroll = () => { if (!el.isConnected) return; mark(); clearTimeout(t); t = setTimeout(settle, 180); };
+  $('actPrev').onclick = () => go(idx() - 1, true); $('actNext').onclick = () => go(idx() + 1, true);
+  dots.forEach((d, k) => { d.onclick = () => go(k, true); });
+  el.ontouchstart = () => { tgt = -1; };
+  el.onpointerdown = (e) => { tgt = -1; if (e.pointerType !== 'mouse' || e.target.closest('button')) return; dn = { x: e.clientX, s: el.scrollLeft, i: idx(), m: 0 }; el.style.scrollSnapType = 'none'; };
+  el.onpointermove = (e) => { if (!dn) return; const d = e.clientX - dn.x; if (Math.abs(d) > 6) dn.m = 1; el.scrollLeft = dn.s - d; };
+  el.onpointerup = el.onpointerleave = (e) => { if (!dn) return; const d = (e.clientX || dn.x) - dn.x, i0 = dn.i, m = dn.m; dn = null; el.style.scrollSnapType = ''; go(Math.abs(d) > 50 ? i0 + (d < 0 ? 1 : -1) : i0, true); if (m) el.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); };
+  if (!actsNav.k) { actsNav.k = 1; addEventListener('keydown', (e) => { if (G.state !== 'title' || !$('acts') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; const a = $(e.key === 'ArrowLeft' ? 'actPrev' : 'actNext'); if (a && !a.disabled) { a.click(); e.preventDefault(); } }); }
 }
 function bindGo() { const sg = $('swGo'); if (sg) sg.onclick = () => { ac(); swStart(ACT.id); }; const b = $('go'); if (b) b.onclick = () => { ac(); startDefense(); }; const c = $('camp'); if (c) c.onclick = () => { ac(); startGame(0); }; }
 function pause(on) {
@@ -11731,8 +11798,8 @@ requestAnimationFrame(frame);
 for (const k in VMOD.files) vmodLoad(k); dogLoad();
 loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델 ' + d + ' / ' + n; }).then((ok) => {
   CHR.loaded = true; if (!ok) console.warn('models missing, capsule bodies');
-  if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } }
-}).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); } } });
+  if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } }
+}).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
 window.__QA = { WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
