@@ -9021,7 +9021,15 @@ function buildArena9() {
   for (const [x, z, w, d] of [[-2, -24, 16, 11], [22, -4, 14, 12], [-24, 24, 14, 12], [18, 28, 16, 10], [-6, 30, 10, 8]]) { const t = stub.clone(); t.needsUpdate = true; t.repeat.set(w / 6, d / 6); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), a2Mat(t)); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.008, z); m.receiveShadow = true; ARENA.g.add(m); }
   const asp = grainTex('#4c5156', 2600, '#6f757b', '#2d3135', [1, 6]);
   const road = (w, len, x, z, alongX) => { const t = asp.clone(); t.needsUpdate = true; t.repeat.set(w / 8, len / 8); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), a2Mat(t)); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
-  road(5, 90, 3.2, 0, false); road(5, 90, 0, 12.5, true);
+  road(10, 90, 3.2, 0, false); road(5, 90, 0, 12.5, true);
+  // 통일로: 왕복 8차로 + 가운데 화단 분리대 (실제 은평 진관동 앞 큰길)
+  { const mdM = mat('#c9cdd2', { roughness: 0.9 }), cr = CORE.r + 3; for (const [z0, z1] of [[-45, -cr], [cr, 9.5], [15.5, 45]]) abox(0.9, 0.35, z1 - z0, mdM, 3.2, 0.17, (z0 + z1) / 2); } for (const dx of [-2.6, 2.6]) for (let z = -44; z < 44; z += 4) { if (Math.abs(z) < CORE.r + 3.5 || Math.abs(z - 12.5) < 3.5) continue; const ln = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 2), new THREE.MeshBasicMaterial({ color: '#e8ecf0' })); ln.rotation.x = -Math.PI / 2; ln.position.set(3.2 + dx, 0.02, z); ARENA.g.add(ln); }
+  // 진관천: 북한산 골짜기에서 내려와 남서쪽으로 흐르는 얼어붙은 개울 + 다리
+  { const P = smoothPts([[62, -40], [46, -32], [40, -12], [38, 6], [34, 20], [30, 38], [22, 54], [10, 70]], 6);
+    ribbonMesh(P, 6.2, a2Mat(grainTex('#a9aeb2', 2400, '#e6e9ec', '#6a7076', [1, 6])), 0.012);
+    ribbonMesh(P, 3, new THREE.MeshStandardMaterial({ color: '#cfe2ea', roughness: 0.15, metalness: 0.25, emissive: '#3a5a66', emissiveIntensity: 0.35 }), 0.02);
+    const bm = mat('#9aa0a6', { roughness: 0.8 }); abox(7.6, 0.5, 6, bm, 36.6, 0.22, 12.5); for (const dz of [-2.9, 2.9]) abox(7.8, 0.7, 0.25, bm, 36.6, 0.75, 12.5 + dz);
+    const js = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.38), new THREE.MeshBasicMaterial({ map: signTex('진관천', '#1f4a6a', '#ffffff') })); js.position.set(33, 1.3, 15.6); ARENA.g.add(js); }
   // 북한산 능선과 남쪽 서울 아파트 숲
   const rockM = a2Mat(grainTex('#6d7480', 3000, '#9aa2ae', '#3c424c', [3, 3])), snowM = mat('#f4f7fa', { roughness: 0.9 });
   for (let i = 0; i < 9; i++) { const x = -90 + i * 22 + rand(-6, 6), z = -92 + rand(-8, 6), r = rand(18, 28), h = rand(22, 34); const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), rockM); m.position.set(x, h / 2 - 6, z); ARENA.g.add(m); const c = new THREE.Mesh(new THREE.ConeGeometry(r * 0.36, h * 0.36, 9), snowM); c.position.set(x, h - 6 - h * 0.18 + 0.2, z); ARENA.g.add(c); }
@@ -9052,15 +9060,17 @@ function buildArena9() {
     for (const [w, d, x, z] of [[x1 - x0, 0.22, cx, z0], [x1 - x0, 0.22, cx, z1], [0.22, z1 - z0, x0, cz], [0.22, z1 - z0, x1, cz]]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lineM); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.035, z); ARENA.g.add(l); }
     const sp = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.5), signM); sp.position.set(cx, 1.7, z1 + 0.6); ARENA.g.add(sp); abox(0.1, 1.5, 0.1, mat('#666'), cx, 0.75, z1 + 0.55);
     const cols = ['#d8c8a8', '#c9b49a', '#e2d6c2', '#b9a58c', '#d4cbbb'];
+    // 북동쪽 구역은 실제 은평한옥마을: 북한산 자락의 기와집 골목
+    if (r === M9.zones[1]) { for (const [hx, hz, f] of [[14.4, -25.2, 0], [25.4, -25.2, 0], [14.4, -18.4, 1], [25.4, -18.4, 1]]) buildHanok(hx, hz, f); continue; }
     for (let hx = x0 + 3.2; hx < x1 - 2.6; hx += 6.4) for (let hz = z0 + 2.8; hz < z1 - 2.2; hz += 6.2) { if (Math.hypot(hx + 14, hz + 31) < 3.5 || Math.hypot(hx - 14, hz + 32) < 3.5) continue; house9(hx + rand(-0.5, 0.5), hz + rand(-0.4, 0.4), rand(3.6, 4.4), rand(3.2, 3.8), rand(3.4, 5.6), pick(cols)); }
   }
   // 보급 차량
   const mb = ARENA.bus; const tk = texBox(2.4, 2.6, 6.2, vehicleFaces('m35', 'webp'), true); tk.position.set(mb.x, 1.3, mb.z); tk.rotation.y = Math.PI / 2; ARENA.g.add(tk);
   ARENA.obst.push({ x0: mb.x - 3.1, x1: mb.x + 3.1, z0: mb.z - 1.3, z1: mb.z + 1.3, kind: 'bus' });
-  for (const [x, z, t] of [[6.4, -21, '파주·김포 방향 ↑'], [6.4, 24, '서울 도심 ↓'], [-22, 15.4, '← 김포']]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.45), new THREE.MeshBasicMaterial({ map: signTex(t, '#1f5a3a', '#ffffff') })); m.position.set(x, 1.8, z + 0.05); ARENA.g.add(m); abox(0.1, 1.6, 0.1, mat('#666'), x, 0.8, z); }
+  for (const [x, z, t] of [[9.6, -21, '통일로 · 파주 방향 ↑'], [9.6, 24, '서울 도심 ↓'], [-22, 15.4, '← 김포']]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.45), new THREE.MeshBasicMaterial({ map: signTex(t, '#1f5a3a', '#ffffff') })); m.position.set(x, 1.8, z + 0.05); ARENA.g.add(m); abox(0.1, 1.6, 0.1, mat('#666'), x, 0.8, z); }
   // 겨울 나무 (민가 · 진지 · 길은 비움)
   const spots = []; let guard = 0;
-  while (spots.length < 120 && guard++ < 6000) { const x = rand(-46, 46), z = rand(-46, 46); if (Math.hypot(x, z) < CORE.r + 4) continue; if (Math.abs(x - 3.2) < 4.5 || Math.abs(z - 12.5) < 4.5) continue; if (M9.zones.some((r) => x > r[0] - 1.5 && x < r[1] + 1.5 && z > r[2] - 1.5 && z < r[3] + 1.5)) continue; if (Math.hypot(x - mb.x, z - mb.z) < 5) continue; if (arenaFree(x, z, 1)) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(5, 8.5) }); }
+  while (spots.length < 120 && guard++ < 6000) { const x = rand(-46, 46), z = rand(-46, 46); if (Math.hypot(x, z) < CORE.r + 4) continue; if (Math.abs(x - 3.2) < 7 || Math.abs(z - 12.5) < 4.5) continue; if (x > 20 && x < 52 && z > -44 && z < 46 && Math.abs(x - (z < -12 ? 40 + (z + 12) * -0.3 : 39 - z * 0.24)) < 5.5) continue; if (M9.zones.some((r) => x > r[0] - 1.5 && x < r[1] + 1.5 && z > r[2] - 1.5 && z < r[3] + 1.5)) continue; if (Math.hypot(x - mb.x, z - mb.z) < 5) continue; if (arenaFree(x, z, 1)) spots.push({ x, z, v: Math.floor(Math.random() * 4), h: rand(5, 8.5) }); }
   for (const sp of spots) if (Math.abs(sp.x) < 36 && Math.abs(sp.z) < 36) ARENA.trees.push({ x: sp.x, z: sp.z, r: 0.5 });
   buildTrees(spots, 'def', 'tex_trees.webp', '#dfe6ee');
   arenaBeams([[-0.6, 4.6, 0.3, 0.4]]);
