@@ -7786,14 +7786,22 @@ function buildArena3() {
   RIVER.m = new THREE.Mesh(new THREE.PlaneGeometry(34, 160), new THREE.MeshStandardMaterial({ map: riverTex(), roughness: 0.3, metalness: 0.15, emissive: '#0e2420', emissiveIntensity: 0.6 }));
   RIVER.m.rotation.x = -Math.PI / 2; RIVER.m.position.set(-55, 0.03, 0); ARENA.g.add(RIVER.m);
   const conc = a2Mat(grainTex('#a5a299', 1600, '#cfccc2', '#6e6b63', [6, 1]));
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(22, 0.45, 7), conc); deck.position.set(-44, 0.2, 0); deck.receiveShadow = true; ARENA.g.add(deck);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(44, 0.45, 7), conc); deck.position.set(-55, 0.2, 0);
+  for (let i = 0; i < 5; i++) abox(1.2, 3, 1.2, conc, -40 - i * 7.5, -1.2, 0);
+  { const wb = new THREE.Mesh(new THREE.PlaneGeometry(40, 160), a2Mat(grainTex('#55603e', 2600, '#7f8358', '#2c3019', [6, 30]))); wb.rotation.x = -Math.PI / 2; wb.position.set(-92, 0.035, 0); ARENA.g.add(wb);
+    abox(6, 0.12, 0.4, mat('#e8e4d6', { emissive: '#3a3a36' }), -55, 0.48, 0); const md = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.4), new THREE.MeshBasicMaterial({ map: signTex('군사분계선', '#3a2a1a', '#ffffff') })); md.position.set(-55, 1.4, 3.6); ARENA.g.add(md);
+    photoBox(3, 2.8, 3, 'tex3_booth_n.jpg', 'tex3_booth_n.jpg', mat('#5d6458'), -80, 1.4, -6, 'booth'); gableRoof(3.6, 3.4, 0.7, mat('#3e4a3a', { roughness: 0.9 }), -80, 2.8, -6);
+    const k8 = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.4), new THREE.MeshBasicMaterial({ map: signTex('북측 제8초소', '#6a1f1f', '#ffffff') })); k8.position.set(-78.4, 2.1, -6); k8.rotation.y = Math.PI / 2; ARENA.g.add(k8); } deck.receiveShadow = true; ARENA.g.add(deck);
   for (const s of [-1, 1]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(22, 0.7, 0.25), conc); rail.position.set(-44, 0.75, s * 3.4); rail.castShadow = true; ARENA.g.add(rail); for (let i = 0; i < 6; i++) abox(0.35, 1.1, 0.35, conc, -54 + i * 4, 0.55, s * 3.4); }
   const bs = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.5), new THREE.MeshBasicMaterial({ map: signTex('돌아오지 않는 다리', '#2b3a2a', '#ffffff') })); bs.position.set(-33.4, 1.4, 3.75); ARENA.g.add(bs);
+  // 사천강 동쪽 기슭: 갈대와 버드나무
+  { const reedM = mat('#8a8a52', { roughness: 1 }); for (let i = 0; i < 160; i++) { const z = rand(-60, 60); if (Math.abs(z) < 4.6) continue; const x = rand(-38.5, -33.2), h = rand(0.9, 1.8); const r = new THREE.Mesh(new THREE.ConeGeometry(0.08, h, 4), reedM); r.position.set(x, h / 2, z); r.rotation.z = rand(-0.2, 0.2); ARENA.g.add(r); }
+    const wlM = mat('#6f8a4a', { roughness: 0.9 }), wtM = mat('#4a3e30'); for (const z of [-26, -15, 11, 19, 31]) { const x = -34 + rand(-1, 1); abox(0.4, 3, 0.4, wtM, x, 1.5, z); for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.SphereGeometry(rand(1.4, 2), 10, 8), wlM); c.scale.y = 1.4; c.position.set(x + rand(-1, 1), 3.4 + rand(0, 1), z + rand(-1, 1)); c.castShadow = true; ARENA.g.add(c); } ARENA.trees.push({ x, z, r: 0.4 }); } }
   // 자갈길과 작업 현장
   const grav = grainTex('#8b877a', 2600, '#bdb8a8', '#4f4c44', [1, 4]);
-  const road = (w, len, x, z, alongX) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), swTexM('tex_paving.jpg', [w / 3.4, len / 3.4], '#bcb7a8')); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
+  const road = (w, len, x, z, alongX) => { const t = grav.clone(); t.needsUpdate = true; t.repeat.set(w / 7, len / 7); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), a2Mat(t)); m.rotation.set(-Math.PI / 2, 0, alongX ? Math.PI / 2 : 0); m.position.set(x, 0.012, z); m.receiveShadow = true; ARENA.g.add(m); };
   road(7, 38, 0, -28.5, false); road(9, 38, 0, 28.5, false); road(7, 26, -22.5, 0, true); road(7, 38, 28.5, 0, true);
-  const yard = new THREE.Mesh(new THREE.CircleGeometry(CORE.r + 2.6, 48), swTexM('tex_paving.jpg', [8, 8], '#aaa594'));
+  const yard = new THREE.Mesh(new THREE.CircleGeometry(CORE.r + 2.6, 48), a2Mat(grainTex('#7a8152', 2800, '#a3a474', '#4a4e2c', [5, 5])));
   yard.rotation.x = -Math.PI / 2; yard.position.y = 0.018; yard.receiveShadow = true; ARENA.g.add(yard);
   const ring = new THREE.Mesh(new THREE.RingGeometry(CORE.r - 0.12, CORE.r + 0.12, 96), new THREE.MeshBasicMaterial({ color: '#4fb6ff', transparent: true, opacity: 0.38, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ARENA.g.add(ring);
@@ -7812,18 +7820,19 @@ function buildArena3() {
   for (const a of [0.25, 0.75, 1.25, 1.75]) { const ang = a * Math.PI, x = Math.cos(ang) * 14.2, z = Math.sin(ang) * 14.2; bagAt(x, z, 3, -ang + Math.PI / 2); }
   for (const [x, z, yaw] of [[0, -12.6, Math.PI], [0, 12.6, 0], [-12.6, 0, -Math.PI / 2], [12.6, 0, Math.PI / 2]]) { makeMG(x, z, yaw); const m = MGS.pop(); ARENA.g.add(m.piv.parent); ARENA.mgs.push(m); }
   // 북쪽: 군사분계선과 파란 회의실, 북측 건물·초소
-  const mdl = new THREE.Mesh(new THREE.BoxGeometry(64, 0.14, 0.5), mat('#c9c6bd', { emissive: '#2a2a26' })); mdl.position.set(0, 0.07, -20); ARENA.g.add(mdl);
-  const ml = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.42), new THREE.MeshBasicMaterial({ map: signTex('군사분계선', '#3a2a1a', '#ffffff') })); ml.position.set(-6, 0.9, -19.7); ARENA.g.add(ml); abox(0.1, 0.8, 0.1, mat('#555'), -6, 0.4, -19.8);
+  // 1976년 공동경비구역은 분계선 표시 없이 양측이 섞여 있었다 — 분계선은 다리 한가운데
   const roofW = mat('#b9c0c6', { roughness: 0.8, metalness: 0.15 }), baseM = mat('#7f8286', { roughness: 1 });
-  for (const hx of [15, 19.6, 24.2]) {
-    photoBox(3.4, 2.6, 7, 'tex3_hut_end.jpg', 'tex3_hut_side.jpg', roofW, hx, 1.3, -20, 'hut');
-    gableRoof(7.5, 3.9, 0.55, roofW, hx, 2.6, -20, Math.PI / 2); abox(3.6, 0.12, 7.2, baseM, hx, 0.06, -20);
-  }
+  { const knM = a2Mat(grainTex('#6c7a48', 3000, '#93a065', '#3a4222', [3, 3])); const kn = new THREE.Mesh(new THREE.SphereGeometry(9, 18, 10), knM); kn.scale.set(1, 0.32, 0.8); kn.position.set(20, -0.6, -24); kn.receiveShadow = true; ARENA.g.add(kn);
+    const kpM = mat('#7a7d70', { roughness: 0.95 }); abox(5.2, 2.6, 4.4, kpM, 20, 2.2, -24, 'hut'); abox(3.4, 1.8, 3, kpM, 20, 4.4, -24); abox(4.2, 0.2, 3.8, mat('#4c5046'), 20, 5.4, -24);
+    for (const [dx, dz] of [[-2.2, 2.3], [2.2, 2.3]]) abox(0.9, 0.5, 0.05, mat('#1a1d1a'), 20 + dx * 0.6, 2.6, -24 + dz * 0.97);
+    const k5 = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.42), new THREE.MeshBasicMaterial({ map: signTex('북측 제5초소', '#6a1f1f', '#ffffff') })); k5.position.set(20, 3.2, -21.74); ARENA.g.add(k5);
+    ARENA.obst.push({ x0: 17.3, x1: 22.7, z0: -26.3, z1: -21.7, kind: 'hut' }); }
   const stoneM = mat('#8d8e88', { roughness: 0.95 });
   photoBox(24, 8, 7, 'tex3_nk.jpg', 'tex3_nk_side.jpg', mat('#6f706a', { roughness: 1 }), 0, 4, -47.5, null, { sideRep: [1, 1] });
   abox(25, 0.45, 8, stoneM, 0, 8.2, -47.5); abox(26, 0.35, 9.2, stoneM, 0, 0.17, -47.2); abox(6, 0.2, 1.4, stoneM, 0, 0.44, -43.3);
   for (const [x, z] of [[-14, -27], [13, -30]]) { photoBox(2.2, 2.4, 2.2, 'tex3_booth_n.jpg', 'tex3_booth_n.jpg', mat('#5d6458'), x, 1.2, z, 'booth'); gableRoof(2.7, 2.7, 0.6, mat('#3e4a3a', { roughness: 0.9 }), x, 2.4, z); }
   // 서쪽 제3초소 (역습 목표), 동쪽 유엔군 측 건물
+  { const kn = new THREE.Mesh(new THREE.SphereGeometry(6.5, 18, 10), a2Mat(grainTex('#6f7e4a', 3000, '#94a066', '#3d4524', [3, 3]))); kn.scale.set(1, 0.14, 1); kn.position.set(-23.2, -0.5, -5.6); kn.receiveShadow = true; ARENA.g.add(kn); }
   photoBox(2.6, 2.5, 2.4, 'tex3_cp.jpg', 'tex3_cp.jpg', mat('#c9ccc2'), -23.2, 1.25, -5.2, 'booth'); gableRoof(3.1, 2.9, 0.6, a2Mat(slateTex([1, 1])), -23.2, 2.5, -5.2);
   const cp = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.34), new THREE.MeshBasicMaterial({ map: signTex('유엔군 제3초소', '#1f3b6a', '#ffffff') })); cp.position.set(-23.2, 2.28, -3.98); ARENA.g.add(cp);
   for (const [x, z] of [[-25.4, -3.6], [-21, -3.6]]) bagAt(x, z, 1.8, 0);
