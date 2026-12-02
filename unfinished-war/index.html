@@ -4727,7 +4727,7 @@ function gsCamoTex(ci) {
   if (!ci) return null; if (GSC.tex[ci]) return GSC.tex[ci];
   GSC.tex[ci] = gsProcCamo(ci);
   if (!GSC.sheet) GSC.sheet = fetch(VOX.base + 'img/camo_sheet.json', { cache: 'force-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => j && new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = j.d; })).catch(() => null);
-  GSC.sheet.then((im) => { if (!im) return; const t = GSC.tex[ci], cw = im.width / 3, ch = im.height / 3, i = ci - 1, c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, (i % 3) * cw + cw * 0.06, ((i / 3) | 0) * ch + ch * 0.06, cw * 0.88, ch * 0.88, 0, 0, 256, 256); t.image = c; t.needsUpdate = true; });
+  GSC.sheet.then((im) => { if (!im) return; const t = GSC.tex[ci], cw = im.width / 3, ch = im.height / 3, i = ci - 1, c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, (i % 3) * cw + cw * 0.06, ((i / 3) | 0) * ch + ch * 0.06, cw * 0.88, ch * 0.88, 0, 0, 256, 256); t.image = c; t.needsUpdate = true; if (!$('gs').hidden && !GSC.rr) { GSC.rr = 1; setTimeout(() => { GSC.rr = 0; if (!$('gs').hidden) gsRender(); }, 50); } });
   return GSC.tex[ci];
 }
 // 총 모델에 부착물·카모 입히기
