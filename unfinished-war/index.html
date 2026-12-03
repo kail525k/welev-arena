@@ -4875,7 +4875,7 @@ function wsTick(a, aimYaw, dt, lockMove) {
   P.fireT = 1 / (W.rate * (od ? 1.8 : 1)); P.shotT = 0; WS.mag[i]--;
   for (let k = 0; k < n; k++) fire(a, aimYaw + rand(-sp, sp), { spd: D0.spd || (W.model === 'sniper' ? 90 : 64), range: W.range * GM.range, dmg: W.dmg * (od ? 1.2 : 1), pierce: W.pierce || 1, stag: D0.pellets ? 4 : 2, long: W.model === 'sniper' });
   wsNoise((i === 3 && !(i === 3 && GSM.w.k1.muzzle === 'sil') ? D0.noise : D0.noise) * GM.noise);
-  if (D0.sil) { noise(0.05, 0.06, 2800, 'bandpass'); tone(240, 0.04, 'triangle', 0.025, 110); }
+  if (D0.sil || (gsKeyOf(i) === 'k1' && GSM.w.k1.muzzle === 'sil')) { noise(0.05, 0.06, 2800, 'bandpass'); tone(240, 0.04, 'triangle', 0.025, 110); }
   else if (D0.pellets) { SFX.boom(0.12); noise(0.2, 0.15, 1500, 'highpass'); }
   else W.model === 'sniper' ? SFX.snipe() : SFX.shot();
   if (D0.scope) { tone(150, 0.08, 'sine', 0.06, 70); if (SC.on) { G.shake = Math.max(G.shake, 0.03); scShot(); } }
