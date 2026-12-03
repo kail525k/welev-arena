@@ -33,6 +33,17 @@ button{font:inherit;color:inherit}
 #vwX:after{top:10px;left:0;height:2px;width:22px;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%)}
 body.vwa:not(.scoped) #vwX{display:block}
 body.vwa #c{cursor:none}
+/* 1·3인칭: 콜오브듀티 모바일처럼 화면을 비우고 꼭 필요한 것만 */
+body.vwa #ctrlHint,body.vwa #squad,body.vwa #lvRow,body.vwa .dg,body.vwa #kia,body.vwa #gateMini{display:none!important}
+body.vwa #obj{zoom:.78;opacity:.88}
+body.vwa #radarWrap{zoom:.8}
+body.vwa #radarTxt{display:none}
+body.vwa #radio{zoom:.8;opacity:.9}
+body.vwa #skills{zoom:.7;opacity:.92}
+body.vwa #hpWrap{zoom:.75}
+body.vwa #feed{zoom:.85}
+body.vwa #labels .lbl,body.vwa #labels>div{opacity:.75}
+
 #edge{pointer-events:none}
 #labels,#nums{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .ehp{position:absolute;width:40px;height:5px;margin-left:-20px;background:#1a0b0b;border:1px solid #000;border-radius:2px;overflow:hidden}
@@ -4710,8 +4721,7 @@ function vwModel() {
   const k = 0.62 / L; gun.scale.setScalar(k); g.add(gun);
   const glove = new THREE.MeshStandardMaterial({ color: '#23241f', roughness: 0.85 }), sleeve = new THREE.MeshStandardMaterial({ color: '#3d4230', roughness: 0.95 });
   const box = (w, h, d, m, x, y, z, rx, ry) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, 0); o.frustumCulled = false; g.add(o); };
-  box(0.05, 0.06, 0.07, glove, 0.02, -0.06, 0.02); box(0.075, 0.075, 0.26, sleeve, 0.05, -0.1, 0.17, 0.35, 0.1);
-  box(0.05, 0.045, 0.08, glove, -0.005, -0.045, -0.2); box(0.07, 0.07, 0.3, sleeve, -0.09, -0.12, -0.05, 0.3, -0.55);
+  void box; void glove; void sleeve; // 각진 팔 상자는 빼고 총만 보여 준다 (손·팔은 실사 모델 확보 후)
   g.traverse((o) => { if (o.isMesh) { o.renderOrder = 10; } });
   camera.add(g); VW.vm = g; return g;
 }
@@ -4758,8 +4768,7 @@ function wsModel(i) {
   } else {
     const key = i === 3 ? (ST.w ? ST.w.model : 'k1a') : D0.model, s = D0.scale || 1, src = CHR.guns[key], G0 = GUNS[key] || { len: 0.8, fwd: 0.15 };
     let gm = null; if (src) { gm = src.clone(); gm.scale.multiplyScalar(s); gm.position.set(0, 0.02, G0.fwd * s); g.add(gm); }
-    gsDecorate(g, gsKeyOf(i), s, G0, gm);
-    if (D0.sil) { const sil = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.17, 10), mat('#18191b', { roughness: 0.45, metalness: 0.6 })); sil.rotation.x = Math.PI / 2; sil.position.set(0, 0.03, G0.fwd * s + G0.len * s / 2 + 0.07); g.add(sil); }
+    gsDecorate(g, gsKeyOf(i), s, G0, gm, !!D0.sil && gsKeyOf(i) !== 'k1');
   }
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return g;
