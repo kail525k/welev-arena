@@ -4736,7 +4736,7 @@ function gsCamoTex(ci) {
   return GSC.tex[ci];
 }
 // 총 모델에 부착물·카모 입히기
-function gsDecorate(g, key, s, G0, gm) {
+function gsDecorate(g, key, s, G0, gm, integ) {
   if (!key) return; const c = GSM.w[key], dark = mat('#1b1c1e', { roughness: 0.45, metalness: 0.6 });
   let z0 = G0.fwd * s, L = G0.len * s, top = 0.02 + 0.055 * s, bot = 0.02 - 0.05 * s;
   if (gm) { gm.updateMatrixWorld(true); const pm = g.matrixWorld.clone().invert(), bb = new THREE.Box3(); gm.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(pm); bb.union(b); } }); if (!bb.isEmpty()) { z0 = (bb.min.z + bb.max.z) / 2; L = bb.max.z - bb.min.z; top = bb.max.y - 0.01; bot = bb.min.y + 0.03; } }
@@ -4752,6 +4752,7 @@ function gsDecorate(g, key, s, G0, gm) {
   const putUnder = (id, zf) => { if (!ATT.m[id]) return false; const zc = z0 + L * zf, bd = band(zc - 0.02, zc + 0.02), o = attPut(g, id, 0, 0, zc, k), b = box(o); o.position.y += (bd ? bd[0] : bot) - b.max.y + 0.006; return true; };
   if (c.sight === 'dot' && !putTop('dot')) { add(new THREE.BoxGeometry(0.036, 0.034, 0.06), dark, 0, top + 0.02, z0 - L * 0.05); add(new THREE.CircleGeometry(0.011, 12), new THREE.MeshBasicMaterial({ color: '#ff3020' }), 0, top + 0.024, z0 - L * 0.05 - 0.031).rotation.y = Math.PI; }
   if (c.sight === 'acog' || c.sight === 'thermal') { const ok = putTop('acog'); if (ok && c.sight === 'thermal') { const o = g.children[g.children.length - 1]; o.traverse((q) => { if (q.isMesh) q.material = mat('#2b3a2e', { roughness: 0.5, metalness: 0.4 }); }); } if (!ok) { add(new THREE.CylinderGeometry(0.022, 0.026, 0.15, 12), c.sight === 'thermal' ? mat('#2b3a2e', { roughness: 0.5, metalness: 0.4 }) : dark, 0, top + 0.03, z0 - L * 0.04, Math.PI / 2); add(new THREE.BoxGeometry(0.02, 0.025, 0.05), dark, 0, top + 0.008, z0 - L * 0.04); } }
+  if (integ && key !== 'k1' && !putMuzzle('sil')) add(new THREE.CylinderGeometry(0.024 * s, 0.024 * s, 0.17 * s, 10), dark, 0, 0.03, z0 + L / 2 + 0.07 * s, Math.PI / 2);
   if (key === 'k1' && c.muzzle === 'sil' && !putMuzzle('sil')) add(new THREE.CylinderGeometry(0.022, 0.022, 0.19, 10), dark, 0, 0.03, z0 + L / 2 + 0.085, Math.PI / 2);
   if (key === 'k1' && c.muzzle === 'comp' && !putMuzzle('comp')) add(new THREE.BoxGeometry(0.032, 0.03, 0.06), dark, 0, 0.03, z0 + L / 2 + 0.03);
   if (c.mag === 'ext' && !putMag('ext', 0.12)) add(new THREE.BoxGeometry(0.03, 0.12 * s + 0.04, 0.05), dark, 0, bot - 0.06 * s, z0 + L * 0.02);
@@ -4794,8 +4795,7 @@ const GSV = { key: 'k1', r: null, sc: null, cam: null, mdl: null, yaw: 0.6, drag
 function gsBuildModel(key) {
   const W = GS_W[key], g = new THREE.Group(), src = CHR.guns[W.model], G0 = GUNS[W.model] || { len: 0.8, fwd: 0.15 }, s = W.s; let gm = null;
   if (src) { gm = src.clone(); gm.scale.multiplyScalar(s); gm.position.set(0, 0.02, G0.fwd * s); g.add(gm); }
-  if (key !== 'k1') add0(); function add0() { const sil = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.17, 10), mat('#18191b', { roughness: 0.45, metalness: 0.6 })); sil.rotation.x = Math.PI / 2; sil.position.set(0, 0.03, G0.fwd * s + G0.len * s / 2 + 0.07); g.add(sil); }
-  gsDecorate(g, key, s, G0, gm); const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()); g.position.sub(c); const w = new THREE.Group(); w.add(g); w.scale.setScalar(1.25 / Math.max(sz.x, sz.y, sz.z, 0.1)); return w;
+  gsDecorate(g, key, s, G0, gm, true); const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()); g.position.sub(c); const w = new THREE.Group(); w.add(g); w.scale.setScalar(1.25 / Math.max(sz.x, sz.y, sz.z, 0.1)); return w;
 }
 function gsStats(key) {
   const B = GS_W[key].base, m = gsMod(key);
