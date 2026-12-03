@@ -570,7 +570,7 @@ body.cov #hpWrap::before{content:'엄폐 · 피해 -40%';position:absolute;left:
   <div id="labels"></div>
   <div id="nums"></div>
   <div id="vign"></div>
-  <div id="gs" hidden><div class="gsw"><div class="gsh"><b>무기고 · 건스미스</b><small>부착물과 위장 무늬는 특수작전(응징 등) 무기에 적용됩니다</small><button id="gsX">닫기 ✕</button></div><div class="gsb"><div class="gsl" id="gsTabs"></div><div class="gsv"><canvas id="gsCv"></canvas><div class="gsn" id="gsName"></div><p class="gshint">드래그해서 돌려 보기</p></div><div class="gsr" id="gsSlots"></div></div><div class="gsc" id="gsCamo"></div></div></div>
+  <div id="gs" hidden><div class="gsw"><div class="gsh"><b>무기고 · 건스미스</b><small>모든 작전에 적용 · 방어전은 주무기(소총=K1A, 저격총=K14) 설정을 씁니다</small><button id="gsX">닫기 ✕</button></div><div class="gsb"><div class="gsl" id="gsTabs"></div><div class="gsv"><canvas id="gsCv"></canvas><div class="gsn" id="gsName"></div><p class="gshint">드래그해서 돌려 보기</p></div><div class="gsr" id="gsSlots"></div></div><div class="gsc" id="gsCamo"></div></div></div>
   <div id="scope" hidden><div class="scw"><div class="sclens"></div><svg class="ret" viewBox="-460 -460 920 920"><g class="thin"><line x1="-460" y1="0" x2="-215" y2="0" class="post"/><line x1="215" y1="0" x2="460" y2="0" class="post"/><line x1="0" y1="-460" x2="0" y2="-215" class="post"/><line x1="0" y1="215" x2="0" y2="460" class="post"/><line x1="-215" y1="0" x2="-14" y2="0"/><line x1="14" y1="0" x2="215" y2="0"/><line x1="0" y1="-215" x2="0" y2="-14"/><line x1="0" y1="14" x2="0" y2="215"/></g><g class="dots"><circle cx="-200" cy="0" r="3.2"/><circle cx="-160" cy="0" r="3.2"/><circle cx="-120" cy="0" r="3.2"/><circle cx="-80" cy="0" r="3.2"/><circle cx="-40" cy="0" r="3.2"/><circle cx="40" cy="0" r="3.2"/><circle cx="80" cy="0" r="3.2"/><circle cx="120" cy="0" r="3.2"/><circle cx="160" cy="0" r="3.2"/><circle cx="200" cy="0" r="3.2"/><circle cx="0" cy="-200" r="3.2"/><circle cx="0" cy="-160" r="3.2"/><circle cx="0" cy="-120" r="3.2"/><circle cx="0" cy="-80" r="3.2"/><circle cx="0" cy="-40" r="3.2"/><circle cx="0" cy="40" r="3.2"/><circle cx="0" cy="80" r="3.2"/><circle cx="0" cy="120" r="3.2"/><circle cx="0" cy="160" r="3.2"/><circle cx="0" cy="200" r="3.2"/></g><g class="bdc"><line x1="-16" y1="60" x2="16" y2="60"/><text x="22" y="64">2</text><line x1="-12" y1="110" x2="12" y2="110"/><text x="18" y="114">4</text><line x1="-9" y1="150" x2="9" y2="150"/><text x="15" y="154">6</text><line x1="-6" y1="182" x2="6" y2="182"/><text x="12" y="186">8</text></g><circle class="cdot" cx="0" cy="0" r="3"/></svg><div class="scmask"></div></div><div class="schit">✕</div><div class="sckill"></div><div class="scInfo"><b><span id="scZm">×4</span></b><span id="scRng">—</span><span class="scBr"><i id="scBrBar"></i></span><em id="scBolt"></em><small>휠 배율 · Shift 앉아쏴(흔들림 거의 없음) · 휠 배율 · 우클릭 놓으면 해제</small></div><div class="scT"><button id="scFire">발사</button><button id="scHold">숨</button><button id="scOff">해제</button></div></div>
   <div id="hud" hidden>
     <div id="left">
@@ -1835,7 +1835,7 @@ function setPlayerGun() {
   if (SW.on) { if (WS.cur === 3) { a.ch.gunModel = ''; wsEquip(3, true); } return; }
   const mdl = ST.w.model; if (a.ch.gunModel === mdl) return;
   if (a.ch.holder) scene.remove(a.ch.holder);
-  const h = new THREE.Group(); const src = CHR.guns[mdl]; if (src) { const gm = src.clone(); gm.position.set(0, 0.02, GUNS[mdl].fwd); h.add(gm); }
+  const h = new THREE.Group(); const src = CHR.guns[mdl]; let gm = null; if (src) { gm = src.clone(); gm.position.set(0, 0.02, GUNS[mdl].fwd); h.add(gm); } if (D.on) gsDecorate(h, mdl === 'sniper' ? 'k14' : 'k1', 1, GUNS[mdl] || { len: 0.8, fwd: 0.15 }, gm);
   scene.add(h); a.ch.holder = h; a.ch.gunModel = mdl;
 }
 // ---- experience
@@ -2086,8 +2086,8 @@ function moveInput() {
 
 // ================= player
 function updatePlayer(dt) {
-  rwTick(dt); if (!SW.on && GSL.m) GSL.m.visible = false;
-  { const c = SW.on && !VEH.cur && !!(keys.ShiftLeft || keys.ShiftRight); if (c && !P.crouch && P.a && rl('crTag', 4000)) dnum(P.a.x, 2.3, P.a.z, '앉기 · 조용히', 'tag'); P.crouch = c; }
+  rwTick(dt); if (!SW.on && !D.on && GSL.m) GSL.m.visible = false;
+  { const c = (SW.on || D.on) && !VEH.cur && !!(keys.ShiftLeft || keys.ShiftRight); if (c && !P.crouch && P.a && rl('crTag', 4000)) dnum(P.a.x, 2.3, P.a.z, '앉기 · 조용히', 'tag'); P.crouch = c; }
   const a = P.a; if (!a.alive) return;
   if (a.downT > 0) { a.downT -= dt; if (a.downT <= 0) { a.downT = 0; a.hp = Math.round(a.maxhp * 0.6); if (D.on) { const sp = hdDropPt(); a.x = sp[0]; a.z = sp[1]; hdRespawn(a); } else { a.x = 0; a.z = 19; } a.ch.lockT = 0; play(a.ch, 'aim'); dnum(a.x, 2.6, a.z, '재투입', 'tag'); pillar(a.x, a.z, '#5fe08a'); } return; }
   for (const k in P.cd) P.cd[k] = Math.max(0, P.cd[k] - dt);
@@ -2128,7 +2128,7 @@ function updatePlayer(dt) {
     if (P.dodge.t <= 0) P.dodge = null;
   } else {
     const base = 5.4 * (1 + ST.spd / 100) * ST.w.spd, slow = (mouse.down || P.odT > 0) && !(P.odT > 0 && tri('r', 1) === 1);
-    const spd = (lockMove ? 1.2 : slow ? base * 0.8 : base) * (M7.carry ? 0.5 : 1) * (P.crouch ? 0.45 : 1) * (SW.on ? gsMod(gsKeyOf(WS.cur)).move : 1);
+    const spd = (lockMove ? 1.2 : slow ? base * 0.8 : base) * (M7.carry ? 0.5 : 1) * (P.crouch ? 0.45 : 1) * gsMod(gsCurKey()).move;
     a.x += mx * spd * dt; a.z += mz * spd * dt;
     const shooting = mouse.down || P.odT > 0 || P.shotT < 0.5;
     a.yaw = angLerp(a.yaw, shooting || (!mx && !mz) ? aimYaw : angTo(mx, mz), 1 - Math.exp(-18 * dt));
@@ -2139,15 +2139,16 @@ function updatePlayer(dt) {
     if (cov && !P.cover && rl('covTag', 1500)) dnum(a.x, 2.3, a.z, '엄폐', 'tag');
     P.cover = cov; document.body.classList.toggle('cov', cov); }
   P.fireT -= dt;
-  if (SW.on) { wsTick(a, aimYaw, dt, lockMove); gsLaserTick(a, aimYaw); }
+  if (SW.on || D.on) gsLaserTick(a, aimYaw);
+  if (SW.on) wsTick(a, aimYaw, dt, lockMove);
   else if (D.on && P.cap && mouse.down && !P.dodge && !lockMove && P.fireT <= 0 && !P.beacon && !HD.menu) capFire(a, aimYaw);
   else if ((mouse.down || P.odT > 0) && !P.dodge && !lockMove && P.fireT <= 0 && (!D.on || ammoOK(a, aimYaw))) {
     const W = ST.w, od = P.odT > 0, snp = W.model === 'sniper';
     P.fireT = 1 / (W.rate * (od ? 2.1 : 1) * (P.rapidT > 0 ? 1.4 : 1)); P.shotT = 0;
-    const spread = W.spread * (od ? 0.7 : 1), pierce = W.pierce + (od ? 1 + (tri('r', 0) === 2 ? 2 : 0) : 0);
+    const GM = gsMod(gsCurKey()), spread = SC.on ? (SC.settle > 0.3 ? 0.004 : 0.0012) : W.spread * (od ? 0.7 : 1) * GM.spread * (P.crouch ? 0.75 : 1), pierce = W.pierce + (od ? 1 + (tri('r', 0) === 2 ? 2 : 0) : 0);
     const sp3 = D.on && D.tac.spread, offs = od && tri('r', 2) === 1 ? (sp3 ? [-0.2, -0.1, 0, 0.1, 0.2] : [-0.09, 0, 0.09]) : sp3 ? [-0.13, 0, 0.13] : [0];
-    for (const off of offs) fire(a, aimYaw + off + rand(-spread, spread), { spd: snp ? 90 : 64, range: W.range, dmg: W.dmg * (od ? 1.2 : 1) * (sp3 ? 0.7 : 1), pierce, stag: (od ? 6 : 2) * (snp ? 4 : 1), od, long: snp, burn: (od && tri('r', 1) === 2) || (D.on && !!D.tac.incen), fireT: D.on && !!D.tac.incen && !od, ric: D.on && D.tac.ricochet ? 1 : 0 });
-    snp ? SFX.snipe() : SFX.shot(); G.shake = Math.max(G.shake, 0.05); eject(a.x, a.z, aimYaw);
+    for (const off of (SC.on ? [0] : offs)) fire(a, aimYaw + off + rand(-spread, spread), { spd: snp ? (SC.on ? 140 : 90) : 64, range: W.range * GM.range * (SC.on ? 1.8 : 1), dmg: W.dmg * (od ? 1.2 : 1) * (sp3 ? 0.7 : 1), pierce, stag: (od ? 6 : 2) * (snp ? 4 : 1), od, long: snp, burn: (od && tri('r', 1) === 2) || (D.on && !!D.tac.incen), fireT: D.on && !!D.tac.incen && !od, ric: D.on && D.tac.ricochet ? 1 : 0 });
+    snp ? SFX.snipe() : SFX.shot(); G.shake = Math.max(G.shake, SC.on ? 0.02 : 0.05); eject(a.x, a.z, aimYaw); if (SC.on) scShot();
     muzzle.position.set(a.x + fwdX(aimYaw) * 1.0, 1.35, a.z + fwdZ(aimYaw) * 1.0); muzzle.intensity = snp ? 30 : 20; showFlash(a.x + fwdX(aimYaw) * 0.95, 1.32, a.z + fwdZ(aimYaw) * 0.95, aimYaw, snp ? 1.6 : 1);
   }
   if (a.ch.lockT > 0) a.ch.lockT -= dt;
@@ -3136,7 +3137,7 @@ function startDefense() {
   spawnGarrison(); WAVES.length = 0; WAVES.push(...ACT.waves); LB.rid = ''; HISTS.last = -1; relicHud(); WX.tSnow = ACT.snow ? 0.6 : 0; WX.tWind = 0.2;
   camX = ARENA.home[0]; camZ = ARENA.home[1];
   $('actTxt').textContent = ACT.hud; $('bossName').textContent = '침투조 지휘관'; $('gateLab').textContent = ACT.core + ' 방어선'; if ($('tcGateLab')) $('tcGateLab').textContent = ACT.core + ' 방어선'; $('kiaTxt').innerHTML = '정예 처치 <b id="kiaN">0</b> · 총 제압 <b id="killN">0</b>';
-  $('ctrlHint').textContent = 'WASD 이동 · 좌클릭 사격 · Q 누르고 조준→떼서 투척 · 엄폐물 옆에 멈추면 엄폐 · R 재장전 · Shift+WASD 지원 요청 · C 집중 사격 · SPC 구르기 · Enter 다음 웨이브 · ESC 일시정지'; hintFade();
+  $('ctrlHint').textContent = 'WASD 이동 · 좌클릭 사격 · Q 누르고 조준→떼서 투척 · 엄폐물 옆에 멈추면 엄폐 · R 재장전 · Z+WASD 지원 요청 · Shift 앉기 · 우클릭 조준경 · C 집중 사격 · SPC 구르기 · Enter 다음 웨이브 · ESC 일시정지'; hintFade();
   buildHud();
   $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
   G.state = 'play'; clock.getDelta(); musicStart(); ambStart(); voxLoad();
@@ -4381,7 +4382,7 @@ function swTcAct(a) { if (a === 'g') swUse(); else if (a === 'f') skillSmoke(); 
 
 function swStart(act) {
   act = act || 1; const Dd = SW_DEF[act];
-  scExit(); WS_DEF[2] = act === 67 ? WS_SNIPE : WS_SHOT;
+  scExit(); WS_DEF[2] = WS_SNIPE; // 모든 특수작전: 3번 칸 K14 저격총
   setAct(act); D.on = false; SW.act = act;
   clearWorld(); smokeClear(); xfxClear();
   setMapMode('sweep'); phyReset(); P.boomT = -9;
@@ -4413,7 +4414,7 @@ function swStart(act) {
   // HUD
   document.body.classList.add('sw');
   $('actTxt').textContent = Dd.kick; $('kiaTxt').innerHTML = Dd.kia || '소탕 <b id="swK">0</b> / <b id="swT">9</b> · 민간인 <b id="swC">0</b> / 3<b id="kiaN" hidden></b><b id="killN" hidden></b>';
-  $('ctrlHint').textContent = Dd.ctrl || 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·산탄총·주무기) · R 재장전 · T 손전등 · G 지프·투항 권고 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지';
+  $('ctrlHint').textContent = Dd.ctrl || 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Shift 앉기 · R 재장전 · T 손전등 · G 지프·투항 권고 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지';
   buildHud(); swHudBuild(); wsEquip(1, true); hintFade();
   $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
   G.state = 'play'; clock.getDelta(); musicStart(); ambStart(); voxLoad();
@@ -4561,7 +4562,7 @@ const WS = { cur: 1, mag: [0, 13, 6, 30], relT: 0, fx: [] };
 // 응징 전용: 3번 칸 산탄총 대신 소음 저격총 (우클릭 = 1인칭 조준경)
 const WS_SHOT = WS_DEF[2], WS_SNIPE = { n: 'K14 저격총', sub: '30발 · 반동 없음 · 우클릭 조준경', mag: 30, rate: 2.2, dmg: 260, range: 48, spread: 0.02, spd: 160, noise: 6, rel: 1.6, model: 'sniper', scale: 0.92, sil: true, scope: true, pierce: 2 };
 const SC = { on: false, yaw: 0, pitch: -0.03, fov: 15, zi: 0, t: 0, fire: false };
-const scOk = () => SW.on && G.state === 'play' && ((WS.cur === 2 && WS_DEF[2].scope) || (WS.cur === 3 && WS_DEF[2] === WS_SNIPE)) && P.a && P.a.alive && !VEH.cur && !P.dodge;
+const scOk = () => G.state === 'play' && ((SW.on && ((WS.cur === 2 && WS_DEF[2].scope) || WS.cur === 3)) || (D.on && !SW.on && ST.w && !P.beacon && !HD.menu && !P.cap && !P.mg)) && P.a && P.a.alive && !VEH.cur && !P.dodge;
 function scEnter() {
   if (SC.on || !scOk()) return; const a = P.a;
   Object.assign(SC, { on: true, yaw: a.yaw, pitch: -0.03, t: 0, fire: false, open: 0, settle: 1, ox: 0, oy: 40, kick: 0, boltT: 0, best: null, holdTouch: false });
@@ -4574,7 +4575,7 @@ function scEnter() {
 function scExit() {
   if (!SC.on) return; SC.on = false; SC.fire = false; if (SC.holding) scBreath(false);
   const a = P.a; if (a && a.ch) { a.ch.root.visible = true; if (a.ch.holder) a.ch.holder.visible = true; }
-  for (const m of G.actors) if (m.rx && m.ch) { m.ch.root.visible = true; if (m.ch.holder) m.ch.holder.visible = true; }
+  for (const m of G.actors) if (m !== a && m.team !== FOE && m.ch && m.alive) { m.ch.root.visible = true; if (m.ch.holder) m.ch.holder.visible = true; }
   $('scope').hidden = true; document.body.classList.remove('scoped'); if (SC.fogF != null) scene.fog.far = SC.fogF;
   if (document.pointerLockElement === canvas) document.exitPointerLock();
   camera.fov = 44; camera.updateProjectionMatrix();
@@ -4604,9 +4605,9 @@ function scCam(dt) {
   const ex = a.x + fwdX(y) * 0.3, ez = a.z + fwdZ(y) * 0.3;
   const ey = P.crouch ? 1.05 : 1.55; camera.position.set(ex, ey, ez); camera.lookAt(ex + fwdX(y) * Math.cos(pt), ey + Math.sin(pt), ez + fwdZ(y) * Math.cos(pt));
   // 조준경 앞을 가리는 아군은 잠시 숨긴다
-  for (const m of G.actors) if (m.rx && m.ch && m.alive) { const dx = m.x - a.x, dz = m.z - a.z, al = dx * fwdX(y) + dz * fwdZ(y), lat = Math.abs(dx * fwdZ(y) - dz * fwdX(y)); m.ch.root.visible = !(al > -0.5 && al < 12 && lat < 1.6 + al * 0.12); if (m.ch.holder) m.ch.holder.visible = m.ch.root.visible; }
+  for (const m of G.actors) if (m !== a && m.team !== FOE && m.ch && m.alive && !m.civ) { const dx = m.x - a.x, dz = m.z - a.z, al = dx * fwdX(y) + dz * fwdZ(y), lat = Math.abs(dx * fwdZ(y) - dz * fwdX(y)); m.ch.root.visible = !(al > -0.5 && al < 12 && lat < 1.6 + al * 0.12); if (m.ch.holder) m.ch.holder.visible = m.ch.root.visible; }
   if (Math.abs(camera.fov - 52) > 0.05) { camera.fov += (52 - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix(); }
-  { const H = innerHeight, R = 0.42 * Math.min(innerWidth, H), mag = WS.cur === 3 ? (SC.zi ? 4 : 2) * gsMod('k1').zoom : (SC.zi ? 8 : 4), fz = 2 * Math.atan(Math.tan(26 * Math.PI / 180) * (2 * R / H) / mag) * 180 / Math.PI; SC.fovZ = (SC.fovZ || fz) + (fz - (SC.fovZ || fz)) * Math.min(1, dt * 14); SC.fov = SC.zi ? 7 : 15; }
+  { const H = innerHeight, R = 0.42 * Math.min(innerWidth, H), mag = scKind() === 'rifle' ? (SC.zi ? 4 : 2) * gsMod(gsCurKey()).zoom : (SC.zi ? 8 : 4), fz = 2 * Math.atan(Math.tan(26 * Math.PI / 180) * (2 * R / H) / mag) * 180 / Math.PI; SC.fovZ = (SC.fovZ || fz) + (fz - (SC.fovZ || fz)) * Math.min(1, dt * 14); SC.fov = SC.zi ? 7 : 15; }
   const el = $('scope'), op = SC.open, r = 42 * (0.55 + 0.45 * op * op);
   SC.pxo = clamp(SC.ox + sw[0] * 900, -90, 90); SC.pyo = clamp(SC.oy - sw[1] * 900 + SC.kick * 30, -90, 90); SC.rr = r;
   el.style.setProperty('--ox', SC.pxo.toFixed(1) + 'px'); el.style.setProperty('--oy', SC.pyo.toFixed(1) + 'px'); el.style.setProperty('--r', r.toFixed(2) + 'vmin');
@@ -4614,9 +4615,9 @@ function scCam(dt) {
   // 거리계
   let best = null, bd = 60; for (const e of G.actors) { if (!e.alive || e.team !== FOE || e.hid || e.removed) continue; const dx = e.x - a.x, dz = e.z - a.z, al = dx * fwdX(y) + dz * fwdZ(y); if (al < 1 || al > bd) continue; if (Math.abs(dx * fwdZ(y) - dz * fwdX(y)) < 0.45) { bd = al; best = e; } }
   SC.best = best; el.classList.toggle('hot', !!best);
-  $('scRng').textContent = best ? Math.round(bd) + ' m' : '— m'; $('scZm').textContent = WS.cur === 3 ? 'K1 · ×' + (SC.zi ? 4 : 2) * gsMod('k1').zoom : 'K14 · ' + (SC.zi ? '×8' : '×4');
+  $('scRng').textContent = best ? Math.round(bd) + ' m' : '— m'; $('scZm').textContent = scKind() === 'rifle' ? (SW.on ? 'K1' : ST.w.n || '소총') + ' · ×' + (SC.zi ? 4 : 2) * gsMod(gsCurKey()).zoom : (SW.on ? 'K14' : ST.w.n || '저격총') + ' · ' + (SC.zi ? '×8' : '×4');
   const bb = $('scBrBar'); bb.style.width = (SC.br * 100).toFixed(0) + '%'; bb.classList.toggle('out', SC.out);
-  $('scBolt').textContent = WS.relT > 0 ? '재장전…' : WS.mag[WS.cur] + '발' + (P.crouch ? ' · 앉아쏴 안정' : '');
+  $('scBolt').textContent = (SW.on ? WS.relT > 0 : A.rT > 0) ? '재장전…' : (SW.on ? WS.mag[WS.cur] : A.pistol ? '권총' : A.mag) + '발' + (P.crouch ? ' · 앉아쏴 안정' : '');
   scMarkTick(dt);
   if (SC.tg && SC.tgT > 0) { SC.tgT -= dt; if (SC.tgT <= 0) { const k = !SC.tg.alive; scMark(k); SC.tg = null; } }
 }
@@ -4632,7 +4633,7 @@ function scRender() {
   }
   SCR.cam.position.copy(camera.position); SCR.cam.quaternion.copy(camera.quaternion); SCR.cam.fov = SC.fovZ || 12; SCR.cam.updateProjectionMatrix();
   renderer.setRenderTarget(SCR.rt); renderer.clear();
-  if (gsMod(gsKeyOf(WS.cur)).thermal) {
+  if (gsMod(gsCurKey()).thermal) {
     // 열상: 배경은 어두운 초록 단색, 적(살아 있는)은 같은 깊이 버퍼 위에 밝은 빨강으로 다시 그림
     if (!SCR.thBg) { SCR.thBg = new THREE.MeshLambertMaterial({ color: '#7d8f84' }); SCR.thHot = new THREE.MeshBasicMaterial({ color: '#ff6a3a' }); }
     for (const e of G.actors) if (e.team === FOE && e.ch && e.ch.root && !e.thL) { e.thL = true; e.ch.root.traverse((o) => o.layers.enable(1)); }
@@ -4648,7 +4649,7 @@ function scRender() {
 }
 function scShot() {
   // 반동 없음: 조준점이 그대로 남아 연달아 쏘는 맛
-  if (WS.cur === 3) { SC.kick = 0.22; SC.oy += 5; SC.pitch += 0.002; } else { SC.kick = 0.08; }
+  if (scKind() === 'rifle') { SC.kick = 0.22; SC.oy += 5; SC.pitch += 0.002; } else { SC.kick = 0.08; }
   SC.tg = SC.best; SC.tgT = 0.18;
 }
 function scMark(kill) {
@@ -4708,6 +4709,8 @@ const GS_ATT = {
 const GS_CAMO = [{ n: '기본', k: 0 }, { n: '우드랜드', k: 5 }, { n: '개구리 디지털', k: 15 }, { n: '사막 디지털', k: 30 }, { n: '도시 디지털', k: 50 }, { n: '설원', k: 75 }, { n: '레드 타이거', k: 110 }, { n: '블루 드래곤', k: 160 }, { n: '골드', k: 230 }, { n: '다이아몬드', k: 320 }];
 const GSM = (() => { let s = null; try { s = JSON.parse(localStorage.getItem('uw_gs') || 'null'); } catch (e) {} s = s || {}; s.w = s.w || {}; s.kills = s.kills || {}; for (const k in GS_W) { s.w[k] = Object.assign({ sight: 'iron', muzzle: k === 'k1' ? 'none' : 'sil', mag: 'std', grip: 'none', camo: 0 }, s.w[k] || {}); s.kills[k] = s.kills[k] || 0; } return s; })();
 function gsSave() { try { localStorage.setItem('uw_gs', JSON.stringify({ w: GSM.w, kills: GSM.kills })); } catch (e) {} }
+function gsCurKey() { return SW.on ? gsKeyOf(WS.cur) : D.on && ST.w ? (ST.w.model === 'sniper' ? 'k14' : 'k1') : null; }
+function scKind() { return SW.on ? (WS.cur === 3 ? 'rifle' : 'sniper') : ST.w && ST.w.model === 'sniper' ? 'sniper' : 'rifle'; }
 function gsKeyOf(i) { return i === 1 ? 'k5' : i === 3 ? 'k1' : i === 2 && WS_DEF[2] === WS_SNIPE ? 'k14' : null; }
 function gsOpt(cat, id) { return GS_ATT[cat].o.find((o) => o.id === id) || GS_ATT[cat].o[0]; }
 function gsMod(key) {
@@ -4716,7 +4719,7 @@ function gsMod(key) {
   return m;
 }
 function gsCamoUnlocked(key, ci) { return ALL_OPEN || (GSM.kills[key] || 0) >= GS_CAMO[ci].k; }
-function gsKill() { if (!SW.on) return; const key = gsKeyOf(WS.cur); if (!key) return; const k0 = GSM.kills[key]; GSM.kills[key] = k0 + 1; for (let ci = 1; ci < GS_CAMO.length; ci++) if (k0 < GS_CAMO[ci].k && k0 + 1 >= GS_CAMO[ci].k) { feed('카모 해금 · ' + GS_W[key].n + ' ' + GS_CAMO[ci].n, 'gold'); banner('위장 무늬 해금', GS_W[key].n + ' · ' + GS_CAMO[ci].n); } if ((k0 + 1) % 5 === 0) gsSave(); }
+function gsKill() { const key = gsCurKey(); if (!key) return; const k0 = GSM.kills[key]; GSM.kills[key] = k0 + 1; for (let ci = 1; ci < GS_CAMO.length; ci++) if (k0 < GS_CAMO[ci].k && k0 + 1 >= GS_CAMO[ci].k) { feed('카모 해금 · ' + GS_W[key].n + ' ' + GS_CAMO[ci].n, 'gold'); banner('위장 무늬 해금', GS_W[key].n + ' · ' + GS_CAMO[ci].n); } if ((k0 + 1) % 5 === 0) gsSave(); }
 // 카모 텍스처: GPT 실사 시트(3×3)를 잘라 쓰고, 못 받으면 코드로 그린 무늬
 const GSC = { tex: [], sheet: null };
 function gsProcCamo(ci) {
@@ -4750,7 +4753,7 @@ function gsDecorate(g, key, s, G0, gm) {
 // 레이저 조준선 (쿼터뷰에서 보임)
 const GSL = { m: null };
 function gsLaserTick(a, yaw) {
-  const on = SW.on && a && a.alive && !VEH.cur && !SC.on && gsMod(gsKeyOf(WS.cur)).laser;
+  const on = (SW.on || D.on) && a && a.alive && !VEH.cur && !SC.on && gsMod(gsCurKey()).laser;
   if (!GSL.m) { GSL.m = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 1), new THREE.MeshBasicMaterial({ color: '#ff2a2a', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(GSL.m); }
   GSL.m.visible = !!on; if (!on) return; if (!GSL.m.parent) scene.add(GSL.m);
   let len = 16; for (let d = 1; d < 16; d += 0.5) if (blocked(a.x, a.z, a.x + fwdX(yaw) * d, a.z + fwdZ(yaw) * d)) { len = d; break; }
@@ -4803,7 +4806,7 @@ function gsOpen(key) {
   }
   gsRender(); if (!GSV.raf) gsLoop();
 }
-function gsClose() { $('gs').hidden = true; gsSave(); if (SW.on && P.a && P.a.ch) { const i = WS.cur; WS.cur = -1; if (P.a.ch) P.a.ch.gunModel = ''; wsEquip(i < 0 ? 1 : i, true); } }
+function gsClose() { $('gs').hidden = true; gsSave(); if (D.on && P.a && P.a.ch) { P.a.ch.gunModel = ''; setPlayerGun(); } if (SW.on && P.a && P.a.ch) { const i = WS.cur; WS.cur = -1; if (P.a.ch) P.a.ch.gunModel = ''; wsEquip(i < 0 ? 1 : i, true); } }
 // 처치 보상 팝업 (델타포스식): 화면 아래쪽에 쌓이는 점수
 const RW = { t: 0, sum: 0, lines: [] };
 function rwAdd(txt, v) { if (RW.t <= 0) { RW.sum = 0; RW.lines = []; } RW.sum += v; RW.lines.unshift(txt + ' +' + v); RW.lines = RW.lines.slice(0, 4); RW.t = 2.4; const el = $('rw'); if (!el) return; el.innerHTML = '<b>' + RW.sum + '</b>' + RW.lines.map((l, i) => '<span style="opacity:' + (1 - i * 0.2) + '">' + l + '</span>').join(''); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); el.style.opacity = 1; }
@@ -5989,7 +5992,7 @@ SW_DEF[2] = {
   clock0: 260, extract: [0, 21.4], start: [0, 20.2], jeep: [2.8, 19.2, Math.PI], snow: 0, sky: SKY_T2,
   build: buildT2, setup: t2Setup, tick: t2Tick, objs: t2Objs, hint: t2Hint, use: t2Use, canUse: t2CanUse, radar: t2Radar, result: t2Result,
   kia: '소탕 <b id="swK">0</b> / <b id="swT">10</b> · 주민 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
-  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·산탄총·주무기) · R 재장전 · T 손전등 · G 지프·주민 풀어 주기 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지',
+  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Shift 앉기 · R 재장전 · T 손전등 · G 지프·주민 풀어 주기 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지',
   pauseH2: () => '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 ' + (T2.freed ? SW.saved + ' / 6 대피' : '붙잡혀 있음') + ' · 예비군 ' + T2.rx.filter((a) => a.alive).length + ' / 2',
   intro() {
     banner('고비골 소탕', '1968.11.3 새벽 · 붙잡힌 주민을 구하고 은신처를 찾아라'); SFX.horn();
@@ -7088,7 +7091,7 @@ SW_DEF[684] = {
   clock0: 150, extract: [-23, -28.9], exit: [-23, -28.9], start: [-6.4, 19.2], jeep: [21.8, -28.7, -Math.PI / 2], dog: false, fl: false, snow: 0, sky: SKY_684,
   build: buildM684, setup: m6Setup, tick: m6Tick, objs: m6Objs, hint: m6Hint, use: m6Use, canUse: m6CanUse, see: m6See, vis: m6Vis, nav: m6Nav, radar: m6Radar, result: m6Result,
   kia: '처치 <b id="swK">0</b> · 부대원 <b id="swC">3</b> / 3<b id="swT" hidden></b><b id="kiaN" hidden></b><b id="killN" hidden></b>',
-  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·산탄총·주무기) · R 재장전 · T 손전등(켜면 들켜요) · G 절단·암구호·폭약·통행증·지프 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지',
+  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Shift 앉기 · R 재장전 · T 손전등(켜면 들켜요) · G 절단·암구호·폭약·통행증·지프 · F 연막탄 · Q 수류탄 · SPC 구르기 · ESC 일시정지',
   hudVals: () => [SW.killed, 0, M6.rx.filter((a) => a.alive).length],
   pauseH2: () => '폭약 ' + M6.tgts.filter((t) => t.done && !t.docs).length + ' / 2 · 통행증 ' + (M6.tgts[0] && M6.tgts[0].done ? '확보' : '대기') + ' · ' + (M6.alarm ? '경보 발령' : '조용히') + ' · 부대원 ' + M6.rx.filter((a) => a.alive).length + ' / 3',
   dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>부대원 3명</b><span id="dgSt">684부대 · 북한군 군복 위장</span></div>',
@@ -10539,7 +10542,7 @@ Object.assign(SFX, {
 // ---- 탄창 · 재장전
 function ammoReset(full) {
   const w = ST.w, s = AMMO[w.model] || [30, 1.9];
-  A.model = w.model; A.max = s[0]; A.rDur = s[1]; A.maxSpare = (w.model === 'sniper' ? 12 : 10) + (hasRelic('ammo') ? 4 : 0);
+  { const gm0 = gsMod(w.model === 'sniper' ? 'k14' : 'k1'); A.model = w.model; A.max = Math.round((w.model === 'sniper' ? Math.max(30, s[0]) : s[0]) * gm0.mag); A.rDur = s[1] * gm0.rel; } A.maxSpare = (w.model === 'sniper' ? 12 : 10) + (hasRelic('ammo') ? 4 : 0);
   if (full) { A.mag = A.max; A.spare = A.maxSpare; A.rT = 0; A.pistol = false; A.need = false; }
 }
 function reload(manual) {
@@ -10666,10 +10669,10 @@ function updateDrops(dt) {
   HD.flareFx = HD.flareFx.filter((f) => !f.dead);
 }
 
-// ---- 지원 요청: Shift + WASD 코드 → 비콘 투척
+// ---- 지원 요청: Z + WASD 코드 → 비콘 투척
 function hdKey(e) {
   const c = e.code;
-  if (c === 'ShiftLeft' || c === 'ShiftRight') { if (!e.repeat && !HD.menu && P.a && P.a.downT <= 0) { HD.menu = true; HD.buf = ''; HD.lock = false; SFX.click(); } return true; }
+  if (c === 'KeyZ') { if (!e.repeat && !HD.menu && P.a && P.a.downT <= 0) { HD.menu = true; HD.buf = ''; HD.lock = false; SFX.click(); } return true; }
   if (HD.menu) {
     const m = { KeyW: 'U', ArrowUp: 'U', KeyS: 'D', ArrowDown: 'D', KeyA: 'L', ArrowLeft: 'L', KeyD: 'R', ArrowRight: 'R' }[c];
     if (m) { e.preventDefault(); if (!e.repeat && !HD.lock) stratKey(m); return true; }
@@ -10678,7 +10681,7 @@ function hdKey(e) {
   if (c === 'KeyC') { skillR(); return true; }
   return false;
 }
-window.addEventListener('keyup', (e) => { if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { HD.menu = false; HD.buf = ''; HD.lock = false; } });
+window.addEventListener('keyup', (e) => { if (e.code === 'KeyZ') { HD.menu = false; HD.buf = ''; HD.lock = false; } });
 window.addEventListener('blur', () => { HD.menu = false; HD.buf = ''; });
 canvas.addEventListener('mousedown', (e) => { if (e.button === 2 && P.beacon) { P.beacon = null; feed('지원 요청 취소'); } });
 function stratKey(ch) {
@@ -10960,7 +10963,7 @@ function hdReset() {
 // ---- HUD: 지원 요청 패널 · 탄약
 function hdUI() {
   const sel = HD.menu || !!P.beacon;
-  let h = '<div class="sh">' + (P.beacon ? '<b>비콘 준비</b> · 좌클릭 투척 · 우클릭 취소' : HD.menu ? '<b>코드 입력 중</b> · WASD / 방향키' : '지원 요청 <kbd>Shift</kbd> 누른 채 <kbd>WASD</kbd>') + '</div>';
+  let h = '<div class="sh">' + (P.beacon ? '<b>비콘 준비</b> · 좌클릭 투척 · 우클릭 취소' : HD.menu ? '<b>코드 입력 중</b> · WASD / 방향키' : '지원 요청 <kbd>Z</kbd> 누른 채 <kbd>WASD</kbd>') + '</div>';
   for (const s of STRAT) {
     const cd = HD.cd[s.k] > 0, typed = HD.menu && !cd && s.code.startsWith(HD.buf) ? HD.buf.length : 0, off = HD.menu && (cd || !s.code.startsWith(HD.buf));
     const code = s.code.split('').map((c, i) => '<em' + (i < typed ? ' class="ok"' : '') + '>' + ARW[c] + '</em>').join('');
@@ -11594,7 +11597,7 @@ function titleHTML(loading) {
   const acts = '<div class="actw"><button class="anav l" id="actPrev" aria-label="이전 챕터">‹</button><div class="acts" id="acts">' + CH_ORDER.map(slide).join('') + '</div><button class="anav r" id="actNext" aria-label="다음 챕터">›</button></div>' +
     '<div class="adots" id="adots">' + CH_ORDER.map((id) => '<i class="' + (chOpen(id) ? '' : 'lock') + ((R.cleared || {})[id] ? ' done' : '') + '"></i>').join('') + '</div>';
   return '<div class="panel"><div class="logo">UNFINISHED <i>WAR</i><small>언피니시드 워 · 끝나지 않은 전쟁</small></div>' + acts +
-    '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (SW_DEF[ACT.id] ? '<button class="btn" id="gsBtn"' + (loading ? ' disabled' : '') + '>무기고 · 건스미스</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + '' + '<span id="load"></span></div>' + charBox() + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
+    '<div class="btns">' + (ACT.swOnly ? '' : '<button class="btn pri" id="go"' + (loading ? ' disabled' : '') + '>' + (loading ? '모델 불러오는 중…' : ACT.go) + '</button>') + (SW_DEF[ACT.id] ? '<button class="btn pri" id="swGo"' + (loading ? ' disabled' : '') + '>' + (loading && ACT.swOnly ? '모델 불러오는 중…' : (ACT.swOnly ? '출동 · ' : '소탕전 · ') + SW_DEF[ACT.id].name) + '</button>' : '') + (true ? '<button class="btn" id="gsBtn"' + (loading ? ' disabled' : '') + '>무기고 · 건스미스</button>' : '') + (ACT.id === 684 ? '<button class="btn" data-act="inter:684">실제 이야기 보기</button>' : '') + '' + '<span id="load"></span></div>' + charBox() + (TOUCH ? '<p class="tonly">📱 <b>왼쪽 스틱</b> 이동 · <b>오른쪽 큰 버튼</b> 사격(누른 채 끌면 그 방향 조준, 가까운 적 자동 조준) · 오른쪽 화면을 끌면 조준만 · 사격 버튼 둘레에 구르기·수류탄·재장전 · 위 오른쪽 <b>지원 요청</b></p>' : '') +
     '<div class="brief">' + (ACT.swOnly ? (SW_DEF[ACT.id].brief || RAID_BRIEF) : '<div class="box"><h3>진행 방식</h3><ol>' +
     '<li><b>' + ACT.nw + '단계</b>를 버티면 승리. 마지막에 침투조 지휘관이 나옵니다' + (ACT.id === 2 ? ' · 바다의 <b>고무보트</b>는 해안에 닿기 전에 부수세요' : ACT.id === 3 ? ' · 끝까지 지키면 가운데 <b>미루나무</b>를 베어 냅니다' : ACT.id === 4 ? ' · 동쪽 갯바위의 <b>잠수함</b>에서 승조원이 계속 내리고, 서쪽 <b>괘방산</b>에는 저격수가 숨어 있어요' : ACT.id === 5 ? ' · 마지막 단계에 <b>반잠수정</b>이 다시 붙습니다. 해안에 닿기 전에 격침하세요' : ACT.id === 6 ? ' · 길목에 <b>목함지뢰</b>가 숨겨져 있어요. 가까이 가면 빨간 표시가 보이고, 쏘면 안전하게 제거돼요' : ACT.id === 12 ? ' · 1~11챕터의 위협이 한꺼번에 와요. 무인기·풍선은 <b>그림자</b>를 보고 쏘고, 낙하물은 <b>옆에 서서 수거</b>, 고사총은 <b>빨간 띠</b>를 피하세요' : ACT.id === 11 ? ' · 처음엔 <b>빨간 구역(MDL 이남)</b>에 대응 사격 30발. 그다음 <b>폭파조</b>(주황 표시)가 감시탑으로 뛰어요. 설치된 폭약은 <b>옆에 2초 서 있으면 해체</b>돼요' : ACT.id === 10 ? ' · 풍선을 쏘면 <b>그 자리에 낙하물</b>이 떨어져요. 대피소 위가 아니라 <b>논밭 위</b>에서 쏘세요. 그림자가 <b>빨갛게 깜빡이면</b> 곧 타이머가 터져요. 떨어진 낙하물은 <b>옆에 서 있으면 수거</b>돼요' : ACT.id === 9 ? ' · 무인기는 <b>바닥 그림자</b>를 보고 쏘세요. 마우스를 무인기에 대면 자동으로 조준돼요. <b>주황 구역</b>은 민가라 거기서 떨어뜨리면 잔해 피해가 나요. <b>두루미</b>가 발령되면 [G]로 <b>발칸 대공포</b>를 쓸 수 있어요' : ACT.id === 8 ? ' · 북측 <b>고사총 진지</b>가 쏘기 전에 빨간 띠가 깔려요. 피하고 진지를 부수세요. 북쪽 <b>K-6 중기관총</b>은 공이가 부러져 있어요. 옆에 서 있으면 갈아 끼우고 [G]로 쏠 수 있어요' : ACT.id === 7 ? ' · 쓰러진 <b>귀순 병사</b>에게 가서 [G]로 끌고 <b>자유의집</b> 앞까지 데려오세요. 늦을수록 출혈로 위험해져요' : '') + '</li>' +
     '<li>시작할 때와 단계 사이마다 <b>무전 보급</b>을 두 번 · 3장 중 1장씩 · 분대원·진지·화력 지원·강화</li>' +
