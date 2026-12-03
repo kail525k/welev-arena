@@ -5203,7 +5203,7 @@ function swAtmoTick() { if (!rl('chim', 420)) return; for (const c of SW_CHIM) i
 
 // ================= 특수작전 '응징 1967': DMZ 너머 북측 경계초소 폭파
 // 1967년 국군이 북한의 잦은 DMZ 습격에 맞서 실제로 벌인 보복 침투를 바탕으로 다시 꾸민 가상의 전투. 인물·부대·지형은 가상
-const SKY_RAID = { bg: '#101a2a', fn: 38, hs: '#8094c4', hg: '#2c3024', hi: 1.75, sc: '#c4d2f4', si: 1.9, ex: 1.36, day: false };
+const SKY_RAID = { bg: '#0b1220', fn: 34, hs: '#7086b8', hg: '#1e2218', hi: 1.15, sc: '#c4d2f4', si: 1.75, ex: 1.3, day: false };
 const RD = { fN: -7, fS: 16, cutX: 7, gateX: 0, mines: [], mz: [], grass: [], tgts: [], lite: null, rx: [], crumbs: [], fires: [], cutOb: null, cutMesh: null, cutDrop: null };
 const RD_LANE = [[0, 15.6], [0, 11.5], [-3, 8.6], [-3, 3.6], [-0.6, 0.6], [4.6, -2.2], [7, -5.6]];
 const RD_MZ = [[-15, -2.2, 9, 14.6], [2.6, 15, 7.2, 14.6], [-13, -5.2, -6.2, 2.6], [-26, -15.5, -6.2, 14.6], [9.2, 21, -6.2, 3.2], [-1.6, 3.4, -6.2, -3.6], [16.5, 27, 3.2, 14.6]];
@@ -10269,12 +10269,36 @@ function wxTick(dt) {
   snowGeo.setDrawRange(0, ACT && !ACT.snow ? 0 : Math.floor(SNOW_N * Math.min(1, 0.35 + WX.snow * 0.55)));
   if (scene.fog) scene.fog.far = 100 - Math.max(0, WX.snow - 0.6) * 45;
 }
+// ================= 아트 규칙 (UNFINISHED WAR) =================
+// 1) 팔레트: 녹슨 철 #6b4a32 · 국방색 #4b5236 · 경고 노랑 #e3b62a · 어두운 콘크리트 #3a3c3a · 피·구호판 빨강 #8a1d18 · 달빛 #c4d2f4 · 전등 #ffc27a
+// 2) 밤 작전은 어둡게: 주변광은 낮추고 전등·총구 불꽃·조명탄이 만드는 빛 웅덩이로 길을 보여 준다
+// 3) 화면 마감(색보정): 채도 −18%, 그림자는 청록, 밝은 곳은 주황, 대비 S곡선, 가장자리 어둡게, 필름 입자
+// 4) 텍스처 프롬프트: "top-down game texture, worn, grimy, muted military palette, no text, seamless"
+// 5) 새 모델(Meshy)은 텍스처 없이 들여와 팔레트의 재질 색만 입힌다
+const ART = { pass: null, bloom: null, t: 0 };
+const ART_SHADER = {
+  uniforms: { tDiffuse: { value: null }, uOn: { value: 0 }, uT: { value: 0 }, uAsp: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uOn, uT, uAsp; varying vec2 vUv;
+  void main(){ vec4 src = texture2D(tDiffuse, vUv); vec3 c = src.rgb;
+    if (uOn > 0.5) {
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      c = mix(vec3(l), c, 0.82);
+      c *= mix(vec3(0.84, 0.97, 1.08), vec3(1.10, 1.0, 0.84), smoothstep(0.12, 0.72, l));
+      c = clamp((c - 0.5) * 1.1 + 0.5, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), 0.3); c = c * 0.95 + 0.022;
+      vec2 d = (vUv - 0.5) * vec2(uAsp, 1.0); c *= mix(0.62, 1.0, smoothstep(0.98, 0.36, length(d)));
+      float n = fract(sin(dot(floor(vUv * vec2(960.0 * uAsp, 960.0)) + uT, vec2(12.9898, 78.233))) * 43758.5453); c += (n - 0.5) * 0.03;
+    }
+    gl_FragColor = vec4(c, src.a); }`
+};
+const ARTL = new THREE.PointLight('#ffd9a8', 0, 7.5, 1.7); scene.add(ARTL);
+function artTick(dt) { const on = SW.on && SW.act === 67; const a = P.a; ARTL.intensity = on && a && G.state === 'play' ? 5.5 : 0; if (a) ARTL.position.set(a.x, 2.6, a.z + 0.4); if (!ART.pass) return; const u = ART.pass.uniforms; u.uOn.value = on ? 1 : 0; ART.t = (ART.t + dt * 60) % 997; u.uT.value = Math.floor(ART.t); u.uAsp.value = innerWidth / innerHeight; if (ART.bloom) { ART.bloom.strength = on ? 0.55 : 0.3; ART.bloom.threshold = on ? 0.82 : 0.9; } }
 const BLOOM = { c: null };
 if (!TOUCH) (async () => {
   try {
-    const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js')]);
+    const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { ShaderPass }] = await Promise.all([import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js'), import('three/addons/postprocessing/ShaderPass.js')]);
     const c = new EffectComposer(renderer); c.setPixelRatio(renderer.getPixelRatio()); c.setSize(innerWidth, innerHeight);
-    c.addPass(new RenderPass(scene, camera)); c.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.3, 0.4, 0.9)); c.addPass(new OutputPass());
+    c.addPass(new RenderPass(scene, camera)); const bl = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.3, 0.4, 0.9); c.addPass(bl); c.addPass(new OutputPass()); ART.bloom = bl; ART.pass = new ShaderPass(ART_SHADER); c.addPass(ART.pass);
     addEventListener('resize', () => c.setSize(innerWidth, innerHeight)); BLOOM.c = c;
   } catch (e) { console.warn('bloom off', e); }
 })();
@@ -11259,7 +11283,7 @@ function frame() {
   snowGeo.attributes.position.needsUpdate = true;
   updateGhost(); updateAimFx();
   if (G.state === 'play' || G.state === 'pause' || G.state === 'menu') { updateLabels(); placeLootLabels(); drawRadar(); drawEdge(); } else ex.clearRect(0, 0, edge.width, edge.height);
-  if (window.__noRender) return; if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera);
+  if (window.__noRender) return; artTick(1 / 60); if (BLOOM.c) BLOOM.c.render(); else renderer.render(scene, camera);
   if (SC.on) scRender();
 }
 
