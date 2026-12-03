@@ -4561,7 +4561,7 @@ const WS_DEF = [
   { n: '', sub: '주무기 · 크게 울림', rel: 1.6, noise: 18 }
 ];
 const WS = { cur: 1, mag: [0, 13, 6, 30], relT: 0, fx: [] };
-// 응징 전용: 3번 칸 산탄총 대신 소음 저격총 (우클릭 = 1인칭 조준경)
+// 철책 전용: 3번 칸 산탄총 대신 소음 저격총 (우클릭 = 1인칭 조준경)
 const WS_SHOT = WS_DEF[2], WS_SNIPE = { n: 'K14 저격총', sub: '30발 · 반동 없음 · 우클릭 조준경', mag: 30, rate: 2.2, dmg: 260, range: 48, spread: 0.02, spd: 160, noise: 6, rel: 1.6, model: 'sniper', scale: 0.92, sil: true, scope: true, pierce: 2 };
 const SC = { on: false, yaw: 0, pitch: -0.03, fov: 15, zi: 0, t: 0, fire: false };
 const scOk = () => G.state === 'play' && ((SW.on && ((WS.cur === 2 && WS_DEF[2].scope) || WS.cur === 3)) || (D.on && !SW.on && ST.w && !P.beacon && !HD.menu && !P.cap && !P.mg)) && P.a && P.a.alive && !VEH.cur && !P.dodge;
@@ -5201,7 +5201,7 @@ function swAtmo1() {
 }
 function swAtmoTick() { if (!rl('chim', 420)) return; for (const c of SW_CHIM) if (c.B.k < 0.5) puff(c.x + rand(-0.05, 0.05), c.y, c.z, 0.32, 3.4, WX.wind * 0.6 + 0.18, 0.6, rand(-0.05, 0.05), 0.24); }
 
-// ================= 특수작전 '응징 1967': DMZ 너머 북측 경계초소 폭파
+// ================= 특수작전 '철책 1967': DMZ 너머 북측 경계초소 폭파
 // 1967년 국군이 북한의 잦은 DMZ 습격에 맞서 실제로 벌인 보복 침투를 바탕으로 다시 꾸민 가상의 전투. 인물·부대·지형은 가상
 const SKY_RAID = { bg: '#0b1220', fn: 34, hs: '#7086b8', hg: '#1e2218', hi: 1.15, sc: '#c4d2f4', si: 1.75, ex: 1.3, day: false };
 const RD = { fN: -7, fS: 16, cutX: 7, gateX: 0, mines: [], mz: [], grass: [], tgts: [], lite: null, rx: [], crumbs: [], fires: [], cutOb: null, cutMesh: null, cutDrop: null };
@@ -5354,7 +5354,7 @@ function rdTarget(name, x, z, kind) {
   const t = { name, x, z, g, ch, led, done: false };
   RD.tgts.push(t); return t;
 }
-// ---- 응징 맵 지형: 철원 중부전선 DMZ 참고 (실제 작전 위치는 비공개)
+// ---- 철책 맵 지형: 철원 중부전선 DMZ 참고 (실제 작전 위치는 비공개)
 // 위성사진에서 본 것: 남방한계선 순찰로 아래 네모난 철원평야 논·저수지, 수풀 덮인 비무장지대의 누런 불모지와 구불구불한 개울, 북측 GP는 깎아 낸 언덕 위
 function rdStreamZ(x) { return 6.1 + 1.9 * Math.sin((x + 3) * 0.16) + 0.8 * Math.sin((x + 3) * 0.41); }
 function rdStream(g) {
@@ -5745,7 +5745,7 @@ function rdRadar(X, Y, k) {
 }
 
 SW_DEF[67] = {
-  name: '응징 작전', kick: '특수작전 · 작전명 응징', sub: '1967.10.18 새벽 · 중부전선 북측 경계초소', h1: '작전명 <span>응징</span>',
+  name: '철책 작전', kick: '특수작전 · 작전명 철책', sub: '1967.10.18 새벽 · 중부전선 북측 경계초소', h1: '작전명 <span>철책</span>',
   story: '1967년 가을, 북한군은 휴전선 곳곳에서 아군 초소를 습격하고 매복을 벌였습니다. 사단은 같은 방식으로 되갚기로 합니다. 귀순한 북한군 세 명이 길을 안내합니다. 지뢰밭 사이 흰 띠 길로 비무장지대를 건너 북측 철책을 자르고, 경계초소의 탄약고·지휘 벙커·통신소에 폭약을 설치한 뒤 돌아오세요. 실제 작전 지점은 공개되지 않아, 지형은 철원 중부전선 비무장지대를 참고해 만들었어요.',
   clock0: 130, extract: [0, 21.6], start: [0, 20.4], jeep: null, dog: false, fl: false, snow: 0, sky: SKY_RAID,
   build: buildRaid, setup: rdSetup, tick: rdTick, objs: rdObjs, hint: rdHint, use: rdUse, canUse: () => RD.cutT > 0 || RD.plantI >= 0 || rdNearCut() || !!rdNearTgt(), see: rdSee, vis: rdVis, nav: rdNav, radar: rdRadar, result: rdResult,
@@ -5755,7 +5755,7 @@ SW_DEF[67] = {
   pauseH2: () => '폭약 ' + RD.tgts.filter((t) => t.done).length + ' / 3 · ' + (RD.alarm ? '경보 발령' : '조용히') + ' · 엄호조 ' + RD.rx.filter((a) => a.alive).length + ' / 3',
   dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>엄호조 4명</b><span id="dgSt">쐐기 대형 · 앞 시야 확보</span></div>',
   intro() {
-    banner('작전명 응징', '1967.10.18 새벽 2시 · 북측 경계초소를 폭파하고 돌아와라'); SFX.radio && SFX.radio();
+    banner('작전명 철책', '1967.10.18 새벽 2시 · 북측 경계초소를 폭파하고 돌아와라'); SFX.radio && SFX.radio();
     radio('대대장', '알파1, 놈들이 우리 초소를 몇 번이나 습격했다. 오늘 밤 그대로 돌려준다. 북측 초소 탄약고, 지휘 벙커, 통신소에 폭약을 설치하고 돌아와라.');
     radio('선두', '흰 띠 밖은 지뢰밭입니다. 좌우·후미 엄호 붙었습니다. 철책은 동쪽 바위 옆이 약합니다.');
     radio('분대장', '손전등 끈다. 억새 속으로 붙어서 간다. 탐조등 조심해.');
@@ -11309,7 +11309,7 @@ const ACTS = {
     sky: { bg: '#0b1120', fn: 46, hs: '#7a88b8', hg: '#1a1f2e', hi: 0.9, sc: '#c2cff5', si: 0.95, ex: 1.0, day: false },
     intro: '', winH: '', bossDown: '', histHead: '', histEnd: '', waves: [], hist: [], counters: {}, fname: FRONT_NAME_A1, fronts: [null] }
 };
-ACTS[67] = Object.assign({}, ACTS[1], { id: 67, snow: false, swOnly: true, kick: '특수작전 · 작전명 응징', sub: '1967.10.18 · DMZ 너머 보복 침투', h1: '작전명 <span>응징</span>', hud: '특수작전 · 응징', go: '출동 · 응징 작전', story: '' });
+ACTS[67] = Object.assign({}, ACTS[1], { id: 67, snow: false, swOnly: true, kick: '특수작전 · 작전명 철책', sub: '1967.10.18 · DMZ 너머 보복 침투', h1: '작전명 <span>철책</span>', hud: '특수작전 · 철책', go: '출동 · 철책 작전', story: '' });
 // ---- 챕터당 3단계: 원래 10웨이브에서 골라 둘씩 묶음 (1+2 웨이브 · 5+7 웨이브 · 지휘관). 난이도는 2·7·10웨이브 기준(DW)
 function waveCombo(a, b, off, name, intel) { return { name, intel, build() { a.build(); const n0 = D.sched.length; b.build(); for (let i = n0; i < D.sched.length; i++) D.sched[i][0] += off; } }; }
 for (const id of [1, 2, 3]) {
