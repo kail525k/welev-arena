@@ -4741,17 +4741,40 @@ function gsDecorate(g, key, s, G0, gm) {
   let z0 = G0.fwd * s, L = G0.len * s, top = 0.02 + 0.055 * s, bot = 0.02 - 0.05 * s;
   if (gm) { gm.updateMatrixWorld(true); const pm = g.matrixWorld.clone().invert(), bb = new THREE.Box3(); gm.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(pm); bb.union(b); } }); if (!bb.isEmpty()) { z0 = (bb.min.z + bb.max.z) / 2; L = bb.max.z - bb.min.z; top = bb.max.y - 0.01; bot = bb.min.y + 0.03; } }
   const add = (geo, m, x, y, z, rx) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; o.userData.att = 1; g.add(o); return o; };
-  if (c.sight === 'dot') { add(new THREE.BoxGeometry(0.036, 0.034, 0.06), dark, 0, top + 0.02, z0 - L * 0.05); add(new THREE.CircleGeometry(0.011, 12), new THREE.MeshBasicMaterial({ color: '#ff3020' }), 0, top + 0.024, z0 - L * 0.05 - 0.031).rotation.y = Math.PI; }
-  if (c.sight === 'acog' || c.sight === 'thermal') { add(new THREE.CylinderGeometry(0.022, 0.026, 0.15, 12), c.sight === 'thermal' ? mat('#2b3a2e', { roughness: 0.5, metalness: 0.4 }) : dark, 0, top + 0.03, z0 - L * 0.04, Math.PI / 2); add(new THREE.BoxGeometry(0.02, 0.025, 0.05), dark, 0, top + 0.008, z0 - L * 0.04); }
-  if (key === 'k1' && c.muzzle === 'sil') add(new THREE.CylinderGeometry(0.022, 0.022, 0.19, 10), dark, 0, 0.03, z0 + L / 2 + 0.085, Math.PI / 2);
-  if (key === 'k1' && c.muzzle === 'comp') add(new THREE.BoxGeometry(0.032, 0.03, 0.06), dark, 0, 0.03, z0 + L / 2 + 0.03);
-  if (c.mag === 'ext') add(new THREE.BoxGeometry(0.03, 0.12 * s + 0.04, 0.05), dark, 0, bot - 0.06 * s, z0 + L * 0.02);
-  if (c.mag === 'drum') add(new THREE.CylinderGeometry(0.06 * Math.max(0.6, s), 0.06 * Math.max(0.6, s), 0.05, 16), dark, 0, bot - 0.05, z0 + L * 0.02).rotation.z = Math.PI / 2;
-  if (c.grip === 'vert') add(new THREE.BoxGeometry(0.026, 0.07, 0.03), dark, 0, bot - 0.02, z0 + L * 0.22);
+  attLoad(); const k = key === 'k5' ? 0.7 : key === 'k14' ? 1.1 : 1;
+  const putTop = (id) => { const m = ATT.m[id]; if (!m) return false; const o = attPut(g, id, 0, 0, z0 - L * 0.05, k); const b = new THREE.Box3().setFromObject(o); o.position.y += top - b.min.y - 0.004; return true; };
+  const putMuzzle = (id) => { const m = ATT.m[id]; if (!m) return false; const o = attPut(g, id, 0, 0.03, 0, k); const b = new THREE.Box3().setFromObject(o); o.position.z += z0 + L / 2 - b.min.z - 0.01; o.position.y += 0.03 - (b.min.y + b.max.y) / 2; return true; };
+  const putUnder = (id, zf) => { const m = ATT.m[id]; if (!m) return false; const o = attPut(g, id, 0, 0, z0 + L * zf, k); const b = new THREE.Box3().setFromObject(o); o.position.y += bot - b.max.y + 0.012; return true; };
+  if (c.sight === 'dot' && !putTop('dot')) { add(new THREE.BoxGeometry(0.036, 0.034, 0.06), dark, 0, top + 0.02, z0 - L * 0.05); add(new THREE.CircleGeometry(0.011, 12), new THREE.MeshBasicMaterial({ color: '#ff3020' }), 0, top + 0.024, z0 - L * 0.05 - 0.031).rotation.y = Math.PI; }
+  if (c.sight === 'acog' || c.sight === 'thermal') { const ok = putTop('acog'); if (ok && c.sight === 'thermal') { const o = g.children[g.children.length - 1]; o.traverse((q) => { if (q.isMesh) q.material = mat('#2b3a2e', { roughness: 0.5, metalness: 0.4 }); }); } if (!ok) { add(new THREE.CylinderGeometry(0.022, 0.026, 0.15, 12), c.sight === 'thermal' ? mat('#2b3a2e', { roughness: 0.5, metalness: 0.4 }) : dark, 0, top + 0.03, z0 - L * 0.04, Math.PI / 2); add(new THREE.BoxGeometry(0.02, 0.025, 0.05), dark, 0, top + 0.008, z0 - L * 0.04); } }
+  if (key === 'k1' && c.muzzle === 'sil' && !putMuzzle('sil')) add(new THREE.CylinderGeometry(0.022, 0.022, 0.19, 10), dark, 0, 0.03, z0 + L / 2 + 0.085, Math.PI / 2);
+  if (key === 'k1' && c.muzzle === 'comp' && !putMuzzle('comp')) add(new THREE.BoxGeometry(0.032, 0.03, 0.06), dark, 0, 0.03, z0 + L / 2 + 0.03);
+  if (c.mag === 'ext' && !putUnder('ext', 0.02)) add(new THREE.BoxGeometry(0.03, 0.12 * s + 0.04, 0.05), dark, 0, bot - 0.06 * s, z0 + L * 0.02);
+  if (c.mag === 'drum' && !putUnder('drum', 0.02)) add(new THREE.CylinderGeometry(0.06 * Math.max(0.6, s), 0.06 * Math.max(0.6, s), 0.05, 16), dark, 0, bot - 0.05, z0 + L * 0.02).rotation.z = Math.PI / 2;
+  if (c.grip === 'vert' && !putUnder('vert', 0.22)) add(new THREE.BoxGeometry(0.026, 0.07, 0.03), dark, 0, bot - 0.02, z0 + L * 0.22);
   if (c.grip === 'laser') { add(new THREE.BoxGeometry(0.026, 0.022, 0.05), dark, 0.03, 0.03, z0 + L * 0.25); add(new THREE.SphereGeometry(0.007, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }), 0.03, 0.03, z0 + L * 0.25 + 0.026); }
   const ct = gsCamoTex(c.camo || 0);
   if (ct && gm) gm.traverse((o) => { if (o.isMesh && o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; const nm = ms.map((m) => { const q = m.clone(); q.map = ct; q.color = new THREE.Color(c.camo >= 8 ? '#ffffff' : '#e8e8e8'); q.metalness = c.camo === 8 ? 0.9 : c.camo === 9 ? 0.6 : q.metalness; q.roughness = c.camo >= 8 ? 0.22 : q.roughness; if (c.camo === 9) { q.emissive = new THREE.Color('#6fb7ff'); q.emissiveIntensity = 0.25; } return q; }); o.material = Array.isArray(o.material) ? nm : nm[0]; } });
 }
+
+// Meshy 3D 부착물: Supabase에서 GLB를 받아 크기·방향을 맞춰 총에 장착 (없으면 기본 도형)
+const ATT = { m: {}, p: null, ids: ['dot', 'acog', 'sil', 'comp', 'ext', 'drum', 'vert'] };
+// 각 부착물의 기준 크기(K1 기준, m): len=총열 방향 길이, h=세로 길이
+const ATT_SZ = { dot: { len: 0.095 }, acog: { len: 0.17 }, sil: { len: 0.2 }, comp: { len: 0.075 }, ext: { h: 0.2 }, drum: { h: 0.14 }, vert: { h: 0.095 } };
+function attLoad() {
+  if (ATT.p) return ATT.p; const metal = new THREE.MeshStandardMaterial({ color: '#202225', roughness: 0.5, metalness: 0.65 });
+  const geo = (j) => { const q = new Int16Array(b64buf(j.p)), ib = b64buf(j.i), ix = j.i32 ? new Uint32Array(ib) : new Uint16Array(ib), pos = new Float32Array(q.length); for (let k = 0; k < q.length; k++) { const a = k % 3; pos[k] = j.mn[a] + ((q[k] + 32767) / 65534) * (j.mx[a] - j.mn[a]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeVertexNormals(); return g; };
+  ATT.p = Promise.all(ATT.ids.map((id) => fetch(VOX.base + 'img/att_' + id + '.json', { cache: 'force-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j || !j.p) return null; const sc = new THREE.Mesh(geo(j), metal); sc.castShadow = true; return sc; }).then((sc) => {
+    if (!sc) return;
+    const box = new THREE.Box3().setFromObject(sc), sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const wrap = new THREE.Group(), piv = new THREE.Group(); sc.position.sub(c); piv.add(sc); wrap.add(piv);
+    const T = ATT_SZ[id]; if (sz.x > sz.z) piv.rotation.y = Math.PI / 2; // 긴 쪽을 총열 방향(z)으로
+    wrap.scale.setScalar(T.len ? T.len / Math.max(sz.x, sz.z) : T.h / sz.y);
+    ATT.m[id] = wrap;
+  }).catch(() => null))).then(() => { const n = Object.keys(ATT.m).length; if (!n) return; if (!$('gs').hidden) gsModel(); const a = P.a; if (a && a.ch && G.state === 'play') { if (SW.on) { const i = WS.cur; WS.cur = -1; a.ch.gunModel = ''; wsEquip(i < 0 ? 1 : i, true); } else if (D.on) { a.ch.gunModel = ''; setPlayerGun(); } } });
+  return ATT.p;
+}
+function attPut(g, id, x, y, z, k) { const m = ATT.m[id]; if (!m) return null; const o = m.clone(true); o.scale.multiplyScalar(k); o.position.set(x, y, z); o.userData.att = 1; g.add(o); return o; }
 // 레이저 조준선 (쿼터뷰에서 보임)
 const GSL = { m: null };
 function gsLaserTick(a, yaw) {
