@@ -695,7 +695,10 @@ function skin(m, name, o) {
     t.wrapS = t.wrapT = o.wrap === 'mirror' ? THREE.MirroredRepeatWrapping : o.wrap === 'repeat' ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
     if (o.sub) { const [u0, u1, v0, v1] = o.sub; if (o.flipU) { t.repeat.set(-(u1 - u0), v1 - v0); t.offset.set(u1, v0); } else { t.repeat.set(u1 - u0, v1 - v0); t.offset.set(u0, v0); } }
     else { if (o.rep) t.repeat.set(o.rep[0], o.rep[1]); if (o.off) t.offset.set(o.off[0], o.off[1]); if (o.flipU) { t.repeat.x = -Math.abs(t.repeat.x); t.offset.x += 1; } }
-    m.map = t; m.color.set(o.tint || '#ffffff'); if (o.alpha) { m.alphaTest = 0.45; m.side = THREE.DoubleSide; } m.needsUpdate = true;
+    const ph = name.startsWith('tex_ph_');
+    m.map = t; m.color.set(ph ? (o.phTint || '#ffffff') : (o.tint || '#ffffff')); if (o.alpha) { m.alphaTest = 0.45; m.side = THREE.DoubleSide; } m.needsUpdate = true;
+    // 실사 텍스처(Poly Haven CC0)는 노멀맵을 같이 입혀 표면 요철을 살린다
+    if (ph && 'normalMap' in m) loadTex(name.replace('.jpg', '_n.jpg')).then((nb) => { const nt = nb.clone(); nt.colorSpace = THREE.NoColorSpace; nt.wrapS = t.wrapS; nt.wrapT = t.wrapT; nt.repeat.copy(t.repeat); nt.offset.copy(t.offset); nt.needsUpdate = true; m.normalMap = nt; m.normalScale.set(1, 1); m.needsUpdate = true; }).catch(() => {});
   }).catch((e) => console.warn('tex', name, e));
   return m;
 }
@@ -5471,15 +5474,15 @@ function buildRaid() {
   const g = SW.g;
   RD.tgts.length = 0; RD.mines.length = 0; RD.mz = RD_MZ; RD.grass = RD_GRASS; RD.lite = null;
   SW.bounds = { x0: -26, x1: 27, z0: -31, z1: 26 };
-  const ground = skin(mat('#6f6a48', { roughness: 0.98 }), 'tex_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#857c55' });
+  const ground = skin(mat('#6f6a48', { roughness: 0.98 }), 'tex_ph_lawn.jpg', { wrap: 'mirror', rep: [16, 16], tint: '#857c55' });
   swPlane(130, 130, ground, 0, -3, -0.004);
-  const dirt = skin(mat('#5d5444', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [12, 1], tint: '#7a6f5e' });
+  const dirt = skin(mat('#5d5444', { roughness: 1 }), 'tex_ph_path.jpg', { wrap: 'mirror', rep: [12, 1], tint: '#7a6f5e' });
   swPlane(50, 2.2, dirt, 0, -9.6, 0.01); swPlane(50, 2.0, dirt, 0, 18.2, 0.01); swPlane(2.4, 6, dirt, 0, 21.5, 0.011);
   swPlane(2.6, 18, dirt, 11, -18.5, 0.011); swPlane(17, 2.4, dirt, 2.5, -23.4, 0.011); swPlane(2.4, 14, dirt, -6.2, -18, 0.011); swPlane(17, 2.2, dirt, 2.5, -13, 0.011);
-  for (let i = 0; i < RD_LANE.length - 1; i++) { const [ax, az] = RD_LANE[i], [bx, bz] = RD_LANE[i + 1], L = Math.hypot(bx - ax, bz - az); const p = swPlane(1.5, L + 0.8, skin(mat('#544c3c', { roughness: 1 }), 'tex_paving.jpg', { wrap: 'mirror', rep: [1, L / 3], tint: '#6a604f' }), (ax + bx) / 2, (az + bz) / 2, 0.012); p.rotation.z = Math.atan2(bx - ax, bz - az); }
+  for (let i = 0; i < RD_LANE.length - 1; i++) { const [ax, az] = RD_LANE[i], [bx, bz] = RD_LANE[i + 1], L = Math.hypot(bx - ax, bz - az); const p = swPlane(1.5, L + 0.8, skin(mat('#544c3c', { roughness: 1 }), 'tex_ph_path.jpg', { wrap: 'mirror', rep: [1, L / 3], tint: '#6a604f' }), (ax + bx) / 2, (az + bz) / 2, 0.012); p.rotation.z = Math.atan2(bx - ax, bz - az); }
   // 개울: 군사분계선 남쪽을 가로지른다. 디딤돌은 흰 띠 길
   const water = rdStream(g);
-  const rk = skin(mat('#6f6c66', { roughness: 1 }), 'tex_stonewall.jpg', { wrap: 'mirror', rep: [1, 1], tint: '#7b7870' });
+  const rk = skin(mat('#6f6c66', { roughness: 1 }), 'tex_ph_rockwall.jpg', { wrap: 'mirror', rep: [1, 1], tint: '#7b7870' });
   for (let x = -30; x < 31; x += rand(1.2, 2.6)) for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.18, 0.36), 0), rk); r.position.set(x, 0.08, rdStreamZ(x) + s * rand(1.05, 1.4)); r.scale.y = 0.55; r.rotation.set(rand(0, 3), rand(0, 3), 0); g.add(r); }
   for (const [x, z] of [[-3.3, 5.4], [-2.7, 6.2], [-3.2, 7.0]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.14, 9), rk); r.position.set(x, 0.07, z); r.receiveShadow = true; g.add(r); }
   // 큰 바위·고목
@@ -5515,16 +5518,16 @@ function buildRaid() {
   }
   rdLane();
   // 남측: 아군 GP 참호·모래주머니
-  const sw = skin(mat('#8b8a86', { roughness: 0.95 }), 'tex_stonewall.jpg', { wrap: 'repeat', rep: [6, 0.5] });
-  swBuilding({ x0: -9.5, z0: 19.5, x1: -3.5, z1: 24, ext: 'tex_sw_plaster.jpg', inside: 'tex_sw_plaster.jpg', outTint: '#7c8070', inTint: '#8a8c80', floor: 'tex_sw_floor_b.jpg', floorTint: '#7d786c', roof: 'flat', roofTint: '#6f7468', doors: [['e', 0.5, 1.3]], parts: [], bulb: [[-6.5, 21.8, 0.4]] });
+  const sw = skin(mat('#8b8a86', { roughness: 0.95 }), 'tex_ph_rockwall.jpg', { wrap: 'repeat', rep: [6, 0.5] });
+  swBuilding({ x0: -9.5, z0: 19.5, x1: -3.5, z1: 24, ext: 'tex_ph_conc.jpg', inside: 'tex_ph_conc.jpg', outTint: '#7c8070', inTint: '#8a8c80', floor: 'tex_ph_floor.jpg', floorTint: '#7d786c', roof: 'flat', roofTint: '#6f7468', doors: [['e', 0.5, 1.3]], parts: [], bulb: [[-6.5, 21.8, 0.4]] });
   swCtx(() => { sandbagWall(-1.8, 17.4, 2.6, 0, true); sandbagWall(4.5, 17.6, 3.2, 0, true); sandbagWall(9.5, 18.6, 2.6, 0.3, true); sandbagWall(-12.5, 18.4, 3, -0.2, true); });
   swLamp(2.6, 18.6, true);
   // 북측 경계초소 (GP)
-  const conc = 'tex_sw_plaster.jpg';
-  const AM = swBuilding({ name: '탄약고', x0: -17, z0: -20, x1: -10, z1: -14, ext: conc, inside: conc, outTint: '#7f8476', inTint: '#878a7e', floor: 'tex_sw_floor_b.jpg', floorTint: '#6d6a62', roof: 'flat', roofTint: '#6a7064', doors: [['e', 0.5, 1.3]], parts: [], bulb: [[-13.5, -17, 0.6]] });
-  const BK = swBuilding({ name: '병사 막사', x0: -2, z0: -22, x1: 9, z1: -15, ext: conc, inside: 'tex_sw_paper.jpg', outTint: '#8a8a78', inTint: '#b9ae90', floor: 'tex_sw_floor_a.jpg', floorTint: '#8f7b56', roof: 'gable', roofTex: 'tex_sw_slate.jpg', roofTint: '#727a72', doors: [['s', 0.25, 1.3], ['e', 0.5, 1.2]], parts: [[3.5, -22, 3.5, -15, [[0.5, 1.2]]]], bulb: [[0.8, -18.5, 0.55], [6.2, -18.5, 0.45]] });
-  const CB = swBuilding({ name: '지휘 벙커', x0: 13, z0: -17, x1: 21, z1: -11, ext: 'tex_sandbag2.jpg', front: 'tex_sandbag2.jpg', inside: conc, outTint: '#9c8d6c', inTint: '#7d7f74', floor: 'tex_sw_floor_b.jpg', floorTint: '#66635b', roof: 'flat', roofTex: 'tex_sandbag2.jpg', roofTint: '#8f8264', doors: [['w', 0.5, 1.3]], parts: [], bulb: [[17.5, -14, 0.6]] });
-  const RS = swBuilding({ name: '통신소', x0: -5, z0: -29, x1: 3, z1: -24, ext: conc, inside: conc, outTint: '#7d8276', inTint: '#8a8c82', floor: 'tex_sw_floor_b.jpg', floorTint: '#6b6861', roof: 'flat', roofTint: '#696f65', doors: [['s', 0.5, 1.3]], parts: [], bulb: [[-1, -26.5, 0.6]] });
+  const conc = 'tex_ph_conc.jpg';
+  const AM = swBuilding({ name: '탄약고', x0: -17, z0: -20, x1: -10, z1: -14, ext: conc, inside: conc, outTint: '#7f8476', inTint: '#878a7e', floor: 'tex_ph_floor.jpg', floorTint: '#6d6a62', roof: 'flat', roofTint: '#6a7064', doors: [['e', 0.5, 1.3]], parts: [], bulb: [[-13.5, -17, 0.6]] });
+  const BK = swBuilding({ name: '병사 막사', x0: -2, z0: -22, x1: 9, z1: -15, ext: conc, inside: 'tex_sw_paper.jpg', outTint: '#8a8a78', inTint: '#b9ae90', floor: 'tex_ph_wood.jpg', floorTint: '#8f7b56', roof: 'gable', roofTex: 'tex_ph_iron.jpg', roofTint: '#727a72', doors: [['s', 0.25, 1.3], ['e', 0.5, 1.2]], parts: [[3.5, -22, 3.5, -15, [[0.5, 1.2]]]], bulb: [[0.8, -18.5, 0.55], [6.2, -18.5, 0.45]] });
+  const CB = swBuilding({ name: '지휘 벙커', x0: 13, z0: -17, x1: 21, z1: -11, ext: 'tex_sandbag2.jpg', front: 'tex_sandbag2.jpg', inside: conc, outTint: '#9c8d6c', inTint: '#7d7f74', floor: 'tex_ph_floor.jpg', floorTint: '#66635b', roof: 'flat', roofTex: 'tex_sandbag2.jpg', roofTint: '#8f8264', doors: [['w', 0.5, 1.3]], parts: [], bulb: [[17.5, -14, 0.6]] });
+  const RS = swBuilding({ name: '통신소', x0: -5, z0: -29, x1: 3, z1: -24, ext: conc, inside: conc, outTint: '#7d8276', inTint: '#8a8c82', floor: 'tex_ph_floor.jpg', floorTint: '#6b6861', roof: 'flat', roofTint: '#696f65', doors: [['s', 0.5, 1.3]], parts: [], bulb: [[-1, -26.5, 0.6]] });
   // 막사 안: 침상
   const bunkM = mat('#5a4632', { roughness: 0.9 }), blM = mat('#55604a', { roughness: 1 });
   for (const [x0, x1] of [[-1.6, 3.1], [3.9, 8.6]]) { swBox(x1 - x0, 0.42, 1.5, bunkM, (x0 + x1) / 2, 0.21, -21.1, false); swBox(x1 - x0 - 0.2, 0.08, 1.3, blM, (x0 + x1) / 2, 0.46, -21.1, false); }
