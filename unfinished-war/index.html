@@ -525,7 +525,7 @@ body.touch .pc{min-height:0!important;padding:8px;font-size:11.5px}
 .sk.warn{border-color:#ff5a4a;box-shadow:0 0 14px rgba(255,80,60,.6)}
 body.op #lvRow,body.op #strat,body.op #ammoBox{display:none!important}body.sw #gateLab,body.sw #gateN,body.sw #gateMini,body.sw #strat,body.sw #ammoBox,body.sw #wv,body.sw #sk-f,body.sw #tcGate{display:none!important}#swBar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:baseline;padding:6px 16px;border-radius:999px;background:rgba(6,10,20,.62);border:1px solid rgba(143,179,255,.22);pointer-events:none;text-shadow:0 1px 2px #000}#swBar b{font:700 20px Rajdhani,sans-serif;color:#ffd28a;letter-spacing:1px}#swBar span{font-size:12px;color:#c8d4f0}#scope{position:fixed;inset:0;z-index:30;pointer-events:none;--ox:0px;--oy:0px;--r:42vmin;--blur:0px}
 #scope .scw{position:absolute;inset:0;overflow:hidden}
-#scope .scmask{position:absolute;inset:-10vmin;background:radial-gradient(circle at calc(50% + var(--ox)) calc(50% + var(--oy)),transparent 0,transparent calc(var(--r) - 1vmin),rgba(0,0,0,.75) calc(var(--r) - .1vmin),#0b0c0d calc(var(--r) + .6vmin),#1d2023 calc(var(--r) + 2.2vmin),rgba(0,0,0,.55) calc(var(--r) + 2.6vmin),rgba(0,0,0,.32) calc(var(--r) + 9vmin),rgba(0,0,0,.42) 100%)}
+#scope .scmask{position:absolute;inset:-10vmin;background:radial-gradient(circle at calc(50% + var(--ox)) calc(50% + var(--oy)),transparent 0,transparent calc(var(--r) - 1vmin),rgba(0,0,0,.75) calc(var(--r) - .1vmin),#0b0c0d calc(var(--r) + .6vmin),#1d2023 calc(var(--r) + 2.2vmin),rgba(0,0,0,.35) calc(var(--r) + 2.6vmin),rgba(0,0,0,.12) calc(var(--r) + 9vmin),rgba(0,0,0,.2) 100%)}
 #scope .sclens{position:absolute;left:calc(50% + var(--ox) - var(--r));top:calc(50% + var(--oy) - var(--r));width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;box-shadow:inset 0 0 2.2vmin .4vmin rgba(0,0,0,.8),inset 0 0 .8vmin .15vmin rgba(90,140,255,.3);background:radial-gradient(circle at 35% 30%,rgba(190,220,255,.04),transparent 35%);backdrop-filter:blur(var(--blur))}
 #scope .ret{position:absolute;left:calc(50% + var(--ox)*.55 - var(--r));top:calc(50% + var(--oy)*.55 - var(--r));width:calc(var(--r)*2);height:calc(var(--r)*2);overflow:visible}
 #scope .ret .thin line{stroke:#050505;stroke-width:1.6}#scope .ret line.post{stroke-width:9}
@@ -4630,8 +4630,9 @@ function scCam(dt) {
   const ey = P.crouch ? 1.05 : 1.55; camera.position.set(ex, ey, ez); camera.lookAt(ex + fwdX(y) * Math.cos(pt), ey + Math.sin(pt), ez + fwdZ(y) * Math.cos(pt));
   // 조준경 앞을 가리는 아군은 잠시 숨긴다
   for (const m of G.actors) if (m !== a && m.team !== FOE && m.ch && m.alive && !m.civ) { const dx = m.x - a.x, dz = m.z - a.z, al = dx * fwdX(y) + dz * fwdZ(y), lat = Math.abs(dx * fwdZ(y) - dz * fwdX(y)); m.ch.root.visible = !(al > -0.5 && al < 12 && lat < 1.6 + al * 0.12); if (m.ch.holder) m.ch.holder.visible = m.ch.root.visible; }
-  if (Math.abs(camera.fov - 52) > 0.05) { camera.fov += (52 - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix(); }
   { const H = innerHeight, R = 0.42 * Math.min(innerWidth, H), mag = scKind() === 'rifle' ? (SC.zi ? 4 : 2) * gsMod(gsCurKey()).zoom : (SC.zi ? 8 : 4), fz = 2 * Math.atan(Math.tan(26 * Math.PI / 180) * (2 * R / H) / mag) * 180 / Math.PI; SC.fovZ = (SC.fovZ || fz) + (fz - (SC.fovZ || fz)) * Math.min(1, dt * 14); SC.fov = SC.zi ? 7 : 15; }
+  // 바깥 화면도 렌즈와 같은 배율로 확대 (원 안팎이 이어져 보이게)
+  { const H = innerHeight, R = (SC.rr || 42) / 100 * Math.min(innerWidth, H), fm = 2 * Math.atan(Math.tan((SC.fovZ || 12) * Math.PI / 360) * H / (2 * R)) * 180 / Math.PI; if (Math.abs(camera.fov - fm) > 0.02) { camera.fov += (fm - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix(); } }
   const el = $('scope'), op = SC.open, r = 42 * (0.55 + 0.45 * op * op);
   SC.pxo = clamp(SC.ox + sw[0] * 900, -90, 90); SC.pyo = clamp(SC.oy - sw[1] * 900 + SC.kick * 30, -90, 90); SC.rr = r;
   el.style.setProperty('--ox', SC.pxo.toFixed(1) + 'px'); el.style.setProperty('--oy', SC.pyo.toFixed(1) + 'px'); el.style.setProperty('--r', r.toFixed(2) + 'vmin');
@@ -4654,10 +4655,12 @@ function scRender() {
     if (SCR.rt) SCR.rt.dispose(); SCR.rt = new THREE.WebGLRenderTarget(sz, sz, { samples: 4 });
     if (!SCR.disc) { SCR.disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: null }, tx: { value: new THREE.Vector2() } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       // 선명 렌즈: 언샤프(가장자리 또렷) + 대비·채도 살짝 올림
-      fragmentShader: 'uniform sampler2D map;uniform vec2 tx;varying vec2 vU;void main(){vec3 c=texture2D(map,vU).rgb;vec3 b=(texture2D(map,vU+vec2(tx.x,0.)).rgb+texture2D(map,vU-vec2(tx.x,0.)).rgb+texture2D(map,vU+vec2(0.,tx.y)).rgb+texture2D(map,vU-vec2(0.,tx.y)).rgb)*.25;c=c+(c-b)*1.1;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.15);c=(c-.5)*1.1+.5;gl_FragColor=vec4(clamp(c,0.,1.),1.);}' })); SCR.os.add(SCR.disc); }
+      fragmentShader: 'uniform sampler2D map;uniform vec2 tx;varying vec2 vU;void main(){vec3 c=texture2D(map,vU).rgb;vec3 b=(texture2D(map,vU+vec2(tx.x,0.)).rgb+texture2D(map,vU-vec2(tx.x,0.)).rgb+texture2D(map,vU+vec2(0.,tx.y)).rgb+texture2D(map,vU-vec2(0.,tx.y)).rgb)*.25;c=c+(c-b)*1.1;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.12);c=pow(max(c,0.),vec3(.8));gl_FragColor=vec4(clamp(c,0.,1.),1.);}' })); SCR.os.add(SCR.disc); }
     SCR.disc.material.uniforms.map.value = SCR.rt.texture; SCR.disc.material.uniforms.tx.value.set(1 / sz, 1 / sz);
   }
-  SCR.cam.position.copy(camera.position); SCR.cam.quaternion.copy(camera.quaternion); SCR.cam.fov = SC.fovZ || 12; SCR.cam.updateProjectionMatrix();
+  SCR.cam.position.copy(camera.position); SCR.cam.quaternion.copy(camera.quaternion); SCR.cam.fov = camera.fov; SCR.cam.aspect = w / h;
+  // 원이 놓인 화면 자리를 그대로 잘라 그린다 → 원 안팎 배율·위치가 정확히 이어짐
+  SCR.cam.setViewOffset(w, h, w / 2 + (SC.pxo || 0) - R, h / 2 + (SC.pyo || 0) - R, 2 * R, 2 * R); SCR.cam.updateProjectionMatrix();
   renderer.setRenderTarget(SCR.rt); renderer.clear();
   if (gsMod(gsCurKey()).thermal) {
     // 열상: 배경은 어두운 초록 단색, 적(살아 있는)은 같은 깊이 버퍼 위에 밝은 빨강으로 다시 그림
@@ -4670,7 +4673,7 @@ function scRender() {
   } else {
     // 치트급 선명 렌즈: 안개 없애고, 렌즈 안만 밝히고, 보이는 적은 붉게 테를 씌움
     if (!SCR.lit) { SCR.lit = new THREE.HemisphereLight('#e6eeff', '#3a3a30', 1.4); SCR.lit.visible = false; scene.add(SCR.lit); SCR.hl = new THREE.MeshBasicMaterial({ color: '#ff3018', transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthFunc: THREE.LessEqualDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); }
-    const fog = scene.fog, ex = renderer.toneMappingExposure; scene.fog = null; SCR.lit.visible = true; renderer.toneMappingExposure = ex * 1.3;
+    const fog = scene.fog, ex = renderer.toneMappingExposure; scene.fog = null; SCR.lit.visible = true; renderer.toneMappingExposure = ex * 1.45;
     renderer.render(scene, SCR.cam);
     for (const e of G.actors) if (e.team === FOE && e.ch && e.ch.root && !e.thL) { e.thL = true; e.ch.root.traverse((o) => o.layers.enable(1)); }
     for (const e of G.actors) if (e.team === FOE && e.ch && e.ch.root && !e.alive) e.ch.root.traverse((o) => o.layers.disable(1));
