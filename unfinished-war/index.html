@@ -31,7 +31,7 @@ button{font:inherit;color:inherit}
 #vwX:before,#vwX:after{content:'';position:absolute;background:rgba(255,255,255,.85);box-shadow:0 0 2px #000}
 #vwX:before{left:10px;top:0;width:2px;height:22px;clip-path:polygon(0 0,100% 0,100% 35%,0 35%,0 65%,100% 65%,100% 100%,0 100%)}
 #vwX:after{top:10px;left:0;height:2px;width:22px;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%)}
-body.vwa:not(.scoped) #vwX{display:block}
+body.vwa:not(.scoped):not(.ads) #vwX{display:block}
 body.vwa #c{cursor:none}
 /* 1·3인칭: 콜오브듀티 모바일처럼 화면을 비우고 꼭 필요한 것만 */
 body.vwa #ctrlHint,body.vwa #squad,body.vwa #lvRow,body.vwa .dg,body.vwa #kia,body.vwa #gateMini{display:none!important}
@@ -1479,7 +1479,7 @@ function hurt(a, dmg, src, opt) {
   const crit = opt.canCrit !== false && Math.random() < cc; if (crit) d *= mine ? 1 + ST.critd / 100 : 1.8;
   d = Math.round(d * rand(0.92, 1.08));
   a.hp -= d; if (a.hitT <= -0.08) a.hitT = 0.06;
-  if (src === 'player') { P.gauge = Math.min(100, P.gauge + d / 30 * gaugeMul()); P.hm = 0.12; SFX.hitm(); P.combo = G.t - (P.comboT0 == null ? -9 : P.comboT0) < 1.1 ? (P.combo || 0) + 1 : 1; P.comboT0 = G.t; P.comboAt = a; }
+  if (src === 'player') { P.gauge = Math.min(100, P.gauge + d / 30 * gaugeMul()); P.hm = 0.12; SFX.hitm(); if (VW.act) slowmo(0.15, 0.035); P.combo = G.t - (P.comboT0 == null ? -9 : P.comboT0) < 1.1 ? (P.combo || 0) + 1 : 1; P.comboT0 = G.t; P.comboAt = a; }
   if (opt.kb && !a.boss && !a.static) { a.kbx += opt.kb[0]; a.kbz += opt.kb[1]; }
   if (opt.stag && a.boss && a.plant) a.plant.v += opt.stag;
   dnum(a.x, a.boss ? 3.2 : 2.3, a.z, sneak ? '기습 ' + d : d, crit || sneak ? 'crit' : '');
@@ -1515,7 +1515,7 @@ function kill(a, by) {
   if (mine && ST.sp.adren) P.adrT = 3;
   if (a.boss) { dropLoot(a.x, a.z, 'boss'); dropLoot(a.x, a.z, 'boss'); } else if (Math.random() < (a.grunt ? 0.05 : 0.32)) dropLoot(a.x, a.z, a.grunt ? 'grunt' : 'elite');
   if (mine) {
-    G.pKills++; P.hmK = 0.22; gsKill();
+    G.pKills++; P.hmK = 0.22; gsKill(); if (VW.act) { slowmo(0.1, 0.07); G.shake = Math.max(G.shake, 0.06); }
     P.streak = P.streakT > 0 ? P.streak + 1 : 1; P.streakT = 2.6;
     slowmo(0.3, 0.05); rwKill(a);
     if (P.streak >= 2) {
@@ -2154,7 +2154,7 @@ function updatePlayer(dt) {
     if (P.dodge.t <= 0) P.dodge = null;
   } else {
     const base = 5.4 * (1 + ST.spd / 100) * ST.w.spd, slow = (mouse.down || P.odT > 0) && !(P.odT > 0 && tri('r', 1) === 1);
-    const spd = (lockMove ? 1.2 : slow ? base * 0.8 : base) * (M7.carry ? 0.5 : 1) * (P.crouch ? 0.45 : 1) * gsMod(gsCurKey()).move;
+    const spd = (lockMove ? 1.2 : slow ? base * 0.8 : base) * (M7.carry ? 0.5 : 1) * (P.crouch ? 0.45 : 1) * gsMod(gsCurKey()).move * (VW.act && VW.m === 1 ? (VW.ads > 0.5 ? 0.62 : 1.15) : 1);
     a.x += mx * spd * dt; a.z += mz * spd * dt;
     const shooting = mouse.down || P.odT > 0 || P.shotT < 0.5;
     a.yaw = angLerp(a.yaw, shooting || (!mx && !mz) ? aimYaw : angTo(mx, mz), 1 - Math.exp(-18 * dt));
@@ -2174,7 +2174,7 @@ function updatePlayer(dt) {
     const GM = gsMod(gsCurKey()), spread = SC.on ? (SC.settle > 0.3 ? 0.004 : 0.0012) : W.spread * (od ? 0.7 : 1) * GM.spread * (P.crouch ? 0.75 : 1), pierce = W.pierce + (od ? 1 + (tri('r', 0) === 2 ? 2 : 0) : 0);
     const sp3 = D.on && D.tac.spread, offs = od && tri('r', 2) === 1 ? (sp3 ? [-0.2, -0.1, 0, 0.1, 0.2] : [-0.09, 0, 0.09]) : sp3 ? [-0.13, 0, 0.13] : [0];
     for (const off of (SC.on ? [0] : offs)) fire(a, aimYaw + off + rand(-spread, spread), { spd: snp ? (SC.on ? 140 : 90) : 64, range: W.range * GM.range * (SC.on ? 1.8 : 1), dmg: W.dmg * (od ? 1.2 : 1) * (sp3 ? 0.7 : 1), pierce, stag: (od ? 6 : 2) * (snp ? 4 : 1), od, long: snp, burn: (od && tri('r', 1) === 2) || (D.on && !!D.tac.incen), fireT: D.on && !!D.tac.incen && !od, ric: D.on && D.tac.ricochet ? 1 : 0 });
-    snp ? SFX.snipe() : SFX.shot(); G.shake = Math.max(G.shake, SC.on ? 0.02 : 0.05); eject(a.x, a.z, aimYaw); if (SC.on) scShot(); else if (vwOn()) { VW.kick = 1; fpaPlay('Shot', true); }
+    snp ? SFX.snipe() : SFX.shot(); G.shake = Math.max(G.shake, SC.on ? 0.02 : 0.05); eject(a.x, a.z, aimYaw); if (SC.on) scShot(); else if (vwOn()) { VW.kick = 1; vwRecoil(); fpaPlay('Shot', true); }
     muzzle.position.set(a.x + fwdX(aimYaw) * 1.0, 1.35, a.z + fwdZ(aimYaw) * 1.0); muzzle.intensity = snp ? 30 : 20; showFlash(a.x + fwdX(aimYaw) * 0.95, 1.32, a.z + fwdZ(aimYaw) * 0.95, aimYaw, snp ? 1.6 : 1);
   }
   if (a.ch.lockT > 0) a.ch.lockT -= dt;
@@ -4708,8 +4708,9 @@ function scMarkTick(dt) {
   const hp = SC.hitT / 0.5; h.style.opacity = hp.toFixed(2); h.style.transform = 'translate(-50%,-50%) scale(' + (0.8 + hp * 0.4).toFixed(2) + ')'; h.style.color = SC.hitK ? '#ff4b3a' : '#fff';
   const kp = SC.killT, ko = kp > 1.3 ? (1.5 - kp) / 0.2 : kp > 0.35 ? 1 : kp / 0.35; k.style.opacity = ko.toFixed(2);
 }
-canvas.addEventListener('mousedown', (e) => { if (e.button === 2 && scOk()) scEnter(); });
-window.addEventListener('mouseup', (e) => { if (e.button === 2) scExit(); });
+const vwScope = () => WS.cur === 2 || (WS.cur === 3 && ['acog', 'thermal'].includes(GSM.w.k1 && GSM.w.k1.sight));
+canvas.addEventListener('mousedown', (e) => { if (e.button !== 2) return; VW.rmb = true; if (scOk() && !(VW.m === 1 && vwOn() && !vwScope())) scEnter(); });
+window.addEventListener('mouseup', (e) => { if (e.button === 2) { VW.rmb = false; scExit(); } });
 canvas.addEventListener('mousemove', (e) => { if (!SC.on || TC.on) return; const k = 0.0017 * SC.fov / 15; SC.yaw -= e.movementX * k; SC.pitch = clamp(SC.pitch - e.movementY * k, -0.35, 0.2); SC.ox = clamp(SC.ox - e.movementX * 0.5, -70, 70); SC.oy = clamp(SC.oy - e.movementY * 0.5, -70, 70); });
 canvas.addEventListener('wheel', (e) => { if (SC.on) SC.zi = e.deltaY < 0 ? 1 : 0; }, { passive: true });
 setTimeout(() => { const f = $('scFire'), o = $('scOff'); if (!f) return;
@@ -4820,13 +4821,21 @@ function fpaBasis() {
   const y = VW.yaw, pt = VW.pitch, fx = fwdX(y), fz = fwdZ(y), rx = -fz, rz = fx;
   const sp = Math.hypot(a.vx || 0, a.vz || 0); VW.bob += dt * (sp > 0.5 ? 9 : 2); VW.kick = Math.max(0, VW.kick - dt * 6);
   const nr = VW.m === 1 ? 0.03 : 0.1; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); }
-  const fov = VW.m === 1 ? 72 : 62; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 10); camera.updateProjectionMatrix(); }
+  // 정조준(ADS): 우클릭 동안 총이 화면 가운데로 올라오고 시야가 좁아진다
+  const adsT = VW.m === 1 && VW.rmb && !SC.on && !WS_DEF[WS.cur].melee && WS.relT <= 0 && !(P.dodge) ? 1 : 0; VW.ads = (VW.ads || 0) + (adsT - (VW.ads || 0)) * Math.min(1, dt * 13); document.body.classList.toggle('ads', VW.ads > 0.5);
+  // 총 흔들림: 시선을 돌리면 총이 살짝 늦게 따라온다
+  let dy = VW.yaw - (VW.ly ?? VW.yaw); dy = ((dy + Math.PI) % TAU + TAU) % TAU - Math.PI; const dp = VW.pitch - (VW.lp ?? VW.pitch); VW.ly = VW.yaw; VW.lp = VW.pitch; const sk = 1 - VW.ads * 0.75, idt = 1 / Math.max(dt, 1 / 240);
+  VW.swx = (VW.swx || 0) + (clamp(dy * idt * 0.006, -0.06, 0.06) * sk - (VW.swx || 0)) * Math.min(1, dt * 9); VW.swy = (VW.swy || 0) + (clamp(dp * idt * 0.006, -0.05, 0.05) * sk - (VW.swy || 0)) * Math.min(1, dt * 9);
+  VW.rec = (VW.rec || 0) * Math.exp(-dt * 7); VW.recX = (VW.recX || 0) * Math.exp(-dt * 8);
+  const fov = VW.m === 1 ? 72 - 22 * VW.ads : 62; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 10); camera.updateProjectionMatrix(); }
   if (VW.m === 1) {
     vwBody(false); if (a.ch) { a.ch.root.visible = false; if (a.ch.holder) a.ch.holder.visible = false; }
     const ey = (P.crouch ? 1.05 : 1.58) + (sp > 0.5 ? Math.sin(VW.bob) * 0.025 : 0), ex = a.x + fx * 0.12, ez = a.z + fz * 0.12;
-    camera.position.set(ex, ey, ez); camera.lookAt(ex + fx * Math.cos(pt), ey + Math.sin(pt + VW.kick * 0.04), ez + fz * Math.cos(pt));
+    camera.position.set(ex, ey, ez); { const pp = pt + VW.rec + VW.kick * 0.03 * (1 - VW.ads * 0.6), yy = y + VW.recX, gx = fwdX(yy), gz = fwdZ(yy); camera.lookAt(ex + gx * Math.cos(pp), ey + Math.sin(pp), ez + gz * Math.cos(pp)); }
     fpaLoad(); const arms = FPA.root;
-    if (arms) { arms.visible = true; if (VW.vm) VW.vm.visible = false; arms.position.set(FPA_POS[0], FPA_POS[1] + (sp > 0.5 ? Math.abs(Math.cos(VW.bob * 0.5)) * 0.004 : 0), FPA_POS[2] + VW.kick * 0.02); arms.rotation.set(FPA_ROT[0] + VW.kick * 0.02, FPA_ROT[1], FPA_ROT[2]); arms.scale.setScalar(FPA_S); fpaTick(dt, sp); }
+    if (arms) { arms.visible = true; if (VW.vm) VW.vm.visible = false; const bk = 1 - VW.ads * 0.8;
+      arms.position.set(FPA_POS[0] - VW.swx * 0.5 + (sp > 0.5 ? Math.sin(VW.bob * 0.5) * 0.006 * bk : 0), FPA_POS[1] - VW.swy * 0.4 + (sp > 0.5 ? Math.abs(Math.cos(VW.bob * 0.5)) * 0.008 * bk : 0), FPA_POS[2] + VW.kick * 0.045 * (1 - VW.ads * 0.5));
+      arms.rotation.set(FPA_ROT[0] + VW.kick * 0.03, FPA_ROT[1] + VW.swx * 1.2, FPA_ROT[2]); arms.scale.setScalar(FPA_S); fpaTick(dt, sp); vwAdsAlign(arms); }
     const vm = arms ? null : vwModel(); if (vm) { vm.visible = true; vm.position.set(0.14 + Math.sin(VW.bob * 0.5) * 0.006, -0.17 + Math.abs(Math.cos(VW.bob * 0.5)) * 0.006, -0.34 + VW.kick * 0.05); vm.rotation.set(VW.kick * 0.08, 0.07, 0); }
   } else {
     vwBody(true); if (VW.vm) VW.vm.visible = false; if (FPA.root) FPA.root.visible = false;
@@ -4838,6 +4847,22 @@ function fpaBasis() {
     camera.lookAt(hx + fx * 10 * Math.cos(pt), hy + Math.sin(pt + VW.kick * 0.03) * 10, hz + fz * 10 * Math.cos(pt));
   }
   return true;
+}
+// 정조준 정렬: 총 윗면(가늠자 자리)이 화면 정중앙에 오도록 손·총 전체를 옮긴다
+const VWA = { v: new THREE.Vector3(), f: new THREE.Vector3(), fw: new THREE.Vector3(0, 0, -1), q: new THREE.Quaternion(), q0: new THREE.Quaternion() };
+function vwAdsAlign(arms) {
+  const G = FPA.gun; if (!G || !VW.ads || VW.ads < 0.002) return;
+  camera.updateMatrixWorld(true); arms.updateMatrixWorld(true); const b = G.b, L = b.max.z - b.min.z;
+  // 먼저 총열을 시선과 일직선으로 돌린 뒤
+  const f = VWA.f.set(0, 0, 1).transformDirection(G.m.matrixWorld).transformDirection(camera.matrixWorldInverse);
+  VWA.q.setFromUnitVectors(f, VWA.fw); VWA.q0.identity().slerp(VWA.q, VW.ads); arms.quaternion.premultiply(VWA.q0); arms.updateMatrixWorld(true);
+  const v = VWA.v.set((b.min.x + b.max.x) / 2, b.max.y - (b.max.y - b.min.y) * 0.06, b.min.z + L * 0.45); G.m.localToWorld(v); v.applyMatrix4(camera.matrixWorldInverse);
+  arms.position.x -= v.x * VW.ads; arms.position.y -= (v.y + 0.004) * VW.ads;
+}
+// 쏠 때 반동: 시선이 위로 튀고 좌우로 살짝 흔들린 뒤 돌아온다 (무기별 세기)
+function vwRecoil() {
+  if (!vwOn() || VW.m !== 1) return; const i = WS.cur, W = i === 3 ? ST.w : WS_DEF[i], sn = W && W.model === 'sniper', pel = WS_DEF[i].pellets, k = 1 - (VW.ads || 0) * 0.45;
+  VW.rec = Math.min(0.12, (VW.rec || 0) + (sn ? 0.05 : pel ? 0.04 : i === 1 ? 0.012 : 0.018) * k); VW.recX = (VW.recX || 0) + (Math.random() - 0.5) * (sn ? 0.01 : 0.012) * k;
 }
 canvas.addEventListener('mousemove', (e) => { if (SC.on || VW.m === 3 || TC.on || document.pointerLockElement !== canvas) return; const k = 0.0022; VW.yaw -= e.movementX * k; VW.pitch = clamp(VW.pitch - e.movementY * k, -0.6, 0.45); });
 canvas.addEventListener('mousedown', () => { if (VW.m < 3 && SW.on && G.state === 'play' && !TC.on && document.pointerLockElement !== canvas && canvas.requestPointerLock) { try { canvas.requestPointerLock(); } catch (e) {} } });
@@ -5127,7 +5152,7 @@ function wsTick(a, aimYaw, dt, lockMove) {
   if (!(mouse.down || P.odT > 0) || P.dodge || lockMove || P.fireT > 0 || VEH.cur) return;
   if (D0.melee) { wsStab(a, aimYaw); return; }
   if (WS.mag[i] <= 0) { wsReload(); return; }
-  const GM = gsMod(gsKeyOf(i)), W = i === 3 ? ST.w : D0, od = P.odT > 0, n = D0.pellets || 1, sp = SC.on ? (SC.out ? 0.006 : SC.settle > 0.3 ? 0.004 : 0.0012) : W.spread * (od ? 0.7 : 1) * GM.spread * (P.crouch ? 0.75 : 1);
+  const GM = gsMod(gsKeyOf(i)), W = i === 3 ? ST.w : D0, od = P.odT > 0, n = D0.pellets || 1, sp = SC.on ? (SC.out ? 0.006 : SC.settle > 0.3 ? 0.004 : 0.0012) : W.spread * (od ? 0.7 : 1) * GM.spread * (P.crouch ? 0.75 : 1) * (VW.act && VW.ads > 0.5 ? 0.35 : 1);
   P.fireT = 1 / (W.rate * (od ? 1.8 : 1)); P.shotT = 0; WS.mag[i]--;
   for (let k = 0; k < n; k++) fire(a, aimYaw + rand(-sp, sp), { spd: D0.spd || (W.model === 'sniper' ? 90 : 64), range: W.range * GM.range, dmg: W.dmg * (od ? 1.2 : 1), pierce: W.pierce || 1, stag: D0.pellets ? 4 : 2, long: W.model === 'sniper' });
   wsNoise((i === 3 && !(i === 3 && GSM.w.k1.muzzle === 'sil') ? D0.noise : D0.noise) * GM.noise);
@@ -5136,7 +5161,7 @@ function wsTick(a, aimYaw, dt, lockMove) {
   else W.model === 'sniper' ? SFX.snipe() : SFX.shot();
   if (D0.scope) { tone(150, 0.08, 'sine', 0.06, 70); if (SC.on) { G.shake = Math.max(G.shake, 0.03); scShot(); } }
   else if (SC.on && i === 3) scShot();
-  G.shake = Math.max(G.shake, D0.pellets ? 0.18 : D0.sil ? 0.02 : 0.05); eject(a.x, a.z, aimYaw); if (vwOn()) { VW.kick = 1; fpaPlay('Shot', true); }
+  G.shake = Math.max(G.shake, D0.pellets ? 0.18 : D0.sil ? 0.02 : 0.05); eject(a.x, a.z, aimYaw); if (vwOn()) { VW.kick = 1; vwRecoil(); fpaPlay('Shot', true); }
   muzzle.position.set(a.x + fwdX(aimYaw) * 1.0, 1.35, a.z + fwdZ(aimYaw) * 1.0); muzzle.intensity = D0.sil ? 3 : D0.pellets ? 34 : 20;
   if (!D0.sil) showFlash(a.x + fwdX(aimYaw) * 0.95, 1.32, a.z + fwdZ(aimYaw) * 0.95, aimYaw, D0.pellets ? 1.6 : 1);
   if (WS.mag[i] <= 0) wsReload();
@@ -11465,7 +11490,7 @@ function drawEdge() {
     arrow(sx, sy, a.boss ? 'rgba(255,60,40,.95)' : obj || run ? 'rgba(255,154,58,.95)' : a.grunt ? 'rgba(255,80,64,.5)' : 'rgba(255,80,64,.8)', a.boss || a.type === 'truck' ? 18 : run ? 10 : a.grunt ? 8 : 11, a.boss ? '지휘관' : a.sap ? '폭파조' : a.type === 'drone' ? '무인기' : a.type === 'balloon' ? '풍선' : a.type === 'mortar' ? (a.zpu ? '고사총' : '박격포') : a.type === 'truck' ? '트럭' : a.type === 'sniper' ? '저격수' : '');
   }
   if (P.a && !P.mg) for (const g of MGS) { if (Math.hypot(g.x - P.a.x, g.z - P.a.z) > (TC.on ? 2.6 : 7)) continue; const [sx, sy] = toScreen(g.x, 1.9, g.z); ex.font = '700 14px "Noto Sans KR", sans-serif'; ex.textAlign = 'center'; ex.strokeStyle = 'rgba(0,0,0,.8)'; ex.lineWidth = 4; ex.fillStyle = (g.k6 && g.jam) || g.lock ? '#ff8a6a' : '#ffd24a'; const gl = g.vul ? (g.lock ? '발칸 · 두루미 발령 대기' : (TOUCH ? '[거치] 발칸' : '[G] 발칸 대공포')) : g.k6 ? (g.jam ? (M8.ordered ? 'K-6 공이 파손 · 옆에 서면 교체 ' + Math.round(g.fix * 100) + '%' : 'K-6 원격 사격 대기') : (TOUCH ? '[거치] K-6' : '[G] K-6 중기관총')) : (TOUCH ? '[거치] 버튼' : '[G] 거치 기관총'); ex.strokeText(gl, sx, sy); ex.fillText(gl, sx, sy); }
-  if (P.hm > 0 || P.hmK > 0) { const hx = (mouse.nx + 1) / 2 * W, hy = (1 - mouse.ny) / 2 * H, k = P.hmK > 0, r = k ? 11 : 8; ex.strokeStyle = k ? '#ff4b3a' : '#ffffff'; ex.lineWidth = k ? 3 : 2; ex.beginPath(); for (const [ax, ay] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { ex.moveTo(hx + ax * 4, hy + ay * 4); ex.lineTo(hx + ax * r, hy + ay * r); } ex.stroke(); }
+  if (P.hm > 0 || P.hmK > 0) { const vc = VW.act && VW.m < 3, hx = vc ? W / 2 : (mouse.nx + 1) / 2 * W, hy = vc ? H / 2 : (1 - mouse.ny) / 2 * H, k = P.hmK > 0, r = k ? 11 : 8; ex.strokeStyle = k ? '#ff4b3a' : '#ffffff'; ex.lineWidth = k ? 3 : 2; ex.beginPath(); for (const [ax, ay] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { ex.moveTo(hx + ax * 4, hy + ay * 4); ex.lineTo(hx + ax * r, hy + ay * r); } ex.stroke(); }
   if ((P.combo || 0) >= 3 && G.t - P.comboT0 < 1.1 && P.comboAt) { const [cx0, cy0, cz0] = toScreen(P.comboAt.x, 2.0, P.comboAt.z); if (cz0 < 1) { const tt = '×' + P.combo, fs = 16 + Math.min(10, P.combo); ex.font = '700 ' + fs + 'px Rajdhani, sans-serif'; ex.textAlign = 'left'; ex.lineWidth = 4; ex.strokeStyle = 'rgba(0,0,0,.85)'; ex.fillStyle = P.combo >= 7 ? '#ff6a3a' : '#ffb34a'; ex.strokeText(tt, cx0 + 20, cy0 - 8); ex.fillText(tt, cx0 + 20, cy0 - 8); } }
   if (D.on && D.st === 'place' && D.placing) { const hx = (mouse.nx + 1) / 2 * W, hy = (1 - mouse.ny) / 2 * H; ex.font = '700 14px "Noto Sans KR", sans-serif'; ex.textAlign = 'left'; ex.strokeStyle = 'rgba(0,0,0,.85)'; ex.lineWidth = 4; ex.fillStyle = '#5fe08a'; const t = (TOUCH ? '톡: ' : '좌클릭: ') + CARDS[D.placing].n + ' 배치' + (TOUCH ? '' : ' · Enter 자동'); ex.strokeText(t, hx + 18, hy + 26); ex.fillText(t, hx + 18, hy + 26); }
   if (M.mk && P.a) {
