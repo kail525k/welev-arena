@@ -44,6 +44,30 @@ body.vwa #skills{zoom:.7;opacity:.92}
 body.vwa #hpWrap{zoom:.75}
 body.vwa #feed{zoom:.85}
 body.vwa #labels .lbl,body.vwa #labels>div{opacity:.75}
+/* 처치 알림 (1인칭: 조준점 왼쪽 / 쿼터뷰: 화면 가운데 아래) */
+#kfx{position:fixed;left:50%;top:50%;transform:translate(calc(-100% - 70px),-50%);pointer-events:none;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-family:inherit}
+body:not(.vwa) #kfx{top:auto;bottom:210px;transform:translate(-50%,0);align-items:center}
+#kfx .k{display:flex;align-items:center;gap:8px;animation:kIn .9s ease-out forwards;color:#fff;text-shadow:0 1px 3px #000}
+#kfx .k i{width:18px;height:18px;display:inline-block;background:radial-gradient(circle at 50% 42%,#fff 0 38%,transparent 40%),radial-gradient(circle at 36% 40%,#000 0 9%,transparent 11%);border-radius:50% 50% 40% 40%}
+#kfx .k b{font-size:13px;letter-spacing:.5px;padding:2px 7px;border-radius:3px;background:rgba(214,30,24,.85)}
+#kfx .k em{font-style:normal;font-weight:800;font-size:16px}
+#kfx .t{display:flex;gap:5px;animation:kIn 1.1s ease-out forwards}
+#kfx .t s{text-decoration:none;font-size:11px;font-weight:700;letter-spacing:1px;padding:2px 6px;border:1px solid rgba(255,255,255,.55);color:#fff;background:rgba(10,12,18,.55)}
+#kfx .t s.r{border-color:#ff5a48;color:#ffb3a8}
+@keyframes kIn{0%{opacity:0;transform:translateX(-10px) scale(1.15)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+#dep{position:fixed;inset:0;pointer-events:none;z-index:9;display:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(160,10,10,.55) 100%)}
+#dep.on{display:block}
+#dep .bar{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:300px;color:#fff;font-size:12px;letter-spacing:3px;text-align:center;text-shadow:0 1px 2px #000}
+#dep .bar u{display:block;height:4px;margin-top:6px;background:rgba(255,255,255,.2);text-decoration:none}
+#dep .bar u i{display:block;height:100%;width:0;background:#fff}
+#dep .sys{position:absolute;left:24px;top:38%;color:#ff4d40;font:11px/1.5 monospace;letter-spacing:1px}
+body.vwa #skills{zoom:.62;opacity:.75}
+body.vwa #obj{zoom:.66;opacity:.72}
+body.vwa #radio{zoom:.7;opacity:.8}
+body.vwa #hpWrap{zoom:.62;opacity:.85}
+body.vwa #wsBox{zoom:.72;opacity:.85}
+body.vwa #feed{zoom:.75;opacity:.8}
+
 
 #edge{pointer-events:none}
 #labels,#nums{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -585,7 +609,7 @@ body.cov #hpWrap::before{content:'엄폐 · 피해 -40%';position:absolute;left:
 </head>
 <body>
 <div id="app">
-  <div id="vwX"></div><canvas id="c"></canvas>
+  <div id="vwX"></div><div id="kfx"></div><div id="dep"><div class="sys">SYSTEM V2.6<br>DROP MODE 0x0B<br>LINK ....... OK</div><div class="bar">출격 중<u><i></i></u></div></div><canvas id="c"></canvas>
   <canvas id="edge"></canvas>
   <div id="labels"></div>
   <div id="nums"></div>
@@ -1480,7 +1504,7 @@ function hurt(a, dmg, src, opt) {
   const crit = opt.canCrit !== false && Math.random() < cc; if (crit) d *= mine ? 1 + ST.critd / 100 : 1.8;
   // 저격총은 한 발에 쓰러뜨린다 (보스는 체력 절반) · 조준경으로 쏜 K1은 두 배
   if (mine && opt.snipe) d = Math.max(d, a.boss ? a.maxhp * 0.5 : a.hp * 1.2 + 2); else if (mine && opt.scoped) d *= 2;
-  d = Math.round(d * rand(0.92, 1.08));
+  d = Math.round(d * rand(0.92, 1.08)); if (mine) a.lastHit = { crit, sneak, snipe: !!opt.snipe, scoped: !!opt.scoped };
   a.hp -= d; if (a.hitT <= -0.08) a.hitT = 0.06;
   if (src === 'player') { P.gauge = Math.min(100, P.gauge + d / 30 * gaugeMul()); P.hm = 0.12; SFX.hitm(); if (VW.act) slowmo(0.15, 0.035); P.combo = G.t - (P.comboT0 == null ? -9 : P.comboT0) < 1.1 ? (P.combo || 0) + 1 : 1; P.comboT0 = G.t; P.comboAt = a; }
   if (opt.kb && !a.boss && !a.static) { a.kbx += opt.kb[0]; a.kbz += opt.kb[1]; }
@@ -1518,7 +1542,7 @@ function kill(a, by) {
   if (mine && ST.sp.adren) P.adrT = 3;
   if (a.boss) { dropLoot(a.x, a.z, 'boss'); dropLoot(a.x, a.z, 'boss'); } else if (Math.random() < (a.grunt ? 0.05 : 0.32)) dropLoot(a.x, a.z, a.grunt ? 'grunt' : 'elite');
   if (mine) {
-    G.pKills++; P.hmK = 0.22; gsKill(); if (VW.act) { slowmo(0.1, 0.07); G.shake = Math.max(G.shake, 0.06); }
+    G.pKills++; P.hmK = 0.22; gsKill(); kfxPush(a); if (VW.act) { slowmo(0.1, 0.07); G.shake = Math.max(G.shake, 0.06); }
     P.streak = P.streakT > 0 ? P.streak + 1 : 1; P.streakT = 2.6;
     slowmo(0.3, 0.05); rwKill(a);
     if (P.streak >= 2) {
@@ -4444,7 +4468,7 @@ function swStart(act) {
   document.body.classList.add('sw');
   $('actTxt').textContent = Dd.kick; $('kiaTxt').innerHTML = Dd.kia || '소탕 <b id="swK">0</b> / <b id="swT">9</b> · 민간인 <b id="swC">0</b> / 3<b id="kiaN" hidden></b><b id="killN" hidden></b>';
   $('ctrlHint').textContent = Dd.ctrl || 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Z 앉기 · R 재장전 · T 손전등 · G 지프·투항 권고 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1 1인칭·F3 쿼터뷰(V) · ESC 일시정지';
-  buildHud(); swHudBuild(); wsEquip(3, true); hintFade(); // 주무기 K1으로 시작
+  buildHud(); swHudBuild(); wsEquip(3, true); hintFade(); setTimeout(depStart, 60); // 주무기 K1으로 시작 · 1인칭이면 출격 낙하
   $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
   G.state = 'play'; clock.getDelta(); musicStart(); ambStart(); voxLoad();
   if (Dd.intro) { Dd.intro(); return; }
@@ -4721,12 +4745,38 @@ setTimeout(() => { const f = $('scFire'), o = $('scOff'); if (!f) return;
   o.addEventListener('pointerdown', (e) => { e.preventDefault(); scExit(); });
   const hb = $('scHold'); hb.addEventListener('pointerdown', (e) => { e.preventDefault(); SC.holdTouch = true; }); hb.addEventListener('pointerup', () => { SC.holdTouch = false; }); hb.addEventListener('pointerleave', () => { SC.holdTouch = false; }); }, 0);
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && SC.on && !TC.on) scExit(); });
+
+// ===== 처치 알림: 해골 · 적 이름 · +점수, 아래에 헤드샷/저격/연속 처치 태그
+const KFX = { n: 0, t: -9 };
+function kfxPush(a) {
+  const box = $('kfx'); if (!box) return; const h = a.lastHit || {};
+  KFX.n = G.t - KFX.t < 3.2 ? KFX.n + 1 : 1; KFX.t = G.t;
+  const pts = (a.boss ? 500 : 100) + (h.snipe || h.crit ? 25 : 0) + (KFX.n >= 2 ? 25 * (KFX.n - 1) : 0);
+  const tags = []; if (h.snipe) tags.push(['저격', 'r']); else if (h.crit) tags.push(['치명타', 'r']); if (h.sneak) tags.push(['기습', '']);
+  if (KFX.n >= 2) tags.push([KFX.n === 2 ? '더블 킬' : KFX.n === 3 ? '트리플 킬' : KFX.n + '연속 킬', 'r']);
+  box.innerHTML = '<div class="k"><i></i><b>' + (a.name || '적').replace(/[<>&]/g, '') + '</b><em>+' + pts + '</em></div>' + (tags.length ? '<div class="t">' + tags.map(([t, c]) => '<s class="' + c + '">' + t + '</s>').join('') + '</div>' : '');
+  tone(KFX.n >= 2 ? 980 : 820, 0.07, 'triangle', 0.035, KFX.n >= 2 ? 1300 : 1100);
+}
+// ===== 출격 낙하 연출 (1인칭): 높은 하늘에서 빙글 돌며 떨어져 분대장 눈높이에 착지
+const DEP = { t: 0, dur: 2.2 };
+function depStart() { if (VW.m !== 1 || !vwOn()) return; DEP.t = DEP.dur; $('dep').classList.add('on'); noise(1.6, 0.05, 600, 'lowpass'); }
+function depCam(ex, ey, ez, fx, fz, pt) {
+  if (DEP.t <= 0) return false;
+  const u = 1 - DEP.t / DEP.dur, e = u * u * (3 - 2 * u), h = ey + (1 - e) * 26, spin = (1 - e) * 1.1, yy = VW.yaw + spin, p = -1.25 * (1 - e) + pt * e;
+  camera.position.set(ex - fwdX(yy) * (1 - e) * 3, h, ez - fwdZ(yy) * (1 - e) * 6); camera.lookAt(camera.position.x + fwdX(yy) * Math.cos(p), h + Math.sin(p), camera.position.z + fwdZ(yy) * Math.cos(p));
+  const bar = document.querySelector('#dep .bar i'); if (bar) bar.style.width = Math.round(u * 100) + '%';
+  return true;
+}
+function depTick(dt) {
+  if (DEP.t <= 0) return; DEP.t -= dt;
+  if (DEP.t <= 0) { DEP.t = 0; $('dep').classList.remove('on'); G.shake = Math.max(G.shake, 0.35); SFX.boom && SFX.boom(0.25); }
+}
 // ================= 시점 전환: F1 1인칭 · F3 쿼터뷰 · V 전환 (F2 3인칭은 어중간해서 뺌)
 const VW = { m: 3, yaw: 0, pitch: -0.04, vm: null, vmKey: '', bob: 0, hid: false, kick: 0 };
 const vwOn = () => VW.m < 3 && SW.on && G.state === 'play' && P.a && P.a.alive && !VEH.cur && !TC.on && !P.mg;
 function vwSet(m) {
   if (TC.on || !SW.on) return; if (m === VW.m) return; if (SC.on) scExit();
-  if (m === 2) m = 1; VW.m = m; const a = P.a; document.body.classList.toggle('fps1', m === 1); if (m === 1 && WS.cur === 1) wsEquip(3, true);
+  if (m === 2) m = 1; if (m !== 1 && DEP.t > 0) { DEP.t = 0; $('dep').classList.remove('on'); } VW.m = m; const a = P.a; document.body.classList.toggle('fps1', m === 1); if (m === 1 && WS.cur === 1) wsEquip(3, true);
   if (m < 3 && a) { VW.yaw = a.yaw; VW.pitch = -0.04; if (canvas.requestPointerLock) { try { canvas.requestPointerLock(); } catch (e) {} } }
   else { if (document.pointerLockElement === canvas) document.exitPointerLock(); camera.fov = 44; camera.updateProjectionMatrix(); }
   if (!(m === 1)) vwBody(true);
@@ -4835,7 +4885,7 @@ function fpaBasis() {
   if (VW.m === 1) {
     vwBody(false); if (a.ch) { a.ch.root.visible = false; if (a.ch.holder) a.ch.holder.visible = false; }
     const ey = (P.crouch ? 1.05 : 1.58) + (sp > 0.5 ? Math.sin(VW.bob) * 0.025 : 0), ex = a.x + fx * 0.12, ez = a.z + fz * 0.12;
-    camera.position.set(ex, ey, ez); { const pp = pt + VW.rec + VW.kick * 0.03 * (1 - VW.ads * 0.6), yy = y + VW.recX, gx = fwdX(yy), gz = fwdZ(yy); camera.lookAt(ex + gx * Math.cos(pp), ey + Math.sin(pp), ez + gz * Math.cos(pp)); }
+    depTick(dt); if (depCam(ex, ey, ez, fx, fz, pt)) { if (FPA.root) FPA.root.visible = false; return true; } camera.position.set(ex, ey, ez); { const pp = pt + VW.rec + VW.kick * 0.03 * (1 - VW.ads * 0.6), yy = y + VW.recX, gx = fwdX(yy), gz = fwdZ(yy); camera.lookAt(ex + gx * Math.cos(pp), ey + Math.sin(pp), ez + gz * Math.cos(pp)); }
     fpaLoad(); const arms = FPA.root;
     if (arms) { arms.visible = true; if (VW.vm) VW.vm.visible = false; const bk = 1 - VW.ads * 0.8;
       arms.position.set(FPA_POS[0] - VW.swx * 0.5 + (sp > 0.5 ? Math.sin(VW.bob * 0.5) * 0.006 * bk : 0), FPA_POS[1] - VW.swy * 0.4 + (sp > 0.5 ? Math.abs(Math.cos(VW.bob * 0.5)) * 0.008 * bk : 0), FPA_POS[2] + VW.kick * 0.045 * (1 - VW.ads * 0.5));
@@ -13154,7 +13204,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { hurt, fpgSet: (o) => Object.assign(FPG, o), FPG, DQ, dqApply, attLoad, FPA, fpaSet: (p, r, k) => { FPA_POS = p; FPA_ROT = r; FPA_S = k; }, VW, vwSet, GSV, ATT, gsDecorate, GSM, SC, scEnter, scExit, scMark, WS_DEF, THREE, makeBody, play, bodyUpdate, CHR, GUNS, wsModel, WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { depStart, DEP, hurt, fpgSet: (o) => Object.assign(FPG, o), FPG, DQ, dqApply, attLoad, FPA, fpaSet: (p, r, k) => { FPA_POS = p; FPA_ROT = r; FPA_S = k; }, VW, vwSet, GSV, ATT, gsDecorate, GSM, SC, scEnter, scExit, scMark, WS_DEF, THREE, makeBody, play, bodyUpdate, CHR, GUNS, wsModel, WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
