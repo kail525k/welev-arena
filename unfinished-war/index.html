@@ -5756,7 +5756,7 @@ function buildRaid() {
 function rdAllies(x, z) {
   RD.rx = [];
   RD.fy = Math.PI;
-  [['선두', 'robB', 'mp5'], ['좌측', 'robA', 'k1a'], ['우측', 'robC', 'k1a'], ['후미', 'robB', 'mp5']].forEach(([n, k, gun], i) => {
+  [['좌전방', 'robB', 'mp5'], ['좌측', 'robA', 'k1a'], ['우전방', 'robC', 'k1a'], ['우측', 'robB', 'mp5']].forEach(([n, k, gun], i) => {
     const a = newActor({ name: n, x: x + (i - 1.5) * 0.8, z: z + 1.4 + i * 0.5, team: FRIEND, hp: 130, maxhp: 130, rx: true, ri: i, yaw: Math.PI, cd: rand(0.3, 0.8), r: 0.38 });
     a.ch = makeBody(k, { skin: SKIN.foe[k], gun, ring: '#4fb6ff', ringA: 0.6, scale: 0.96 }); play(a.ch, 'idle');
     addLabel(a, 'nm', n); RD.rx.push(a);
@@ -5776,18 +5776,18 @@ function rdAlly(a, dt) {
   // 다이아몬드 대형: 분대장이 바라보는 쪽 기준 앞(0)·왼(1)·오른(2)·뒤(3)
   if (a.ri === 0) RD.fy = angLerp(RD.fy, p.yaw, 1 - Math.exp(-3 * dt));
   const fy = RD.fy, fx = fwdX(fy), fz = fwdZ(fy), rx0 = -Math.cos(fy), rz0 = Math.sin(fy); // rx0: 오른쪽
-  const SL = [[1.5, -2.6], [-0.6, -2.0], [1.5, 2.6], [-1.9, 0.4]][a.ri] || [0, 0], face = [Math.PI / 4, Math.PI / 2, -Math.PI / 4, Math.PI][a.ri] || 0; // 쐐기 대형: 바로 앞은 비워 시야 확보
+  const SL = [[1.6, -2.5], [-0.5, -3.1], [1.6, 2.5], [-0.5, 3.1]][a.ri] || [0, 0], face = [Math.PI / 4, Math.PI / 2.6, -Math.PI / 4, -Math.PI / 2.6][a.ri] || 0; // 좌우 날개 대형: 분대장 앞·뒤는 비우고 전방 좌우만 주시
   let gx = p.x + fx * SL[0] + rx0 * SL[1], gz = p.z + fz * SL[0] + rz0 * SL[1];
   if (blocked(p.x, p.z, gx, gz)) { gx = p.x - fx * 0.9 + rx0 * SL[1] * 0.4; gz = p.z - fz * 0.9 + rz0 * SL[1] * 0.4; }
   if (RD.plantI >= 0 || SW.persT > 0) { gx = a.x; gz = a.z; }
   const dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz);
   let mv = 0;
   if (d > 14 && !RD.loud) { a.x = gx; a.z = gz; }
-  else if (d > 0.45) { mv = Math.min(RD.loud ? 5.4 : 4.6, d * 2.4); steer(a, dx / d, dz / d, mv, dt); } else collide(a);
+  else if (d > 0.45) { mv = Math.min(RD.loud ? 5.4 : 4.6, d * 2.4); let ux = dx / d, uz = dz / d; const qx = p.x - a.x, qz = p.z - a.z, t = qx * ux + qz * uz; if (t > 0 && t < d) { const cx = qx - ux * t, cz = qz - uz * t, cd = Math.hypot(cx, cz); if (cd < 1.8) { const s2 = cd > 1e-3 ? -1 / cd : 1; ux += cx * s2 * 0.9; uz += cz * s2 * 0.9; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l; } } steer(a, ux, uz, mv, dt); } else collide(a);
   if (tg) {
     const yaw = angTo(tg.x - a.x, tg.z - a.z); a.yaw = angLerp(a.yaw, yaw, 1 - Math.exp(-12 * dt));
     if (a.cd <= 0) { a.cd = rand(0.42, 0.7); fire(a, yaw + rand(-0.07, 0.07), { spd: 60, range: 16, dmg: 10, stag: 1 }); if (rl('rxS', 90)) SFX.eshot(); }
-  } else a.yaw = angLerp(a.yaw, mv > 1.5 && a.ri !== 3 ? angTo(dx, dz) : fy + face, 1 - Math.exp(-6 * dt));
+  } else a.yaw = angLerp(a.yaw, mv > 2.5 ? angTo(dx, dz) : fy + face, 1 - Math.exp(-6 * dt));
   if (a.ch.lockT > 0) a.ch.lockT -= dt;
   else if (mv > 0.3) play(a.ch, RD.loud ? 'runGun' : 'crouch', RD.loud ? mv / NAT.runGun : Math.max(0.7, mv / 2.6)); else play(a.ch, tg ? 'aim' : RD.loud ? 'aim' : 'kneelUp');
 }
@@ -5804,7 +5804,7 @@ function rdMines(dt) {
 function rdMineBoom(m) {
   boom(m.x, m.z, 1.9, '#ffb070'); scorch(m.x, m.z, 1.1); SFX.boom(); G.shake = Math.max(G.shake, 0.5); RD.mineHits = (RD.mineHits || 0) + 1;
   for (const a of G.actors) { if (!a.alive || a.removed) continue; const d = Math.hypot(a.x - m.x, a.z - m.z); if (d > 2.2) continue; const k = 1 - d / 2.6; hurt(a, 78 * k, a.team === FOE ? 'player' : 'foe', { kb: [(a.x - m.x) / (d || 1) * 8, (a.z - m.z) / (d || 1) * 8], by: '지뢰' }); }
-  if (P.a && Math.hypot(P.a.x - m.x, P.a.z - m.z) < 2.4 && rl('mineR', 4000)) radio('선두', pick(['흰 띠 밖으로 나가지 마시오!', '지뢰요! 길로 돌아오시오!']), true);
+  if (P.a && Math.hypot(P.a.x - m.x, P.a.z - m.z) < 2.4 && rl('mineR', 4000)) radio('좌전방', pick(['흰 띠 밖으로 나가지 마시오!', '지뢰요! 길로 돌아오시오!']), true);
 }
 // ---- 경보
 function rdAlarm(why) {
@@ -5831,7 +5831,7 @@ function rdDetonate() {
   RD.sched.push({ t: SW.t + 1.3, f: () => {
     banner('북측 초소 폭파', '남측 통문으로 철수하세요'); SFX.clear();
     radio('대대장', '폭파 확인! 알파1, 왔던 길로 그대로 나와라. 흰 띠 밖은 밟지 마라!');
-    radio('후미', '뒤에서 온다! 후미가 막는다, 뛰어!', true);
+    radio('우측', '뒤에서 온다! 우측이 막는다, 뛰어!', true);
     if (!RD.alarm) rdAlarm('폭발에 초소가 깼다');
     rdReinf([[-10, -31], [-2, -31], [9, -31], [18, -30.5]]);
     const X = SW_DEF[67].extract; setMarker(X[0], X[1], '남측 통문');
@@ -6034,11 +6034,11 @@ SW_DEF[67] = {
   ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·저격총·주무기) · 3번 저격총(30발)·4번 K1은 우클릭 누르는 동안 조준경 · Z 앉기/일어서기(조용히, 조준 안정) · R 재장전 · T 손전등(켜면 들켜요) · G 철책 절단·폭약 설치 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1 1인칭·F3 쿼터뷰(V) · ESC 일시정지',
   hudVals: () => [SW.killed, 0, RD.rx.filter((a) => a.alive).length],
   pauseH2: () => '폭약 ' + RD.tgts.filter((t) => t.done).length + ' / 3 · ' + (RD.alarm ? '경보 발령' : '조용히') + ' · 엄호조 ' + RD.rx.filter((a) => a.alive).length + ' / 3',
-  dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>엄호조 4명</b><span id="dgSt">쐐기 대형 · 앞 시야 확보</span></div>',
+  dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>엄호조 4명</b><span id="dgSt">좌우 날개 대형 · 전방 좌우 주시</span></div>',
   intro() {
     banner('작전명 철책', '1967.10.18 새벽 2시 · 북측 경계초소를 폭파하고 돌아와라'); SFX.radio && SFX.radio();
     radio('대대장', '알파1, 놈들이 우리 초소를 몇 번이나 습격했다. 오늘 밤 그대로 돌려준다. 북측 초소 탄약고, 지휘 벙커, 통신소에 폭약을 설치하고 돌아와라.');
-    radio('선두', '흰 띠 밖은 지뢰밭입니다. 좌우·후미 엄호 붙었습니다. 철책은 동쪽 바위 옆이 약합니다.');
+    radio('좌전방', '흰 띠 밖은 지뢰밭입니다. 좌우 엄호 붙었습니다. 철책은 동쪽 바위 옆이 약합니다.');
     radio('분대장', '손전등 끈다. 억새 속으로 붙어서 간다. 탐조등 조심해.');
   },
   other: ['챕터 1 · 1·21 사태로', () => { swExit(); R.act = 1; saveGame(); showTitle(); }]
@@ -11528,9 +11528,10 @@ function tick(dt) {
   }
   const L = G.actors.filter((a) => a.alive && !a.removed && !isDown(a) && !a.fly);
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
-    const p = L[i], q = L[j], dx = q.x - p.x, dz = q.z - p.z, rr = p.r + q.r, d2 = dx * dx + dz * dz;
+    const p = L[i], q = L[j], dx = q.x - p.x, dz = q.z - p.z, pm = (p.player && q.team === FRIEND) || (q.player && p.team === FRIEND), rr = pm ? Math.max(1.7, p.r + q.r) : p.r + q.r, d2 = dx * dx + dz * dz;
     if (d2 >= rr * rr || d2 < 1e-6) continue;
-    const fp = p.static || p.boss, fq = q.static || q.boss; if (fp && fq) continue;
+    // 아군↔분대장: 분대장은 고정, 아군만 비켜 선다 (몸으로 건드리지 않게)
+    const fp = p.static || p.boss || (pm && p.player), fq = q.static || q.boss || (pm && q.player); if (fp && fq) continue;
     const d = Math.sqrt(d2), push = rr - d, wp = fp ? 0 : fq ? 1 : 0.5, wq = fq ? 0 : fp ? 1 : 0.5;
     p.x -= dx / d * push * wp; p.z -= dz / d * push * wp; q.x += dx / d * push * wq; q.z += dz / d * push * wq;
   }
