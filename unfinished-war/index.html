@@ -526,7 +526,7 @@ body.touch .pc{min-height:0!important;padding:8px;font-size:11.5px}
 body.op #lvRow,body.op #strat,body.op #ammoBox{display:none!important}body.sw #gateLab,body.sw #gateN,body.sw #gateMini,body.sw #strat,body.sw #ammoBox,body.sw #wv,body.sw #sk-f,body.sw #tcGate{display:none!important}#swBar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:baseline;padding:6px 16px;border-radius:999px;background:rgba(6,10,20,.62);border:1px solid rgba(143,179,255,.22);pointer-events:none;text-shadow:0 1px 2px #000}#swBar b{font:700 20px Rajdhani,sans-serif;color:#ffd28a;letter-spacing:1px}#swBar span{font-size:12px;color:#c8d4f0}#scope{position:fixed;inset:0;z-index:30;pointer-events:none;--ox:0px;--oy:0px;--r:42vmin;--blur:0px}
 #scope .scw{position:absolute;inset:0;overflow:hidden}
 #scope .scmask{position:absolute;inset:-10vmin;background:radial-gradient(circle at calc(50% + var(--ox)) calc(50% + var(--oy)),transparent 0,transparent calc(var(--r) - 1vmin),rgba(0,0,0,.75) calc(var(--r) - .1vmin),#0b0c0d calc(var(--r) + .6vmin),#1d2023 calc(var(--r) + 2.2vmin),rgba(0,0,0,.55) calc(var(--r) + 2.6vmin),rgba(0,0,0,.32) calc(var(--r) + 9vmin),rgba(0,0,0,.42) 100%)}
-#scope .sclens{position:absolute;left:calc(50% + var(--ox) - var(--r));top:calc(50% + var(--oy) - var(--r));width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;box-shadow:inset 0 0 6vmin 1.5vmin rgba(0,0,0,.85),inset 0 0 1.4vmin .3vmin rgba(90,140,255,.35),inset .5vmin -.4vmin 1vmin rgba(255,80,60,.18);background:radial-gradient(circle at 35% 30%,rgba(190,220,255,.07),transparent 40%),rgba(40,70,60,.06);backdrop-filter:blur(var(--blur))}
+#scope .sclens{position:absolute;left:calc(50% + var(--ox) - var(--r));top:calc(50% + var(--oy) - var(--r));width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;box-shadow:inset 0 0 2.2vmin .4vmin rgba(0,0,0,.8),inset 0 0 .8vmin .15vmin rgba(90,140,255,.3);background:radial-gradient(circle at 35% 30%,rgba(190,220,255,.04),transparent 35%);backdrop-filter:blur(var(--blur))}
 #scope .ret{position:absolute;left:calc(50% + var(--ox)*.55 - var(--r));top:calc(50% + var(--oy)*.55 - var(--r));width:calc(var(--r)*2);height:calc(var(--r)*2);overflow:visible}
 #scope .ret .thin line{stroke:#050505;stroke-width:1.6}#scope .ret line.post{stroke-width:9}
 #scope .ret .dots circle{fill:#050505}#scope .ret .bdc line{stroke:#050505;stroke-width:1.6}#scope .ret .bdc text{font:600 15px Rajdhani,sans-serif;fill:#0a0a0a}
@@ -4635,7 +4635,7 @@ function scCam(dt) {
   const el = $('scope'), op = SC.open, r = 42 * (0.55 + 0.45 * op * op);
   SC.pxo = clamp(SC.ox + sw[0] * 900, -90, 90); SC.pyo = clamp(SC.oy - sw[1] * 900 + SC.kick * 30, -90, 90); SC.rr = r;
   el.style.setProperty('--ox', SC.pxo.toFixed(1) + 'px'); el.style.setProperty('--oy', SC.pyo.toFixed(1) + 'px'); el.style.setProperty('--r', r.toFixed(2) + 'vmin');
-  el.style.setProperty('--blur', ((1 - op) * 3 + SC.kick * 1.5).toFixed(2) + 'px');
+  el.style.setProperty('--blur', ((1 - op) * 2).toFixed(2) + 'px');
   // 거리계
   let best = null, bd = 60; for (const e of G.actors) { if (!e.alive || e.team !== FOE || e.hid || e.removed) continue; const dx = e.x - a.x, dz = e.z - a.z, al = dx * fwdX(y) + dz * fwdZ(y); if (al < 1 || al > bd) continue; if (Math.abs(dx * fwdZ(y) - dz * fwdX(y)) < 0.45) { bd = al; best = e; } }
   SC.best = best; el.classList.toggle('hot', !!best);
@@ -4649,11 +4649,13 @@ function scCam(dt) {
 const SCR = { rt: null, cam: new THREE.PerspectiveCamera(12, 1, 0.1, 260), os: new THREE.Scene(), oc: new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1), disc: null };
 function scRender() {
   const w = innerWidth, h = innerHeight, R = (SC.rr || 42) / 100 * Math.min(w, h);
-  const sz = Math.max(256, Math.min(1024, Math.round(R * 2 * Math.min(devicePixelRatio || 1, 1.5) / 64) * 64));
+  const sz = Math.max(512, Math.min(2048, Math.round(R * 2 * Math.max(1.25, Math.min(devicePixelRatio || 1, 2)) / 64) * 64));
   if (!SCR.rt || SCR.rt.width !== sz) {
-    if (SCR.rt) SCR.rt.dispose(); SCR.rt = new THREE.WebGLRenderTarget(sz, sz, { samples: 2 });
-    if (!SCR.disc) { SCR.disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ depthTest: false, depthWrite: false })); SCR.os.add(SCR.disc); }
-    SCR.disc.material.map = SCR.rt.texture; SCR.disc.material.needsUpdate = true;
+    if (SCR.rt) SCR.rt.dispose(); SCR.rt = new THREE.WebGLRenderTarget(sz, sz, { samples: 4 });
+    if (!SCR.disc) { SCR.disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: null }, tx: { value: new THREE.Vector2() } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      // 선명 렌즈: 언샤프(가장자리 또렷) + 대비·채도 살짝 올림
+      fragmentShader: 'uniform sampler2D map;uniform vec2 tx;varying vec2 vU;void main(){vec3 c=texture2D(map,vU).rgb;vec3 b=(texture2D(map,vU+vec2(tx.x,0.)).rgb+texture2D(map,vU-vec2(tx.x,0.)).rgb+texture2D(map,vU+vec2(0.,tx.y)).rgb+texture2D(map,vU-vec2(0.,tx.y)).rgb)*.25;c=c+(c-b)*1.1;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.15);c=(c-.5)*1.1+.5;gl_FragColor=vec4(clamp(c,0.,1.),1.);}' })); SCR.os.add(SCR.disc); }
+    SCR.disc.material.uniforms.map.value = SCR.rt.texture; SCR.disc.material.uniforms.tx.value.set(1 / sz, 1 / sz);
   }
   SCR.cam.position.copy(camera.position); SCR.cam.quaternion.copy(camera.quaternion); SCR.cam.fov = SC.fovZ || 12; SCR.cam.updateProjectionMatrix();
   renderer.setRenderTarget(SCR.rt); renderer.clear();
@@ -4665,7 +4667,17 @@ function scRender() {
     const ac0 = renderer.autoClear; renderer.autoClear = false; SCR.cam.layers.set(1); scene.overrideMaterial = SCR.thHot;
     for (const e of G.actors) if (e.team === FOE && e.ch && e.ch.root && !e.alive) e.ch.root.traverse((o) => o.layers.disable(1));
     renderer.render(scene, SCR.cam); SCR.cam.layers.set(0); scene.overrideMaterial = null; scene.background = bg; renderer.autoClear = ac0;
-  } else renderer.render(scene, SCR.cam);
+  } else {
+    // 치트급 선명 렌즈: 안개 없애고, 렌즈 안만 밝히고, 보이는 적은 붉게 테를 씌움
+    if (!SCR.lit) { SCR.lit = new THREE.HemisphereLight('#e6eeff', '#3a3a30', 1.4); SCR.lit.visible = false; scene.add(SCR.lit); SCR.hl = new THREE.MeshBasicMaterial({ color: '#ff3018', transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthFunc: THREE.LessEqualDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); }
+    const fog = scene.fog, ex = renderer.toneMappingExposure; scene.fog = null; SCR.lit.visible = true; renderer.toneMappingExposure = ex * 1.3;
+    renderer.render(scene, SCR.cam);
+    for (const e of G.actors) if (e.team === FOE && e.ch && e.ch.root && !e.thL) { e.thL = true; e.ch.root.traverse((o) => o.layers.enable(1)); }
+    for (const e of G.actors) if (e.team === FOE && e.ch && e.ch.root && !e.alive) e.ch.root.traverse((o) => o.layers.disable(1));
+    const ac0 = renderer.autoClear, bg = scene.background; renderer.autoClear = false; scene.background = null; SCR.lit.visible = false; SCR.cam.layers.set(1); scene.overrideMaterial = SCR.hl;
+    renderer.render(scene, SCR.cam); SCR.cam.layers.set(0); scene.overrideMaterial = null; scene.background = bg; renderer.autoClear = ac0;
+    scene.fog = fog; renderer.toneMappingExposure = ex;
+  }
   renderer.setRenderTarget(null);
   Object.assign(SCR.oc, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2 }); SCR.oc.updateProjectionMatrix();
   SCR.disc.position.set(SC.pxo || 0, -(SC.pyo || 0), 0); SCR.disc.scale.setScalar(R);
