@@ -4729,7 +4729,7 @@ function vwModel() {
   camera.add(g); VW.vm = g; return g;
 }
 // 1인칭 실사 손+총 (AK-74M FPS 애니메이션 · Cransh · CC-BY-4.0 · sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14)
-let FPA_POS = [0, 0, 0], FPA_ROT = [0, Math.PI / 2, 0], FPA_S = 1;
+let FPA_POS = [0.055, -0.055, 0.03], FPA_ROT = [0, 1.64, 0], FPA_S = 1;
 const FPA = { g: null, mix: null, act: {}, cur: '', once: false, p: null, rel: false, root: null };
 function fpaLoad() {
   if (FPA.p) return FPA.p;
