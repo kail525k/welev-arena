@@ -4864,7 +4864,7 @@ function gsDecorate(g, key, s, G0, gm, integ) {
   const putMag = (id, dy) => { if (!ATT.m[id]) return false; let mz = z0, my = bot; for (let i = 0; i < prof.length; i += 3) if (prof[i] > z0 - L * 0.25 && prof[i] < z0 + L * 0.15 && prof[i + 1] < my) { my = prof[i + 1]; mz = prof[i]; } const o = attPut(g, id, 0, 0, mz, k), b = box(o); o.position.z += mz - (b.min.z + b.max.z) / 2; o.position.y += my + dy * k - b.max.y; midX(o, band(mz - 0.03, mz + 0.03)); return true; };
   const putUnder = (id, zf) => { if (!ATT.m[id]) return false; const zc = z0 + L * zf, bd = band(zc - 0.02, zc + 0.02), o = attPut(g, id, 0, 0, zc, k), b = box(o); o.position.y += (bd ? bd[0] : bot) - b.max.y + 0.006; midX(o, bd); return true; };
   if (c.sight === 'dot' && !putTop('dot')) { add(new THREE.BoxGeometry(0.036, 0.034, 0.06), dark, 0, top + 0.02, z0 - L * 0.05); add(new THREE.CircleGeometry(0.011, 12), new THREE.MeshBasicMaterial({ color: '#ff3020' }), 0, top + 0.024, z0 - L * 0.05 - 0.031).rotation.y = Math.PI; }
-  if (c.sight === 'acog' || c.sight === 'thermal') { const ok = putTop('acog'); if (ok && c.sight === 'thermal') { const o = g.children[g.children.length - 1]; o.traverse((q) => { if (q.isMesh) q.material = mat('#2b3a2e', { roughness: 0.5, metalness: 0.4 }); }); } if (!ok) { add(new THREE.CylinderGeometry(0.022, 0.026, 0.15, 12), c.sight === 'thermal' ? mat('#2b3a2e', { roughness: 0.5, metalness: 0.4 }) : dark, 0, top + 0.03, z0 - L * 0.04, Math.PI / 2); add(new THREE.BoxGeometry(0.02, 0.025, 0.05), dark, 0, top + 0.008, z0 - L * 0.04); } }
+  if (c.sight === 'acog' || c.sight === 'thermal') { const ok = putTop(c.sight === 'thermal' ? 'thermal' : 'acog'); if (!ok) { add(new THREE.CylinderGeometry(0.022, 0.026, 0.15, 12), c.sight === 'thermal' ? mat('#2b3a2e', { roughness: 0.5, metalness: 0.4 }) : dark, 0, top + 0.03, z0 - L * 0.04, Math.PI / 2); add(new THREE.BoxGeometry(0.02, 0.025, 0.05), dark, 0, top + 0.008, z0 - L * 0.04); } }
   if (integ && key !== 'k1' && !putMuzzle('sil')) add(new THREE.CylinderGeometry(0.024 * s, 0.024 * s, 0.17 * s, 10), dark, 0, 0.03, z0 + L / 2 + 0.07 * s, Math.PI / 2);
   if (key === 'k1' && c.muzzle === 'sil' && !putMuzzle('sil')) add(new THREE.CylinderGeometry(0.022, 0.022, 0.19, 10), dark, 0, 0.03, z0 + L / 2 + 0.085, Math.PI / 2);
   if (key === 'k1' && c.muzzle === 'comp' && !putMuzzle('comp')) add(new THREE.BoxGeometry(0.032, 0.03, 0.06), dark, 0, 0.03, z0 + L / 2 + 0.03);
@@ -4877,11 +4877,97 @@ function gsDecorate(g, key, s, G0, gm, integ) {
 }
 
 // Meshy 3D 부착물: Supabase에서 GLB를 받아 크기·방향을 맞춰 총에 장착 (없으면 기본 도형)
-const ATT = { m: {}, p: null, ids: ['dot', 'acog', 'sil', 'comp', 'ext', 'drum', 'vert'] };
+const ATT = { m: {}, p: null, ids: ['sil', 'comp', 'ext', 'drum', 'vert'] };
 // 각 부착물의 기준 크기(K1 기준, m): len=총열 방향 길이, h=세로 길이
 const ATT_SZ = { dot: { len: 0.095 }, acog: { len: 0.17 }, sil: { len: 0.2 }, comp: { len: 0.075 }, ext: { h: 0.2 }, drum: { h: 0.14 }, vert: { h: 0.095 } };
+// 조준경 — 직접 만든 모델 (GPT 시안 기준: 각진 모서리 하우징·후드·코팅 렌즈·포인트 라이트 스트립)
+function scLensTex(kind) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(54, 50, 4, 64, 64, 64);
+  if (kind === 'ge') { g.addColorStop(0, '#6a6478'); g.addColorStop(0.45, '#2c2836'); g.addColorStop(0.85, '#121017'); g.addColorStop(1, '#050506'); }
+  else if (kind === 'eye') { g.addColorStop(0, '#3a5a78'); g.addColorStop(0.5, '#132233'); g.addColorStop(1, '#030507'); }
+  else { g.addColorStop(0, '#fff1b0'); g.addColorStop(0.18, '#ffb33a'); g.addColorStop(0.42, '#7a8d2a'); g.addColorStop(0.62, '#1f5a46'); g.addColorStop(0.82, '#3b1f4f'); g.addColorStop(1, '#07060a'); }
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 5; x.beginPath(); x.arc(64, 64, 40, 3.6, 4.5); x.stroke(); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.arc(64, 64, 52, 0.4, 1.0); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const SCM = {};
+function scMats() {
+  if (SCM.body) return SCM;
+  SCM.body = new THREE.MeshStandardMaterial({ color: '#33363b', roughness: 0.4, metalness: 0.35 });
+  SCM.edge = new THREE.MeshStandardMaterial({ color: '#4a4d54', roughness: 0.3, metalness: 0.45 });
+  SCM.rub = new THREE.MeshStandardMaterial({ color: '#161617', roughness: 0.95, metalness: 0 });
+  SCM.od = new THREE.MeshStandardMaterial({ color: '#59603a', roughness: 0.55, metalness: 0.35 });
+  SCM.odBody = new THREE.MeshStandardMaterial({ color: '#3a4632', roughness: 0.55, metalness: 0.25 });
+  SCM.hole = new THREE.MeshBasicMaterial({ color: '#030303', side: THREE.DoubleSide });
+  const lens = (k, e) => { const t = scLensTex(k); return new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: e, roughness: 0.08, metalness: 0.5 }); };
+  SCM.lens = lens('amber', 0.55); SCM.ge = lens('ge', 0.25); SCM.eye = lens('eye', 0.3);
+  SCM.fiber = new THREE.MeshStandardMaterial({ color: '#ffae2a', emissive: '#ff9a18', emissiveIntensity: 1.6, roughness: 0.3 });
+  SCM.dot = new THREE.MeshBasicMaterial({ color: '#ff2418' });
+  return SCM;
+}
+// 모서리를 깎은 사각 단면을 z 방향으로 뽑는다
+function scFacet(w, h, len, ch, m) {
+  const s = new THREE.Shape(), a = w / 2, b = h / 2; s.moveTo(-a + ch, -b); s.lineTo(a - ch, -b); s.lineTo(a, -b + ch); s.lineTo(a, b - ch * 1.6); s.lineTo(a - ch * 1.6, b); s.lineTo(-a + ch * 1.6, b); s.lineTo(-a, b - ch * 1.6); s.lineTo(-a, -b + ch); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: true, bevelThickness: ch * 0.35, bevelSize: ch * 0.35, bevelSegments: 2, curveSegments: 1 }); g.translate(0, 0, -len / 2); g.computeVertexNormals(); return new THREE.Mesh(g, m);
+}
+function scLathe(pts, m, seg) { const g = new THREE.LatheGeometry(pts.map(([r, z]) => new THREE.Vector2(r, z)), seg || 40); g.rotateX(Math.PI / 2); return new THREE.Mesh(g, m); }
+function scRing(r, z, len, m) { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 40, 1, true), m); o.rotation.x = Math.PI / 2; o.position.z = z; return o; }
+function scDisc(r, z, m, back) { const o = new THREE.Mesh(new THREE.CircleGeometry(r, 40), m); o.position.z = z; if (back) o.rotation.y = Math.PI; return o; }
+function scKnob(r, h, m, cap) { const g = new THREE.Group(), n = 20; g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40), m)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, q = new THREE.Mesh(new THREE.BoxGeometry(r * 0.16, h * 0.7, r * 0.16), cap); q.position.set(Math.cos(a) * r, h * 0.05, Math.sin(a) * r); q.rotation.y = -a; g.add(q); } const t = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.82, r, h * 0.12, 40), cap); t.position.y = h * 0.53; g.add(t); return g; }
+function scMount(len, m, e) {
+  const g = new THREE.Group(), base = scFacet(0.03, 0.011, len, 0.003, m); base.position.y = 0.0055; g.add(base);
+  for (const z of [-len * 0.28, len * 0.28]) { const lv = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.007, 0.024), e); lv.position.set(0.0175, 0.004, z); lv.rotation.y = 0.12; g.add(lv); const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 16), e); nut.rotation.z = Math.PI / 2; nut.position.set(0.0165, 0.005, z - 0.012); g.add(nut); }
+  for (let i = 0; i < 4; i++) { const sl = new THREE.Mesh(new THREE.BoxGeometry(0.031, 0.002, 0.0025), SCM.hole); sl.position.set(0, 0.0005, -len * 0.36 + i * len * 0.24); g.add(sl); }
+  return g;
+}
+function scBuildPrism(thermal) {
+  const M = scMats(), body = thermal ? M.odBody : M.body, g = new THREE.Group();
+  g.add(scMount(0.07, body, M.edge));
+  const riser = scFacet(0.02, 0.012, 0.05, 0.003, body); riser.position.set(0, 0.016, -0.005); g.add(riser);
+  const yc = 0.038, hs = scFacet(thermal ? 0.044 : 0.04, thermal ? 0.04 : 0.036, thermal ? 0.08 : 0.074, 0.007, body); hs.position.set(0, yc, -0.008); g.add(hs);
+  // 위 날개(에지) — 빛을 받는 모서리 라인
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.0025, 0.004, 0.058), M.edge); e.position.set(sx * (thermal ? 0.0195 : 0.0175), yc + (thermal ? 0.017 : 0.0155), -0.008); e.rotation.z = sx * 0.6; g.add(e); }
+  const o = new THREE.Group(); o.position.y = yc; g.add(o);
+  if (thermal) {
+    o.add(scLathe([[0.017, 0.026], [0.022, 0.034], [0.026, 0.05], [0.026, 0.07], [0.0225, 0.074]], body));
+    o.add(scRing(0.0262, 0.044, 0.004, M.od)); o.add(scDisc(0.0225, 0.0735, M.ge)); o.add(scRing(0.0228, 0.071, 0.006, M.hole));
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, 0.03), body); cap.position.set(0, 0.022, -0.012); o.add(cap);
+    for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.004, 16), M.edge); b.position.set(-0.009 + i * 0.009, 0.029, -0.012); o.add(b); }
+    o.add(scLathe([[0.014, -0.048], [0.016, -0.06], [0.019, -0.074], [0.019, -0.084], [0.016, -0.086]], M.rub)); o.add(scDisc(0.0155, -0.0855, M.eye, true));
+  } else {
+    // 대물 벨: 8각으로 깎아 크게 벌어지는 후드 (GPT 시안)
+    const bell = scLathe([[0.016, 0.026], [0.019, 0.034], [0.024, 0.05], [0.0275, 0.062], [0.0285, 0.086], [0.0262, 0.088], [0.0236, 0.088]], body, 8); bell.rotation.z = Math.PI / 8; o.add(bell);
+    const band = scLathe([[0.0278, 0.06], [0.0284, 0.061], [0.0284, 0.066], [0.0279, 0.067]], M.od, 8); band.rotation.z = Math.PI / 8; o.add(band);
+    o.add(scRing(0.0236, 0.075, 0.026, M.hole)); o.add(scDisc(0.0236, 0.066, M.lens));
+    // 접안부 + 널링 링
+    o.add(scLathe([[0.016, -0.046], [0.0165, -0.058], [0.0185, -0.068], [0.019, -0.074]], body));
+    const kn = scKnob(0.0205, 0.016, M.rub, M.body); kn.rotation.x = Math.PI / 2; kn.position.z = -0.082; o.add(kn);
+    o.add(scDisc(0.0165, -0.0905, M.eye, true)); o.add(scRing(0.0172, -0.0905, 0.002, M.hole));
+    // 다이얼 (상단 고저·우측 편차) + 측면 사선 홈 + 광섬유 스트립
+    const t1 = scKnob(0.0078, 0.009, body, M.edge); t1.position.set(0, 0.025, -0.016); o.add(t1);
+    const t2 = scKnob(0.0105, 0.008, body, M.edge); t2.rotation.z = -Math.PI / 2; t2.position.set(0.026, -0.001, -0.008); o.add(t2);
+    for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const v = new THREE.Mesh(new THREE.BoxGeometry(0.0012, 0.011, 0.0022), M.hole); v.position.set(sx * 0.0226, -0.002, -0.03 - i * 0.0045); v.rotation.x = -0.6; o.add(v); }
+    for (const sx of [-1, 1]) { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.0012, 0.006, 0.05), M.edge); ch.position.set(sx * 0.0227, -0.011, 0.0); ch.rotation.x = 0.12; o.add(ch); }
+    const fb = new THREE.Mesh(new THREE.BoxGeometry(0.0034, 0.0026, 0.03), M.fiber); fb.position.set(0, 0.0222, 0.012); o.add(fb);
+    const fh = new THREE.Mesh(new THREE.BoxGeometry(0.0072, 0.002, 0.034), M.edge); fh.position.set(0, 0.021, 0.012); o.add(fh);
+  }
+  g.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.userData.att = 1; } }); return g;
+}
+function scBuildDot() {
+  const M = scMats(), g = new THREE.Group();
+  g.add(scMount(0.046, M.body, M.edge));
+  const riser = scFacet(0.016, 0.012, 0.034, 0.003, M.body); riser.position.set(0, 0.016, 0); g.add(riser);
+  const o = new THREE.Group(); o.position.y = 0.036; g.add(o);
+  o.add(scLathe([[0.0195, -0.042], [0.0205, -0.038], [0.0175, -0.032], [0.0175, 0.028], [0.0205, 0.036], [0.0205, 0.046], [0.0188, 0.047]], M.body));
+  o.add(scRing(0.0208, 0.034, 0.003, M.od)); o.add(scRing(0.0189, 0.04, 0.014, M.hole)); o.add(scDisc(0.0182, 0.035, M.lens)); o.add(scDisc(0.0186, -0.0415, M.eye, true));
+  const d = new THREE.Mesh(new THREE.SphereGeometry(0.0016, 12, 8), M.dot); d.position.z = -0.03; o.add(d);
+  const t1 = scKnob(0.0062, 0.008, M.body, M.edge); t1.position.set(0, 0.0195, -0.004); o.add(t1);
+  const t2 = scKnob(0.0062, 0.008, M.body, M.edge); t2.rotation.z = -Math.PI / 2; t2.position.set(0.0195, 0, -0.004); o.add(t2);
+  const bt = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.004, 0.012), M.rub); bt.position.set(-0.016, 0.008, -0.02); bt.rotation.z = 0.7; o.add(bt);
+  g.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.userData.att = 1; } }); return g;
+}
 function attLoad() {
-  if (ATT.p) return ATT.p; const metal = new THREE.MeshStandardMaterial({ color: '#202225', roughness: 0.5, metalness: 0.65 });
+  if (ATT.p) return ATT.p; ATT.m.dot = scBuildDot(); ATT.m.acog = scBuildPrism(false); ATT.m.thermal = scBuildPrism(true); const metal = new THREE.MeshStandardMaterial({ color: '#202225', roughness: 0.5, metalness: 0.65 });
   const geo = (j) => { const q = new Int16Array(b64buf(j.p)), ib = b64buf(j.i), ix = j.i32 ? new Uint32Array(ib) : new Uint16Array(ib), pos = new Float32Array(q.length); for (let k = 0; k < q.length; k++) { const a = k % 3; pos[k] = j.mn[a] + ((q[k] + 32767) / 65534) * (j.mx[a] - j.mn[a]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const par = new Int32Array(pos.length / 3).map((_, i) => i), fd = (x) => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; }; for (let t = 0; t < ix.length; t += 3) { const r0 = fd(ix[t]); par[fd(ix[t + 1])] = r0; par[fd(ix[t + 2])] = r0; } const cnt = new Map(); for (let t = 0; t < ix.length; t += 3) { const r = fd(ix[t]); cnt.set(r, (cnt.get(r) || 0) + 1); } const big = Math.max(...cnt.values()); const keep = []; for (let t = 0; t < ix.length; t += 3) if (cnt.get(fd(ix[t])) >= big * 0.2) keep.push(ix[t], ix[t + 1], ix[t + 2]); // 떨어져 나온 작은 조각은 버림
   const rm = new Map(), np = []; const ni = keep.map((v) => { let n = rm.get(v); if (n === undefined) { n = np.length / 3; rm.set(v, n); np.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); } return n; }); const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(np, 3)); g2.setIndex(ni); g2.computeVertexNormals(); return g2; };
   ATT.p = Promise.all(ATT.ids.map((id) => fetch(VOX.base + 'img/att_' + id + '.json', { cache: 'force-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j || !j.p) return null; const sc = new THREE.Mesh(geo(j), metal); sc.castShadow = true; return sc; }).then((sc) => {
@@ -12966,7 +13052,7 @@ loadModels((d, n) => { const el = $('load'); if (el) el.textContent = '3D 모델
   if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } }
 }).catch((err) => { console.warn(err); CHR.loaded = true; if (G.state === 'title') { if (OP.want) opTitle(); else { $('ov').innerHTML = titleHTML(false); bindGo(); actsNav(); } } });
 window.__opP = () => P.a; window.__G = G; window.__setMouse = (v) => { mouse.down = !!v; }; window.__setKey = (k, v) => { keys[k] = !!v; };
-window.__QA = { FPA, fpaSet: (p, r, k) => { FPA_POS = p; FPA_ROT = r; FPA_S = k; }, VW, vwSet, GSV, ATT, gsDecorate, GSM, SC, scEnter, scExit, scMark, WS_DEF, THREE, makeBody, play, bodyUpdate, CHR, GUNS, wsModel, WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
+window.__QA = { attLoad, FPA, fpaSet: (p, r, k) => { FPA_POS = p; FPA_ROT = r; FPA_S = k; }, VW, vwSet, GSV, ATT, gsDecorate, GSM, SC, scEnter, scExit, scMark, WS_DEF, THREE, makeBody, play, bodyUpdate, CHR, GUNS, wsModel, WAVES_A12, M11, M10, BAL10, balloonSpawn10, M9, DRONES9, droneSpawn9, m9Dur, M8, zpuD, m8Jam, MGS, M7, m7Use, CH5, boatD, semiSubD, diveLand, BOATS, FMINE, fmineD, fmineAdd, T6, startDefense, startWave, showTitle, setAct, R, D, M6, m6Use, opSpawnTroop, opShove, opTick, opConvoy, opApc, opRappel, opRiotSquad, opDoorPush, T3, t3Use, T2, t2Use, RD, rdUse, rdDetonate, showInterlude, SW_DEF, PHY, phyBlast, phyReset, WS, wsEquip, wsReload, DOG, spawnTruck, VMOD, vmodClone, blocked, swNav, SW, swStart, swExit, VEH, swUse, FL, SMK, smokeCloud, fireball, vehEnter, vehExit, swPersuade, flToggle, OP, opStart, opTool, opEnd, opChoose, opHeli, endGame, relicTake, continueEndless, runScore, medalAttach, MEDALS, showPick, TC, tcStrat, tcAct, scene, CAMP, CORE, ARENA, setMapMode, makeTank, HD, HST, AM: A, STRAT, strat: hdBotStrat, mapChoose, eventChoose, dropWeapon, showMap, eventNode, startSortie, get NODE() { return NODE; }, grant: (k, x, z) => { D.offer = [k]; D.st = 'pick'; chooseCard(0); if (D.st === 'place') { gndPt.set(x == null ? 0 : x, 0, z == null ? 6 : z); tryPlace(false); } }, D, CARDS, WAVES, def: () => startDefense(), pickAction, tryPlace, startWave, placeAt: (x, z) => { gndPt.set(x, 0, z); tryPlace(false); }, get R() { return R; }, get ST() { return ST; }, gearAction, openGear, G, P, M, CHR, THREE, mouse, STEPS, start: (s) => startGame(s || 0), scale: (v) => { G.timeScale = v; }, bot: null, aim: null, zoom: 1, tick, sk: { dodge: doDodge, q: skillQ, e: skillE, r: skillR, f: skillF, mg: toggleMG }, MGS, sim(sec) { const n = Math.round(sec * 50); for (let i = 0; i < n && G.state === 'play'; i++) { if (this.brain) this.brain(); tick(0.02); } return G.state; } };
 }
 </script>
 </body>
