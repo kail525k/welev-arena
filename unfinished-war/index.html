@@ -4441,7 +4441,7 @@ function swStart(act) {
   document.body.classList.add('sw');
   $('actTxt').textContent = Dd.kick; $('kiaTxt').innerHTML = Dd.kia || '소탕 <b id="swK">0</b> / <b id="swT">9</b> · 민간인 <b id="swC">0</b> / 3<b id="kiaN" hidden></b><b id="killN" hidden></b>';
   $('ctrlHint').textContent = Dd.ctrl || 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Z 앉기 · R 재장전 · T 손전등 · G 지프·투항 권고 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1·F2·F3(V) 시점 · ESC 일시정지';
-  buildHud(); swHudBuild(); wsEquip(1, true); hintFade();
+  buildHud(); swHudBuild(); wsEquip(3, true); hintFade(); // 주무기 K1으로 시작
   $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
   G.state = 'play'; clock.getDelta(); musicStart(); ambStart(); voxLoad();
   if (Dd.intro) { Dd.intro(); return; }
