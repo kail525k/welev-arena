@@ -4775,9 +4775,10 @@ function fpaTick(dt, sp) {
   const rel = WS.relT > 0; if (rel && !FPA.rel) { const c = FPA.act.Reload; fpaPlay('Reload', true, c ? c.getClip().duration / Math.max(0.4, WS.relMax || 2) : 1); } FPA.rel = rel;
   if (!FPA.once) fpaPlay(sp > 0.5 ? 'Walk' : 'Idle');
   FPA.mix.update(dt); fpaGun();
+
 }
 // 손에 든 총을 지금 고른 무기(대검·K5·K14·K1, 부착물 포함)로 바꿔 끼운다 — 오른손이 손잡이, 왼손 쪽이 총구 방향
-let FPG = { z: 0.3, y: 0.3, dx: -0.015, dy: -0.04, dz: 0.02, roll: 0 };
+let FPG = { z: 0.3, y: 0.3, dx: -0.015, dy: -0.04, dz: 0.02, roll: 0, adsZ: 0 };
 const FPGV = { a: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(), m: new THREE.Matrix4(), inv: new THREE.Matrix4(), bx: new THREE.Box3() };
 function fpaGun() {
   const g = FPA.g, a = P.a; if (!g || !a) return;
@@ -4857,7 +4858,7 @@ function vwAdsAlign(arms) {
   const f = VWA.f.set(0, 0, 1).transformDirection(G.m.matrixWorld).transformDirection(camera.matrixWorldInverse);
   VWA.q.setFromUnitVectors(f, VWA.fw); VWA.q0.identity().slerp(VWA.q, VW.ads); arms.quaternion.premultiply(VWA.q0); arms.updateMatrixWorld(true);
   const v = VWA.v.set((b.min.x + b.max.x) / 2, b.max.y - (b.max.y - b.min.y) * 0.06, b.min.z + L * 0.45); G.m.localToWorld(v); v.applyMatrix4(camera.matrixWorldInverse);
-  arms.position.x -= v.x * VW.ads; arms.position.y -= (v.y + 0.004) * VW.ads;
+  arms.position.x -= v.x * VW.ads; arms.position.y -= (v.y + 0.004) * VW.ads; arms.position.z += FPG.adsZ * VW.ads; // 팔 전체를 앞으로 밀어 왼팔이 눈앞을 덜 가리게
 }
 // 쏠 때 반동: 시선이 위로 튀고 좌우로 살짝 흔들린 뒤 돌아온다 (무기별 세기)
 function vwRecoil() {
