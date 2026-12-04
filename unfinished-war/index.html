@@ -32,6 +32,7 @@ button{font:inherit;color:inherit}
 #vwX:before{left:10px;top:0;width:2px;height:22px;clip-path:polygon(0 0,100% 0,100% 35%,0 35%,0 65%,100% 65%,100% 100%,0 100%)}
 #vwX:after{top:10px;left:0;height:2px;width:22px;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%)}
 body.vwa:not(.scoped):not(.ads) #vwX{display:block}
+body.fps1.vwa .wsl[data-ws="1"]{display:none}
 body.vwa #c{cursor:none}
 /* 1·3인칭: 콜오브듀티 모바일처럼 화면을 비우고 꼭 필요한 것만 */
 body.vwa #ctrlHint,body.vwa #squad,body.vwa #lvRow,body.vwa .dg,body.vwa #kia,body.vwa #gateMini{display:none!important}
@@ -4404,7 +4405,7 @@ function swKey(e) {
   if (e.code === 'KeyF' || e.code === 'KeyX') { if (!e.repeat) skillSmoke(); return true; }
   return false;
 }
-function swTcAct(a) { if (a === 'g') swUse(); else if (a === 'f') skillSmoke(); else if (a === 'r') flToggle(); else if (a === 'c') wsEquip(WS.cur + 1); }
+function swTcAct(a) { if (a === 'g') swUse(); else if (a === 'f') skillSmoke(); else if (a === 'r') flToggle(); else if (a === 'c') wsEquip(WS.cur + 1 === 1 && VW.m === 1 ? 2 : WS.cur + 1); }
 
 function swStart(act) {
   act = act || 1; const Dd = SW_DEF[act];
@@ -4440,7 +4441,7 @@ function swStart(act) {
   // HUD
   document.body.classList.add('sw');
   $('actTxt').textContent = Dd.kick; $('kiaTxt').innerHTML = Dd.kia || '소탕 <b id="swK">0</b> / <b id="swT">9</b> · 민간인 <b id="swC">0</b> / 3<b id="kiaN" hidden></b><b id="killN" hidden></b>';
-  $('ctrlHint').textContent = Dd.ctrl || 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Z 앉기 · R 재장전 · T 손전등 · G 지프·투항 권고 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1·F2·F3(V) 시점 · ESC 일시정지';
+  $('ctrlHint').textContent = Dd.ctrl || 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Z 앉기 · R 재장전 · T 손전등 · G 지프·투항 권고 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1 1인칭·F3 쿼터뷰(V) · ESC 일시정지';
   buildHud(); swHudBuild(); wsEquip(3, true); hintFade(); // 주무기 K1으로 시작
   $('ov').hidden = true; $('ov').classList.remove('art'); $('hud').hidden = false;
   G.state = 'play'; clock.getDelta(); musicStart(); ambStart(); voxLoad();
@@ -4718,12 +4719,12 @@ setTimeout(() => { const f = $('scFire'), o = $('scOff'); if (!f) return;
   o.addEventListener('pointerdown', (e) => { e.preventDefault(); scExit(); });
   const hb = $('scHold'); hb.addEventListener('pointerdown', (e) => { e.preventDefault(); SC.holdTouch = true; }); hb.addEventListener('pointerup', () => { SC.holdTouch = false; }); hb.addEventListener('pointerleave', () => { SC.holdTouch = false; }); }, 0);
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && SC.on && !TC.on) scExit(); });
-// ================= 시점 전환: F1 1인칭 · F2 3인칭(어깨 뒤) · F3 쿼터뷰 · V 순환
+// ================= 시점 전환: F1 1인칭 · F3 쿼터뷰 · V 전환 (F2 3인칭은 어중간해서 뺌)
 const VW = { m: 3, yaw: 0, pitch: -0.04, vm: null, vmKey: '', bob: 0, hid: false, kick: 0 };
 const vwOn = () => VW.m < 3 && SW.on && G.state === 'play' && P.a && P.a.alive && !VEH.cur && !TC.on && !P.mg;
 function vwSet(m) {
   if (TC.on || !SW.on) return; if (m === VW.m) return; if (SC.on) scExit();
-  VW.m = m; const a = P.a;
+  if (m === 2) m = 1; VW.m = m; const a = P.a; document.body.classList.toggle('fps1', m === 1); if (m === 1 && WS.cur === 1) wsEquip(3, true);
   if (m < 3 && a) { VW.yaw = a.yaw; VW.pitch = -0.04; if (canvas.requestPointerLock) { try { canvas.requestPointerLock(); } catch (e) {} } }
   else { if (document.pointerLockElement === canvas) document.exitPointerLock(); camera.fov = 44; camera.updateProjectionMatrix(); }
   if (!(m === 1)) vwBody(true);
@@ -4869,8 +4870,8 @@ canvas.addEventListener('mousemove', (e) => { if (SC.on || VW.m === 3 || TC.on |
 canvas.addEventListener('mousedown', () => { if (VW.m < 3 && SW.on && G.state === 'play' && !TC.on && document.pointerLockElement !== canvas && canvas.requestPointerLock) { try { canvas.requestPointerLock(); } catch (e) {} } });
 window.addEventListener('keydown', (e) => {
   if (!SW.on || G.state !== 'play' || TC.on) return;
-  const m = { F1: 1, F2: 2, F3: 3 }[e.code]; if (m) { e.preventDefault(); vwSet(m); return; }
-  if (e.code === 'KeyV' && !e.repeat) vwSet(VW.m === 3 ? 1 : VW.m + 1);
+  if (e.code === 'F2') { e.preventDefault(); return; } const m = { F1: 1, F3: 3 }[e.code]; if (m) { e.preventDefault(); vwSet(m); return; }
+  if (e.code === 'KeyV' && !e.repeat) vwSet(VW.m === 3 ? 1 : 3);
 }, true);
 
 function wsMagMax(i) { const b = i === 3 ? (ST.w && ST.w.model === 'sniper' ? 5 : 30) : WS_DEF[i].mag || 0; return Math.round(b * gsMod(gsKeyOf(i)).mag); }
@@ -5132,7 +5133,7 @@ function rwKill(a) {
   if (p.hp < p.maxhp * 0.3) rwAdd('위기 탈출', 40);
 }
 function wsEquip(i, quiet) {
-  i = ((i % 4) + 4) % 4; if (i !== WS.cur) scExit(); else if (i === WS.cur && TC.on && WS_DEF[2].scope) { scEnter(); return; } const a = P.a; const same = i === WS.cur;
+  i = ((i % 4) + 4) % 4; if (i === 1 && VW.m === 1 && vwOn()) { if (!quiet) feed('1인칭에서는 K5를 쓸 수 없습니다'); i = WS.cur === 0 ? 2 : WS.cur === 2 ? 3 : WS.cur; if (i < 0) i = 3; } /* 1인칭은 K5 제외 */ if (i !== WS.cur) scExit(); else if (i === WS.cur && TC.on && WS_DEF[2].scope) { scEnter(); return; } const a = P.a; const same = i === WS.cur;
   WS.cur = i; if (!same) WS.relT = 0;
   if (a && a.ch && a.ch.hand && a.ch.gunModel !== 'ws' + i) {
     if (a.ch.holder) scene.remove(a.ch.holder);
@@ -6030,7 +6031,7 @@ SW_DEF[67] = {
   clock0: 130, extract: [0, 21.6], start: [0, 20.4], jeep: null, dog: false, fl: false, snow: 0, sky: SKY_RAID,
   build: buildRaid, setup: rdSetup, tick: rdTick, objs: rdObjs, hint: rdHint, use: rdUse, canUse: () => RD.cutT > 0 || RD.plantI >= 0 || rdNearCut() || !!rdNearTgt(), see: rdSee, vis: rdVis, nav: rdNav, radar: rdRadar, result: rdResult,
   kia: '처치 <b id="swK">0</b> · 엄호조 <b id="swC">4</b> / 4<b id="swT" hidden></b><b id="kiaN" hidden></b><b id="killN" hidden></b>',
-  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·저격총·주무기) · 3번 저격총(30발)·4번 K1은 우클릭 누르는 동안 조준경 · Z 앉기/일어서기(조용히, 조준 안정) · R 재장전 · T 손전등(켜면 들켜요) · G 철책 절단·폭약 설치 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1·F2·F3(V) 시점 · ESC 일시정지',
+  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·저격총·주무기) · 3번 저격총(30발)·4번 K1은 우클릭 누르는 동안 조준경 · Z 앉기/일어서기(조용히, 조준 안정) · R 재장전 · T 손전등(켜면 들켜요) · G 철책 절단·폭약 설치 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1 1인칭·F3 쿼터뷰(V) · ESC 일시정지',
   hudVals: () => [SW.killed, 0, RD.rx.filter((a) => a.alive).length],
   pauseH2: () => '폭약 ' + RD.tgts.filter((t) => t.done).length + ' / 3 · ' + (RD.alarm ? '경보 발령' : '조용히') + ' · 엄호조 ' + RD.rx.filter((a) => a.alive).length + ' / 3',
   dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>엄호조 4명</b><span id="dgSt">쐐기 대형 · 앞 시야 확보</span></div>',
@@ -6304,7 +6305,7 @@ SW_DEF[2] = {
   clock0: 260, extract: [0, 21.4], start: [0, 20.2], jeep: [2.8, 19.2, Math.PI], snow: 0, sky: SKY_T2,
   build: buildT2, setup: t2Setup, tick: t2Tick, objs: t2Objs, hint: t2Hint, use: t2Use, canUse: t2CanUse, radar: t2Radar, result: t2Result,
   kia: '소탕 <b id="swK">0</b> / <b id="swT">10</b> · 주민 <b id="swC">0</b> / 6<b id="kiaN" hidden></b><b id="killN" hidden></b>',
-  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Z 앉기 · R 재장전 · T 손전등 · G 지프·주민 풀어 주기 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1·F2·F3(V) 시점 · ESC 일시정지',
+  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Z 앉기 · R 재장전 · T 손전등 · G 지프·주민 풀어 주기 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1 1인칭·F3 쿼터뷰(V) · ESC 일시정지',
   pauseH2: () => '소탕 ' + SW.resolved + ' / ' + SW.total + ' · 주민 ' + (T2.freed ? SW.saved + ' / 6 대피' : '붙잡혀 있음') + ' · 예비군 ' + T2.rx.filter((a) => a.alive).length + ' / 2',
   intro() {
     banner('고비골 소탕', '1968.11.3 새벽 · 붙잡힌 주민을 구하고 은신처를 찾아라'); SFX.horn();
@@ -6585,7 +6586,7 @@ SW_DEF[3] = {
   clock0: 420, extract: [0, 14.6], start: [0, 13.2], jeep: null, dog: false, fl: false, snow: 0, sky: SKY_T3,
   build: buildT3, setup: t3Setup, tick: t3Tick, objs: t3Objs, hint: t3Hint, use: t3Use, canUse: t3CanUse, radar: t3Radar, result: t3Result,
   kia: '처치 <b id="swK">0</b> · 공병 <b id="swC">4</b> / 4 · 미루나무 <b id="swT">0</b>%<b id="kiaN" hidden></b><b id="killN" hidden></b>',
-  ctrl: 'WASD 이동 · 좌클릭 사격(주황 링은 쏘지 마세요) · 1~4 무기 · R 재장전 · G 밀어내기·차단기 철거 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1·F2·F3(V) 시점 · ESC 일시정지',
+  ctrl: 'WASD 이동 · 좌클릭 사격(주황 링은 쏘지 마세요) · 1~4 무기 · R 재장전 · G 밀어내기·차단기 철거 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1 1인칭·F3 쿼터뷰(V) · ESC 일시정지',
   hudVals: () => [SW.killed, Math.floor(T3.prog), T3.wk.filter((w) => w.alive).length],
   pauseH2: () => '미루나무 ' + Math.floor(T3.prog) + '% · 공병 ' + T3.wk.filter((w) => w.alive).length + ' / 4 · 교전 규칙 ' + (T3.roe ? '위반' : '지킴'),
   dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z" fill="currentColor"/></svg></i><b>특전사 2명</b><span id="dgSt">경비병 막기</span></div>',
@@ -7403,7 +7404,7 @@ SW_DEF[684] = {
   clock0: 150, extract: [-23, -28.9], exit: [-23, -28.9], start: [-6.4, 19.2], jeep: [21.8, -28.7, -Math.PI / 2], dog: false, fl: false, snow: 0, sky: SKY_684,
   build: buildM684, setup: m6Setup, tick: m6Tick, objs: m6Objs, hint: m6Hint, use: m6Use, canUse: m6CanUse, see: m6See, vis: m6Vis, nav: m6Nav, radar: m6Radar, result: m6Result,
   kia: '처치 <b id="swK">0</b> · 부대원 <b id="swC">3</b> / 3<b id="swT" hidden></b><b id="kiaN" hidden></b><b id="killN" hidden></b>',
-  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Z 앉기 · R 재장전 · T 손전등(켜면 들켜요) · G 절단·암구호·폭약·통행증·지프 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1·F2·F3(V) 시점 · ESC 일시정지',
+  ctrl: 'WASD 이동 · 좌클릭 사격 · 1~4 무기(대검·소음 권총·K14 저격총·K1) · 우클릭 조준경 · Z 앉기 · R 재장전 · T 손전등(켜면 들켜요) · G 절단·암구호·폭약·통행증·지프 · F 연막탄 · Q 수류탄 · SPC 구르기 · F1 1인칭·F3 쿼터뷰(V) · ESC 일시정지',
   hudVals: () => [SW.killed, 0, M6.rx.filter((a) => a.alive).length],
   pauseH2: () => '폭약 ' + M6.tgts.filter((t) => t.done && !t.docs).length + ' / 2 · 통행증 ' + (M6.tgts[0] && M6.tgts[0].done ? '확보' : '대기') + ' · ' + (M6.alarm ? '경보 발령' : '조용히') + ' · 부대원 ' + M6.rx.filter((a) => a.alive).length + ' / 3',
   dogBox: '<div class="dg"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><path d="M3 20c0-4 2.4-7 5-7s5 3 5 7zM11 20c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor"/></svg></i><b>부대원 3명</b><span id="dgSt">684부대 · 북한군 군복 위장</span></div>',
