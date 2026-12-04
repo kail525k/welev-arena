@@ -4652,7 +4652,7 @@ function scCam(dt) {
 const SCR = { rt: null, cam: new THREE.PerspectiveCamera(12, 1, 0.1, 260), os: new THREE.Scene(), oc: new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1), disc: null };
 function scRender() {
   const w = innerWidth, h = innerHeight, R = (SC.rr || 42) / 100 * Math.min(w, h);
-  const sz = Math.max(512, Math.min(2048, Math.round(R * 2 * Math.max(1.25, Math.min(devicePixelRatio || 1, 2)) / 64) * 64));
+  const sz = Math.max(512, Math.min(1536, Math.round(R * 2 * Math.max(1.1, Math.min(devicePixelRatio || 1, 1.6)) / 64) * 64));
   if (!SCR.rt || SCR.rt.width !== sz) {
     if (SCR.rt) SCR.rt.dispose(); SCR.rt = new THREE.WebGLRenderTarget(sz, sz, { samples: 4 });
     if (!SCR.disc) { SCR.disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { map: { value: null }, tx: { value: new THREE.Vector2() }, tm: { value: 0 } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -4674,14 +4674,14 @@ function scRender() {
     renderer.render(scene, SCR.cam); SCR.cam.layers.set(0); scene.overrideMaterial = null; scene.background = bg; renderer.autoClear = ac0;
   } else {
     // 치트급 선명 렌즈: 안개 없애고, 렌즈 안만 밝히고, 보이는 적은 붉게 테를 씌움
-    if (!SCR.lit) { SCR.lit = new THREE.HemisphereLight('#e6eeff', '#3a3a30', 1.4); SCR.lit.visible = false; scene.add(SCR.lit); SCR.hl = new THREE.MeshBasicMaterial({ color: '#ff3018', transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthFunc: THREE.LessEqualDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); }
-    const fog = scene.fog, ex = renderer.toneMappingExposure; scene.fog = null; SCR.lit.visible = true; renderer.toneMappingExposure = ex * 1.45;
+    if (!SCR.lit) { SCR.lit = new THREE.HemisphereLight('#e6eeff', '#3a3a30', 0); scene.add(SCR.lit); SCR.hl = new THREE.MeshBasicMaterial({ color: '#ff3018', transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthFunc: THREE.LessEqualDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); }
+    const fog = scene.fog, fn = fog && fog.near, ff = fog && fog.far, fd = fog && fog.density, ex = renderer.toneMappingExposure, su = renderer.shadowMap.autoUpdate; if (fog) { if (fog.isFogExp2) fog.density = 0; else { fog.near = 1e4; fog.far = 2e4; } } SCR.lit.intensity = 1.4; renderer.shadowMap.autoUpdate = false; renderer.toneMappingExposure = ex * 1.45;
     renderer.render(scene, SCR.cam);
     for (const e of G.actors) if (e.team === FOE && e.ch && e.ch.root && !e.thL) { e.thL = true; e.ch.root.traverse((o) => o.layers.enable(1)); }
     for (const e of G.actors) if (e.team === FOE && e.ch && e.ch.root && !e.alive) e.ch.root.traverse((o) => o.layers.disable(1));
-    const ac0 = renderer.autoClear, bg = scene.background; renderer.autoClear = false; scene.background = null; SCR.lit.visible = false; SCR.cam.layers.set(1); scene.overrideMaterial = SCR.hl;
+    const ac0 = renderer.autoClear, bg = scene.background; renderer.autoClear = false; scene.background = null; SCR.lit.intensity = 0; SCR.cam.layers.set(1); scene.overrideMaterial = SCR.hl;
     renderer.render(scene, SCR.cam); SCR.cam.layers.set(0); scene.overrideMaterial = null; scene.background = bg; renderer.autoClear = ac0;
-    scene.fog = fog; renderer.toneMappingExposure = ex;
+    if (fog) { if (fog.isFogExp2) fog.density = fd; else { fog.near = fn; fog.far = ff; } } renderer.shadowMap.autoUpdate = su; renderer.toneMappingExposure = ex;
   }
   renderer.setRenderTarget(null);
   Object.assign(SCR.oc, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2 }); SCR.oc.updateProjectionMatrix();
@@ -4783,7 +4783,7 @@ function vwCam(dt) {
   const nr = VW.m === 1 ? 0.03 : 0.1; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); }
   const fov = VW.m === 1 ? 72 : 62; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 10); camera.updateProjectionMatrix(); }
   if (VW.m === 1) {
-    vwBody(false);
+    vwBody(false); if (a.ch) { a.ch.root.visible = false; if (a.ch.holder) a.ch.holder.visible = false; }
     const ey = (P.crouch ? 1.05 : 1.58) + (sp > 0.5 ? Math.sin(VW.bob) * 0.025 : 0), ex = a.x + fx * 0.12, ez = a.z + fz * 0.12;
     camera.position.set(ex, ey, ez); camera.lookAt(ex + fx * Math.cos(pt), ey + Math.sin(pt + VW.kick * 0.04), ez + fz * Math.cos(pt));
     fpaLoad(); const arms = FPA.root;
