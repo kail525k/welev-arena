@@ -1,0 +1,8 @@
+# 배포(Vercel)에서 빼는 파일 — 실제 welev-arena 사이트가 쓰지 않는 파일
+# unfinished-war/ 는 따로 배포하는 별도 사이트(unfinished-war.vercel.app)의 원본이라
+# 이 저장소 배포에는 올리지 않는다(약 38MB). vercel.json 의 /bugak · /unfinished-war 는
+# 그 사이트로 넘겨 주므로 이 저장소에 파일이 없어도 된다.
+unfinished-war/
+
+# 설명 문서는 배포 결과물에 필요 없다
+README.md
